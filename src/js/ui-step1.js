@@ -4,6 +4,42 @@
    ===================================================================== */
 'use strict';
 
+function renderModelSpecCard(mod, lang, unitBadge) {
+  if (!mod) return '';
+  return `
+    <div class="model-spec-card">
+      <div class="model-spec-head">
+        <div>
+          ${unitBadge ? `<span class="bank-unit-pill">${esc(unitBadge)}</span>` : ''}
+          <strong>${esc(mod.brand + ' ' + mod.model)}</strong>
+          <span class="model-spec-tag">${esc(locText(mod.struct, lang) + ' · ' + locText(mod.status, lang))}</span>
+        </div>
+        <span class="model-spec-ref">${esc(t('s1.modelRefSynced', { value: money(mod.usedPrice, 0) }))}</span>
+      </div>
+      <div class="model-spec-grid">
+        <div class="model-spec-item"><span>${esc(t('s1.specCap'))}</span><strong>${esc(locText(mod.cap, lang))}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specUsed'))}</span><strong>${esc(locText(mod.usedRange, lang))}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specNew'))}</span><strong>${esc(locText(mod.newRange, lang))}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specMdb'))}</span><strong>${esc(locText(mod.mdb, lang))}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specWidth'))}</span><strong>${esc(mod.width)}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specPower'))}</span><strong>${esc(locText(mod.power, lang))}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specEnv'))}</span><strong>${esc(mod.outdoor ? t('s1.envOutdoor') : t('s1.envIndoor'))}</strong></div>
+        <div class="model-spec-item"><span>${esc(t('s1.specResidual'))}</span><strong>${money(mod.usedPrice, 0)}</strong></div>
+      </div>
+      <div class="model-spec-insight"><strong>${esc(t('s1.modelInsightLbl'))}</strong> ${esc(locText(mod.note, lang))}</div>
+    </div>
+  `;
+}
+
+function renderBankSelectOptions(slot, selectedId, lang) {
+  const groups = getBankModelGroups(slot);
+  return groups.map(g => `
+    <optgroup label="${esc(t(g.key))}">
+      ${g.models.map(mod => `<option value="${mod.id}" ${selectedId === mod.id ? 'selected' : ''}>${esc(mod.brand + ' ' + mod.model + ' (' + locText(mod.status, lang) + ')')}</option>`).join('')}
+    </optgroup>
+  `).join('');
+}
+
 function renderStep1(p) {
   const lang = app.lang === 'zh' ? 'zh' : 'en';
   const venues = [
@@ -14,6 +50,8 @@ function renderStep1(p) {
   const currentType = getTraditionalType(p.machine.type);
   const modelsForType = getModelsForType(currentType.id);
   const selectedModel = getTraditionalModel(p.machine.modelId);
+  const selectedModel2 = currentType.isBank ? getTraditionalModel(p.machine.modelId2) : null;
+  const residualRef = getResidualReference(p.machine);
   const isOutdoorWarn = !!(currentType.isOutdoor || p.meta.venue === 'outdoor');
   const fitCls = isOutdoorWarn ? 'red' : (currentType.tier === 1 ? 'green' : 'amber');
   const noteKeys = ['s1.note0', 's1.note1', 's1.note2', 's1.note3'];
@@ -63,21 +101,47 @@ function renderStep1(p) {
             <div><h3>${esc(t('s1.tradTitle'))}</h3><p>${esc(t('s1.tradDesc'))}</p></div>
             <span class="step-tag">02</span>
           </div>
-          <div class="form-grid">
-            <div class="field">
+
+          ${currentType.isBank ? `
+            <div class="field" style="margin-bottom:12px">
               <label>${esc(t('s1.mType'))} *</label>
               <select data-bind="machine.type" data-kind="text">
                 ${TRADITIONAL_TYPES.map(mt => `<option value="${mt.id}" ${currentType.id === mt.id ? 'selected' : ''}>${esc(mt.code + ' · ' + locText(mt.name, lang))}</option>`).join('')}
               </select>
             </div>
-            <div class="field">
-              <label>${esc(t('s1.mModel'))}</label>
-              <select data-bind="machine.modelId" data-kind="text">
-                <option value="">${esc(t('s1.mModelSkip'))}</option>
-                ${modelsForType.map(mod => `<option value="${mod.id}" ${selectedModel && selectedModel.id === mod.id ? 'selected' : ''}>${esc(mod.brand + ' ' + mod.model + ' (' + locText(mod.status, lang) + ')')}</option>`).join('')}
-              </select>
+            <div class="form-grid">
+              <div class="field">
+                <label>${esc(t('s1.mModel1'))}</label>
+                <select data-bind="machine.modelId" data-kind="text">
+                  <option value="">${esc(t('s1.mModelSkip'))}</option>
+                  ${renderBankSelectOptions(1, selectedModel ? selectedModel.id : '', lang)}
+                </select>
+              </div>
+              <div class="field">
+                <label>${esc(t('s1.mModel2'))}</label>
+                <select data-bind="machine.modelId2" data-kind="text">
+                  <option value="">${esc(t('s1.mModelSkip'))}</option>
+                  ${renderBankSelectOptions(2, selectedModel2 ? selectedModel2.id : '', lang)}
+                </select>
+              </div>
             </div>
-          </div>
+          ` : `
+            <div class="form-grid">
+              <div class="field">
+                <label>${esc(t('s1.mType'))} *</label>
+                <select data-bind="machine.type" data-kind="text">
+                  ${TRADITIONAL_TYPES.map(mt => `<option value="${mt.id}" ${currentType.id === mt.id ? 'selected' : ''}>${esc(mt.code + ' · ' + locText(mt.name, lang))}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>${esc(t('s1.mModel'))}</label>
+                <select data-bind="machine.modelId" data-kind="text">
+                  <option value="">${esc(t('s1.mModelSkip'))}</option>
+                  ${modelsForType.map(mod => `<option value="${mod.id}" ${selectedModel && selectedModel.id === mod.id ? 'selected' : ''}>${esc(mod.brand + ' ' + mod.model + ' (' + locText(mod.status, lang) + ')')}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `}
 
           <div class="trad-fit-banner ${fitCls}">
             <div class="trad-fit-top">
@@ -88,28 +152,14 @@ function renderStep1(p) {
             <div class="trad-fit-power"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(locText(currentType.powerNote, lang))}</div>
           </div>
 
-          ${selectedModel ? `
-            <div class="model-spec-card">
-              <div class="model-spec-head">
-                <div>
-                  <strong>${esc(selectedModel.brand + ' ' + selectedModel.model)}</strong>
-                  <span class="model-spec-tag">${esc(locText(selectedModel.struct, lang) + ' · ' + locText(selectedModel.status, lang))}</span>
-                </div>
-                <span class="model-spec-ref">${esc(t('s1.modelRefSynced', { value: money(selectedModel.usedPrice, 0) }))}</span>
-              </div>
-              <div class="model-spec-grid">
-                <div class="model-spec-item"><span>${esc(t('s1.specCap'))}</span><strong>${esc(locText(selectedModel.cap, lang))}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specUsed'))}</span><strong>${esc(locText(selectedModel.usedRange, lang))}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specNew'))}</span><strong>${esc(locText(selectedModel.newRange, lang))}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specMdb'))}</span><strong>${esc(locText(selectedModel.mdb, lang))}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specWidth'))}</span><strong>${esc(selectedModel.width)}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specPower'))}</span><strong>${esc(locText(selectedModel.power, lang))}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specEnv'))}</span><strong>${esc(selectedModel.outdoor ? t('s1.envOutdoor') : t('s1.envIndoor'))}</strong></div>
-                <div class="model-spec-item"><span>${esc(t('s1.specResidual'))}</span><strong>${money(selectedModel.usedPrice, 0)}</strong></div>
-              </div>
-              <div class="model-spec-insight"><strong>${esc(t('s1.modelInsightLbl'))}</strong> ${esc(locText(selectedModel.note, lang))}</div>
+          ${currentType.isBank && (selectedModel || selectedModel2) ? `
+            <div class="bank-combined-bar">
+              <strong>${esc(t('s1.bankCombinedTitle'))}</strong>
+              <span>${esc(t('s1.bankCombinedRef', { residual: money(residualRef.amount, 0), newPrice: money(residualRef.newPrice, 0) }))}</span>
             </div>
-          ` : ''}
+            ${renderModelSpecCard(selectedModel, lang, t('s1.bankUnit1'))}
+            ${renderModelSpecCard(selectedModel2, lang, t('s1.bankUnit2'))}
+          ` : renderModelSpecCard(selectedModel, lang, '')}
         </div>
 
         <!-- 03 · Current Machine Condition -->

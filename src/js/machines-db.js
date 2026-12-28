@@ -22,7 +22,7 @@ const TRADITIONAL_TYPES = [
     },
     summary: {
       en: 'Ambient-only coils limit high-margin cold drinks & fresh food, slow down slot-by-slot restocking, and restrict multi-item purchases.',
-      zh: '纯常温无法售卖冷饮与轻食，逐圈插弹簧补货慢且易卡货；替换为智能柜后品类扩展与连带客单提升最显著。'
+      zh: '纯常温无法售卖冷藏饮料与轻食，逐圈插弹簧补货慢且易卡货；替换为智能柜后品类扩展与连带客单提升最显著。'
     },
     powerNote: {
       en: 'Legacy snack machines typically draw 3A ambient power. Verify a standard 15A grounded outlet before installing a refrigerated Smart Cooler.',
@@ -67,8 +67,8 @@ const TRADITIONAL_TYPES = [
     isOutdoor: false,
     isBank: false,
     name: {
-      en: 'Spiral Combo Machine (Snack + Drink)',
-      zh: '传统螺旋组合机 (零食 + 冷饮)'
+      en: 'Single-Unit Spiral Combo (Snack + Drink)',
+      zh: '单体螺旋组合机 (零食 + 饮料)'
     },
     tierLabel: {
       en: 'High Priority · Core Target',
@@ -76,7 +76,7 @@ const TRADITIONAL_TYPES = [
     },
     summary: {
       en: 'Proven food + drink demand, but lower beverage capacity (96–136 drinks) stocks out quickly and forces two separate taps for combo purchases.',
-      zh: '点位本就有吃+喝刚需，但传统组合机下层冷饮仅 96–136 瓶极易售罄，且买两件需刷两次卡；新买组合机价格普遍高于 HAHA。'
+      zh: '点位本就有吃+喝刚需，但单体组合机下层饮料仅 96–136 瓶极易售罄，且买两件需刷两次卡；新买组合机价格普遍高于 HAHA。'
     },
     powerNote: {
       en: 'Refrigerated power is already available. Check doorway width if replacing extra-wide 46" combo cabinets.',
@@ -94,8 +94,8 @@ const TRADITIONAL_TYPES = [
     isOutdoor: false,
     isBank: true,
     name: {
-      en: '2-Machine Bank → 1 Smart Cooler (Snack + Drink)',
-      zh: '双机组合并单机 (1 零食机 + 1 饮料机)'
+      en: '2-Machine Bank (2 Units → 1 Smart Cooler)',
+      zh: '双机并排组合 (2 台传统机 → 并 1 台智能柜)'
     },
     tierLabel: {
       en: 'High Priority · Consolidation',
@@ -257,12 +257,12 @@ const TRADITIONAL_MODELS = [
   { id: 'M12', brand: 'Vendo', model: 'V21 V721', type: 'T5', struct: { en: 'Stacked', zh: '堆叠式' }, status: { en: 'Active', zh: '在售主力' }, cap: { en: '680 cans / 300 bottles · 10 sel.', zh: '680罐 / 300瓶 · 10选位' }, newRange: { en: '$4,700–$5,500', zh: '$4,700–$5,500' }, usedRange: { en: 'Refurb $2,000–$3,300 / As-Is $900–$1,500', zh: '翻新 $2,000–$3,300 / 二手 $900–$1,500' }, usedPrice: 1200, newPrice: 5100, mdb: { en: 'Full MDB + DEX', zh: '全功能 MDB + DEX' }, width: '39.5"', power: { en: '115V 8A (R290)', zh: '115V 8A (R290)' }, outdoor: true, note: { en: 'Popular shimless stacked drink vendor; still capped at 10 blind-box selections in indoor commercial venues.', zh: '美西常见无垫片堆叠主力机；室内商业点位受限于 10 个盲盒选位。' } },
   { id: 'M13', brand: 'Vendo', model: 'V21 V821', type: 'T5', struct: { en: 'Stacked', zh: '堆叠式' }, status: { en: 'Active', zh: '在售主力' }, cap: { en: '800 cans / 360 bottles · 10 sel.', zh: '800罐 / 360瓶 · 10选位' }, newRange: { en: '$5,200–$6,000+', zh: '$5,200–$6,000+' }, usedRange: { en: 'Refurb $2,800–$3,600 / As-Is $1,200–$1,800', zh: '翻新 $2,800–$3,600 / 二手 $1,200–$1,800' }, usedPrice: 1500, newPrice: 5600, mdb: { en: 'Full MDB + DEX', zh: '全功能 MDB + DEX' }, width: '39.5" (79"H)', power: { en: '115V 8A', zh: '115V 8A' }, outdoor: true, note: { en: 'Tall 800-can stacked unit common in large warehouses/outdoor areas; validate indoor premium demand before swapping.', zh: 'V721 加高大容量版，大厂与室外优势强，替换前需核实高毛利品需求。' } },
   { id: 'M14', brand: 'Vendo', model: 'Vue 40', type: 'T6', struct: { en: 'Elevator Delivery', zh: '升降梯式' }, status: { en: 'Discontinued', zh: '停产 (存量)' }, cap: { en: '504 cans / 320 bottles · 40 sel.', zh: '504罐 / 320瓶 · 40展示位' }, newRange: { en: 'Discontinued', zh: '已停产' }, usedRange: { en: 'Refurb $3,000–$4,500 / As-Is $1,200–$2,200', zh: '翻新 $3,000–$4,500 / 二手 $1,200–$2,200' }, usedPrice: 1700, newPrice: 8600, mdb: { en: 'MDB + DEX', zh: 'MDB + DEX' }, width: '41.5"', power: { en: '115V 15A', zh: '115V 15A' }, outdoor: false, note: { en: 'Discontinued elevator-bucket glass-front drink machine; ribbon-cable & elevator wear make it a strong replacement candidate.', zh: '停产升降斗玻璃门饮料机，随动排线与升降机构故障率高，适合大修节点替换。' } },
-  { id: 'M15', brand: 'Selectivend', model: 'CB500 (3659)', type: 'T5', struct: { en: 'Stacked', zh: '堆叠式' }, status: { en: 'Active Entry-Level', zh: '入门畅销' }, cap: { en: '500 cans / 240 bottles · 10 sel.', zh: '500罐 / 240瓶 · 10选位' }, newRange: { en: '$3,500–$5,600', zh: '$3,500–$5,600' }, usedRange: { en: 'Used/Refurb $1,400–$2,200', zh: '二手/翻新 $1,400–$2,200' }, usedPrice: 1600, newPrice: 4500, mdb: { en: 'Native MDB + DEX', zh: '原生 MDB + DEX' }, width: '31.75"', power: { en: '115V 15A', zh: '115V 15A' }, outdoor: false, note: { en: 'Narrow 31.75" entry-level blind-box drink vendor; verify door clearance when upgrading small offices.', zh: '31.75" 窄体入门盲盒冷饮机，中小办公室升级智能柜注意核验门宽。' } },
-  { id: 'M16', brand: 'Seaga', model: 'Infinity INF5B', type: 'T5', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued', zh: '停产 (已迭代)' }, cap: { en: '~240 items · 40–48 sel.', zh: '~240件 · 40–48选位' }, newRange: { en: 'Replaced by ENV5B', zh: '已被 ENV5B 替代' }, usedRange: { en: 'Used/Refurb $1,500–$2,800', zh: '二手/翻新 $1,500–$2,800' }, usedPrice: 1800, newPrice: 5500, mdb: { en: 'MDB + Drop Sensor', zh: 'MDB + 红外感应' }, width: '39"', power: { en: '115V 4–12A', zh: '115V 4–12A' }, outdoor: false, note: { en: 'Gravity-drop glass-front beverage vendor; cannot vend glass bottles and shakes carbonated cans.', zh: '重力跌落玻璃门冷饮机，不支持玻璃瓶且易晃动碳酸饮料。' } },
-  { id: 'M17', brand: 'Seaga', model: 'EnVision ENV5B', type: 'T5', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Active', zh: '在售主力' }, cap: { en: '240–288 items · 40–48 sel.', zh: '240–288件 · 40–48选位' }, newRange: { en: '$4,495–$6,800', zh: '$4,495–$6,800' }, usedRange: { en: 'Refurb/Used $2,000–$3,200', zh: '翻新/二手 $2,000–$3,200' }, usedPrice: 2400, newPrice: 5600, mdb: { en: 'MDB + 4.3" LCD', zh: 'MDB + 4.3"彩屏' }, width: '39"', power: { en: '115V 15A (R290)', zh: '115V 15A (R290)' }, outdoor: false, note: { en: 'Common independent-operator beverage vendor; gravity drop still blocks glass bottles and delicate grab-and-go food.', zh: '独立运营商常见玻璃门冷饮机，重力跌落仍限制玻璃瓶与易碎轻食。' } },
+  { id: 'M15', brand: 'Selectivend', model: 'CB500 (3659)', type: 'T5', struct: { en: 'Stacked', zh: '堆叠式' }, status: { en: 'Active Entry-Level', zh: '入门畅销' }, cap: { en: '500 cans / 240 bottles · 10 sel.', zh: '500罐 / 240瓶 · 10选位' }, newRange: { en: '$3,500–$5,600', zh: '$3,500–$5,600' }, usedRange: { en: 'Used/Refurb $1,400–$2,200', zh: '二手/翻新 $1,400–$2,200' }, usedPrice: 1600, newPrice: 4500, mdb: { en: 'Native MDB + DEX', zh: '原生 MDB + DEX' }, width: '31.75"', power: { en: '115V 15A', zh: '115V 15A' }, outdoor: false, note: { en: 'Narrow 31.75" entry-level blind-box drink vendor; verify door clearance when upgrading small offices.', zh: '31.75" 窄体入门盲盒饮料机，中小办公室升级智能柜注意核验门宽。' } },
+  { id: 'M16', brand: 'Seaga', model: 'Infinity INF5B', type: 'T5', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued', zh: '停产 (已迭代)' }, cap: { en: '~240 items · 40–48 sel.', zh: '~240件 · 40–48选位' }, newRange: { en: 'Replaced by ENV5B', zh: '已被 ENV5B 替代' }, usedRange: { en: 'Used/Refurb $1,500–$2,800', zh: '二手/翻新 $1,500–$2,800' }, usedPrice: 1800, newPrice: 5500, mdb: { en: 'MDB + Drop Sensor', zh: 'MDB + 红外感应' }, width: '39"', power: { en: '115V 4–12A', zh: '115V 4–12A' }, outdoor: false, note: { en: 'Gravity-drop glass-front beverage vendor; cannot vend glass bottles and shakes carbonated cans.', zh: '重力跌落玻璃门饮料机，不支持玻璃瓶且易晃动碳酸饮料。' } },
+  { id: 'M17', brand: 'Seaga', model: 'EnVision ENV5B', type: 'T5', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Active', zh: '在售主力' }, cap: { en: '240–288 items · 40–48 sel.', zh: '240–288件 · 40–48选位' }, newRange: { en: '$4,495–$6,800', zh: '$4,495–$6,800' }, usedRange: { en: 'Refurb/Used $2,000–$3,200', zh: '翻新/二手 $2,000–$3,200' }, usedPrice: 2400, newPrice: 5600, mdb: { en: 'MDB + 4.3" LCD', zh: 'MDB + 4.3"彩屏' }, width: '39"', power: { en: '115V 15A (R290)', zh: '115V 15A (R290)' }, outdoor: false, note: { en: 'Common independent-operator beverage vendor; gravity drop still blocks glass bottles and delicate grab-and-go food.', zh: '独立运营商常见玻璃门饮料机，重力跌落仍限制玻璃瓶与易碎轻食。' } },
   { id: 'M18', brand: 'National Vendors', model: '147 (Classic Snack)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued (High Installed Base)', zh: '停产 (高存量)' }, cap: { en: '300–400 items · 35–40 sel.', zh: '300–400件 · 35–40选位' }, newRange: { en: 'Discontinued (New equiv. ~$5,500)', zh: '已停产 (同类新机 ~$5,500)' }, usedRange: { en: 'Refurb $1,495–$2,200 / As-Is $500–$1,100', zh: '翻新 $1,495–$2,200 / 二手 $500–$1,100' }, usedPrice: 800, newPrice: 5500, mdb: { en: 'Non-MDB (Retrofit +$450–$700)', zh: '原厂非 MDB (改刷卡+$450–$700)' }, width: '38–40"', power: { en: '115V 3A (Ambient)', zh: '115V 3A (纯常温)' }, outdoor: false, note: { en: 'Prime replacement target: ambient-only, no drop sensor, non-MDB cashless retrofit is expensive. Verify 15A outlet.', zh: '高优先替换对象：纯常温、无防卡货光眼、非 MDB 改刷卡昂贵；换制冷智能柜请确认 15A 电源。' } },
   { id: 'M19', brand: 'National Vendors', model: '148 (Classic Snack 4-Wide)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued (High Installed Base)', zh: '停产 (高存量)' }, cap: { en: '280–320 items · 28–32 sel.', zh: '280–320件 · 28–32选位' }, newRange: { en: 'Discontinued', zh: '已停产' }, usedRange: { en: 'Refurb $1,200–$2,600 / As-Is $500–$1,000', zh: '翻新 $1,200–$2,600 / 二手 $500–$1,000' }, usedPrice: 750, newPrice: 4800, mdb: { en: 'Non-MDB (Board upgrade needed)', zh: '原厂非 MDB' }, width: '32–33"', power: { en: '120V 3A (Ambient)', zh: '120V 3A (纯常温)' }, outdoor: false, note: { en: '4-wide narrow version of 147; ambient-only & non-MDB. Confirm doorway width and 15A power.', zh: '147 的 4 宽窄体版，纯常温非 MDB；替换前核验门宽与 15A 插座。' } },
-  { id: 'M20', brand: 'National Vendors', model: '157 (Classic Snack)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued (Most Liquid Refurb)', zh: '停产 (翻新最常见)' }, cap: { en: '350–400 items · 35–40 sel.', zh: '350–400件 · 35–40选位' }, newRange: { en: 'Discontinued (New equiv. ~$5,500)', zh: '已停产 (同类新机 ~$5,500)' }, usedRange: { en: 'Refurb $1,595–$2,395 / As-Is $700–$1,400', zh: '翻新 $1,595–$2,395 / 二手 $700–$1,400' }, usedPrice: 900, newPrice: 5500, mdb: { en: 'Native MDB + DEX', zh: '原生 MDB + DEX' }, width: '38.1"', power: { en: '115V 3A (Ambient)', zh: '115V 3A (纯常温)' }, outdoor: false, note: { en: 'One of the most common legacy snack machines in the US; ambient-only coils with slow slot-by-slot loading. High uplift replacing with cold drinks + basket sales.', zh: '北美存量极高的经典老弹簧零食机；纯常温且逐圈插弹簧耗时高，换智能柜后解锁冷饮与连带增长。' } },
+  { id: 'M20', brand: 'National Vendors', model: '157 (Classic Snack)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued (Most Liquid Refurb)', zh: '停产 (翻新最常见)' }, cap: { en: '350–400 items · 35–40 sel.', zh: '350–400件 · 35–40选位' }, newRange: { en: 'Discontinued (New equiv. ~$5,500)', zh: '已停产 (同类新机 ~$5,500)' }, usedRange: { en: 'Refurb $1,595–$2,395 / As-Is $700–$1,400', zh: '翻新 $1,595–$2,395 / 二手 $700–$1,400' }, usedPrice: 900, newPrice: 5500, mdb: { en: 'Native MDB + DEX', zh: '原生 MDB + DEX' }, width: '38.1"', power: { en: '115V 3A (Ambient)', zh: '115V 3A (纯常温)' }, outdoor: false, note: { en: 'One of the most common legacy snack machines in the US; ambient-only coils with slow slot-by-slot loading. High uplift replacing with cold drinks + basket sales.', zh: '北美存量极高的经典老弹簧零食机；纯常温且逐圈插弹簧耗时高，换智能柜后解锁冷藏饮料与连带增长。' } },
   { id: 'M21', brand: 'National Vendors', model: '158 (Classic Snack 4-Wide)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued', zh: '停产 (高存量)' }, cap: { en: '320–400 items · 32 sel.', zh: '320–400件 · 32选位' }, newRange: { en: 'Discontinued', zh: '已停产' }, usedRange: { en: 'Refurb $1,800–$2,395', zh: '翻新 $1,800–$2,395' }, usedPrice: 900, newPrice: 4800, mdb: { en: 'MDB Supported', zh: '支持 MDB' }, width: '32"', power: { en: '115V 3A (Ambient)', zh: '115V 3A (纯常温)' }, outdoor: false, note: { en: '4-wide narrow version of 157; check 34" commercial doorways and 15A outlet availability.', zh: '157 的 4 宽窄版，纯常温；替换需核验 34" 门框与 15A 电源。' } },
   { id: 'M22', brand: 'National Vendors', model: '167 (Classic Snack)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued', zh: '停产 (高存量)' }, cap: { en: '350–400 items · 40 sel.', zh: '350–400件 · 40选位' }, newRange: { en: 'Discontinued', zh: '已停产' }, usedRange: { en: 'Refurb $2,000–$3,000 / As-Is $900–$1,800', zh: '翻新 $2,000–$3,000 / 二手 $900–$1,800' }, usedPrice: 1300, newPrice: 5500, mdb: { en: 'Native MDB + SureVend', zh: '原生 MDB + SureVend' }, width: '39"', power: { en: '115V 3A (Ambient)', zh: '115V 3A (纯常温)' }, outdoor: false, note: { en: 'Updated 157 with MDB/SureVend, still restricted to ambient single-item snacks.', zh: '157 升级款，仍受纯常温与单件购买限制，升级冷藏智能柜可明显拉升客单价。' } },
   { id: 'M23', brand: 'National Vendors', model: '168 (Classic Snack 4-Wide)', type: 'T1', struct: { en: 'Spiral / Coil', zh: '螺旋货道式' }, status: { en: 'Discontinued', zh: '停产 (高存量)' }, cap: { en: '320–400 items · 32 sel.', zh: '320–400件 · 32选位' }, newRange: { en: 'Discontinued', zh: '已停产' }, usedRange: { en: 'Refurb $2,000–$3,000', zh: '翻新 $2,000–$3,000' }, usedPrice: 1300, newPrice: 4800, mdb: { en: 'Native MDB + SureVend', zh: '原生 MDB + SureVend' }, width: '32"', power: { en: '115V 3A (Ambient)', zh: '115V 3A (纯常温)' }, outdoor: false, note: { en: '4-wide narrow version of 167 with drop sensors; ambient-only 3A circuit.', zh: '167 窄体版配防卡货光眼，纯常温 3A 回路。' } },
@@ -293,8 +293,7 @@ const TRADITIONAL_MODELS = [
   { id: 'M48', brand: 'Fastcorp', model: 'Z400 (Frozen Ice Cream)', type: 'T7', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Discontinued (Benchmark)', zh: '停产 (深冷标杆)' }, cap: { en: '350–425 items · 12 sel.', zh: '350–425件 · 12选位' }, newRange: { en: 'Discontinued (DIVI VR $11k–$14k)', zh: '已停产 (DIVI VR $11k–$14k)' }, usedRange: { en: 'Refurb $3,600–$4,000 / As-Is $1,500–$2,500', zh: '翻新 $3,600–$4,000 / 二手 $1,500–$2,500' }, usedPrice: 2000, newPrice: 12500, mdb: { en: 'MDB Compatible', zh: 'MDB 兼容' }, width: '37–40"', power: { en: '115V 10A (-20°F)', zh: '115V 10A (-20°F)' }, outdoor: false, note: { en: 'Static dummy display with only 12 SKUs and smooth-packaging vacuum limits; maps directly to HAHA Freezer 550 ($4,999).', zh: '前窗仅静态假模型展示、仅 12 SKU、真空吸盘挑光滑外包装；直接对标 HAHA Freezer 550 ($4,999)。' } },
   { id: 'M49', brand: 'U-Select-It (USI)', model: 'Alpine Combi 3000 (Frozen)', type: 'T7', struct: { en: 'Spiral (Deep Freeze)', zh: '螺旋货道式 (深冷)' }, status: { en: 'Active', zh: '在售主力' }, cap: { en: '320–540 items · 28–36 sel.', zh: '320–540件 · 28–36选位' }, newRange: { en: '$11,000–$12,500', zh: '$11,000–$12,500' }, usedRange: { en: 'Used/Refurb $5,500–$7,500', zh: '二手/翻新 $5,500–$7,500' }, usedPrice: 6000, newPrice: 11800, mdb: { en: 'Native MDB + iVend', zh: '原生 MDB + iVend' }, width: '29.5" × 38"D', power: { en: '115V 13A Dedicated', zh: '115V 13A 专用回路' }, outdoor: false, note: { en: 'Active glass-front freezer priced $11k–$12.5k new — HAHA Freezer 550 cuts equipment CapEx by over 55%.', zh: '在售玻璃门冷冻机高达 $11k–$12.5k，HAHA Freezer 550 ($4,999) 购机成本直接便宜一半以上。' } },
   { id: 'M50', brand: 'Fastcorp', model: 'DIVI VR (Vacuum Frozen)', type: 'T7', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Flagship', zh: '在售旗舰' }, cap: { en: 'Modular chest freezer bins', zh: '多料仓模块化深冷' }, newRange: { en: '$11,000–$14,000+', zh: '$11,000–$14,000+' }, usedRange: { en: 'Limited used supply (~$6,500)', zh: '次新稀缺 (~$6,500)' }, usedPrice: 6500, newPrice: 12500, mdb: { en: 'Touch Cashless + 24" Media Opt.', zh: '触控无现金 + 24"屏选配' }, width: '39.4" × 39.5"D', power: { en: '115V 10A', zh: '115V 10A' }, outdoor: false, note: { en: 'Current-gen Z400 successor exceeding $11k–$14k new; Freezer 550 delivers significantly faster payback.', zh: 'Z400 现役迭代款，采购单价超万美元，Freezer 550 投资回收快得多。' } },
-  { id: 'M51', brand: 'Fastcorp', model: 'DIVI LP-L (Specialty Retail)', type: 'T6', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Niche', zh: '细分在售' }, cap: { en: 'Up to ~500 items · 48 sel.', zh: '最多~500件 · 48选位' }, newRange: { en: 'Quote ($6,000–$11,000+)', zh: '询价 ($6,000–$11,000+)' }, usedRange: { en: 'Refurb $4,500–$6,000', zh: '翻新 $4,500–$6,000' }, usedPrice: 5000, newPrice: 9000, mdb: { en: 'Touch Cashless + Optional ID Check', zh: '触控无现金 + 身份核验选配' }, width: '38.6" × 38.6"D', power: { en: '120V / 220V', zh: '120V / 220V' }, outdoor: false, note: { en: 'Specialty/age-verified robotic retail unit; for standard food & beverage locations HAHA offers lower CapEx.', zh: '特种/年龄核验零售机，普通食品饮料点位用 HAHA 投资更具性价比。' } },
-  { id: 'M52', brand: 'Classic 2-Machine Bank', model: '1 Snack + 1 Drink Bank (e.g. 157 + 501E)', type: 'T4', struct: { en: 'Spiral Snack + Stacked Drink', zh: '螺旋零食 + 堆叠饮料双机' }, status: { en: 'Most Common US Site Setup', zh: '存量最常见组合' }, cap: { en: '~800 items combined', zh: '两台合计 ~800件' }, newRange: { en: '$8,500–$14,000 (2 new units)', zh: '买两台新机 $8,500–$14,000' }, usedRange: { en: '$1,200–$2,600 (2 used units)', zh: '两台二手合计 $1,200–$2,600' }, usedPrice: 1800, newPrice: 10500, mdb: { en: '2× Cash / Card Readers', zh: '两套现金/刷卡模块' }, width: '~75" Combined', power: { en: '2× 15A Outlets', zh: '双 15A 插座' }, outdoor: false, note: { en: 'Standard North American bank setup: replacing 2 aging units with 1 Max 660 / Ultra 1200 cuts space, power, reader fees, and restock time in half.', zh: '北美最普遍的并排组合：用 1 台 HAHA Max 660 / Ultra 1200 替代 2 台老机，立省一半占地、1 套刷卡月租与 1 台电费。' } }
+  { id: 'M51', brand: 'Fastcorp', model: 'DIVI LP-L (Specialty Retail)', type: 'T6', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Niche', zh: '细分在售' }, cap: { en: 'Up to ~500 items · 48 sel.', zh: '最多~500件 · 48选位' }, newRange: { en: 'Quote ($6,000–$11,000+)', zh: '询价 ($6,000–$11,000+)' }, usedRange: { en: 'Refurb $4,500–$6,000', zh: '翻新 $4,500–$6,000' }, usedPrice: 5000, newPrice: 9000, mdb: { en: 'Touch Cashless + Optional ID Check', zh: '触控无现金 + 身份核验选配' }, width: '38.6" × 38.6"D', power: { en: '120V / 220V', zh: '120V / 220V' }, outdoor: false, note: { en: 'Specialty/age-verified robotic retail unit; for standard food & beverage locations HAHA offers lower CapEx.', zh: '特种/年龄核验零售机，普通食品饮料点位用 HAHA 投资更具性价比。' } }
 ];
 
 function getTraditionalModel(modelId) {
@@ -307,11 +306,58 @@ function getModelsForType(typeId) {
   return TRADITIONAL_MODELS.filter(m => m.type === norm);
 }
 
+function getBankModelGroups(slot) {
+  const snackModels = TRADITIONAL_MODELS.filter(m => m.type === 'T1');
+  const drinkModels = TRADITIONAL_MODELS.filter(m => m.type === 'T5' || m.type === 'T6');
+  const otherModels = TRADITIONAL_MODELS.filter(m => ['T3', 'T2', 'T7'].includes(m.type));
+  if (slot === 2) {
+    return [
+      { key: 's1.optGrpDrink', models: drinkModels },
+      { key: 's1.optGrpSnack', models: snackModels },
+      { key: 's1.optGrpOther', models: otherModels }
+    ];
+  }
+  return [
+    { key: 's1.optGrpSnack', models: snackModels },
+    { key: 's1.optGrpDrink', models: drinkModels },
+    { key: 's1.optGrpOther', models: otherModels }
+  ];
+}
+
 function getResidualReference(machine) {
-  const mod = getTraditionalModel(machine && machine.modelId);
-  if (mod) return { amount: mod.usedPrice, source: 'model', label: mod.brand + ' ' + mod.model };
   const mt = getTraditionalType(machine && machine.type);
-  return { amount: mt.defaultTradeIn, source: 'type', label: mt.code };
+  if (mt.isBank) {
+    const m1 = getTraditionalModel(machine && machine.modelId);
+    const m2 = getTraditionalModel(machine && machine.modelId2);
+    if (m1 && m2) {
+      return {
+        amount: m1.usedPrice + m2.usedPrice,
+        newPrice: m1.newPrice + m2.newPrice,
+        source: 'bank2',
+        label: m1.brand + ' ' + m1.model + ' + ' + m2.brand + ' ' + m2.model
+      };
+    }
+    if (m1) {
+      return {
+        amount: m1.usedPrice + 900,
+        newPrice: m1.newPrice + 4800,
+        source: 'bank1',
+        label: m1.brand + ' ' + m1.model + ' + #2 est.'
+      };
+    }
+    if (m2) {
+      return {
+        amount: 900 + m2.usedPrice,
+        newPrice: 5500 + m2.newPrice,
+        source: 'bank1',
+        label: '#1 est. + ' + m2.brand + ' ' + m2.model
+      };
+    }
+    return { amount: mt.defaultTradeIn, newPrice: mt.defaultNewTradPrice, source: 'type', label: mt.code };
+  }
+  const mod = getTraditionalModel(machine && machine.modelId);
+  if (mod) return { amount: mod.usedPrice, newPrice: mod.newPrice, source: 'model', label: mod.brand + ' ' + mod.model };
+  return { amount: mt.defaultTradeIn, newPrice: mt.defaultNewTradPrice, source: 'type', label: mt.code };
 }
 
 function locText(obj, lang) {

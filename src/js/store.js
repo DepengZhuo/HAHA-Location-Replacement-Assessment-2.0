@@ -84,8 +84,22 @@ function normalizeProject(raw) {
 
   p.machine = Object.assign({}, base.machine, raw.machine);
   p.machine.type = normalizeMachineType(p.machine.type);
-  const matchedModel = getTraditionalModel(p.machine.modelId);
-  p.machine.modelId = (matchedModel && matchedModel.type === p.machine.type) ? matchedModel.id : '';
+  const mtNorm = getTraditionalType(p.machine.type);
+  if (mtNorm.isBank) {
+    if (p.machine.modelId === 'M52') {
+      p.machine.modelId = 'M20';
+      p.machine.modelId2 = 'M01';
+    } else {
+      const m1 = getTraditionalModel(p.machine.modelId);
+      const m2 = getTraditionalModel(p.machine.modelId2);
+      p.machine.modelId = m1 ? m1.id : '';
+      p.machine.modelId2 = m2 ? m2.id : '';
+    }
+  } else {
+    const matchedModel = getTraditionalModel(p.machine.modelId);
+    p.machine.modelId = (matchedModel && matchedModel.type === p.machine.type) ? matchedModel.id : '';
+    p.machine.modelId2 = '';
+  }
   p.machine.age = (p.machine.age === null || p.machine.age === undefined) ? '' : p.machine.age;
   p.machine.condition = ['good', 'fair', 'poor', ''].includes(p.machine.condition) ? p.machine.condition : base.machine.condition;
   p.machine.monitoring = ['yes', 'no', ''].includes(p.machine.monitoring) ? p.machine.monitoring : base.machine.monitoring;

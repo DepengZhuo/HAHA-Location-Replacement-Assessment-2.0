@@ -19,7 +19,9 @@ function syncOutputs() {
       const tr = m.trad;
       const fitCls = tr.fitStatus === 'high' ? 'strong' : (tr.fitStatus === 'medium' ? 'conditional' : 'defer');
       const fitLbl = tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang);
-      const modelLabel = tr.model ? (tr.model.brand + ' ' + tr.model.model) : t('s1.railNoModel');
+      const modelLabel = tr.type.isBank
+        ? ([tr.model && (tr.model.brand + ' ' + tr.model.model), tr.model2 && (tr.model2.brand + ' ' + tr.model2.model)].filter(Boolean).join(' + ') || t('s1.railNoModel'))
+        : (tr.model ? (tr.model.brand + ' ' + tr.model.model) : t('s1.railNoModel'));
       rail.innerHTML = `
         <div class="rail-panel">
           <div class="rail-label">${esc(t('s1.railTitle'))}</div>
@@ -33,7 +35,7 @@ function syncOutputs() {
           <div class="rail-row"><span>${esc(t('s1.railAovPreset'))}</span><strong>+${nf(tr.baseAovPct, 0)}%</strong></div>
           <div class="rail-div"></div>
           <div class="rail-row"><span>${esc(t('s1.specResidual'))}</span><strong>${money(tr.residualRef.amount, 0)}</strong></div>
-          <div class="rail-row"><span>${esc(t('s1.railNewBench'))}</span><strong>${money(tr.model ? tr.model.newPrice : tr.type.defaultNewTradPrice, 0)}</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railNewBench'))}</span><strong>${money(tr.residualRef.newPrice, 0)}</strong></div>
           <div class="rail-note">${esc(t('s1.railSyncHint'))}</div>
         </div>
       `;

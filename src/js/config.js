@@ -51,6 +51,7 @@ function createBlankProject(locationName) {
     machine: {
       type: defaultType,
       modelId: '',
+      modelId2: '',
       age: '',
       condition: '',
       monitoring: '',
@@ -137,6 +138,7 @@ function createSampleProject() {
   p.machine = {
     type: 'T1',
     modelId: 'M20',
+    modelId2: '',
     age: 9,
     condition: 'fair',
     monitoring: 'no',

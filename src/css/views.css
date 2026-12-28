@@ -1063,3 +1063,31 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.bank-combined-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bank-combined-bar span {
+  color: #a7f3d0;
+  font-weight: 700;
+}
+.bank-unit-pill {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+}

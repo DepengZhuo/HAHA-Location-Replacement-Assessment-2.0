@@ -320,6 +320,7 @@ document.addEventListener('change', e => {
     setPath(p, path, el.type === 'checkbox' ? el.checked : el.value);
     if (path === 'machine.type') {
       p.machine.modelId = '';
+      p.machine.modelId2 = '';
       syncUpliftBase(p, true);
       if (prevAutoModel && !p.invest.modelManual) {
         const nextAuto = compute(p).invest.effectiveModelId;
@@ -333,7 +334,7 @@ document.addEventListener('change', e => {
       mountView();
       return;
     }
-    if (path === 'machine.modelId' || (path === 'meta.venue' && app.view === 'step1')) {
+    if (path === 'machine.modelId' || path === 'machine.modelId2' || (path === 'meta.venue' && app.view === 'step1')) {
       p.updatedAt = new Date().toISOString();
       saveState();
       mountView();

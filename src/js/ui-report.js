@@ -79,7 +79,8 @@ function reportDocumentHtml(p, m) {
         <div class="rep-two">
           <table class="table rep-table">
             <tr><td>${esc(t('s1.mType'))}</td><td class="r"><strong>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</strong></td></tr>
-            ${tr.model ? `<tr><td>${esc(t('rep.tradModel'))}</td><td class="r">${esc(tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')}</td></tr>` : ''}
+            ${tr.model ? `<tr><td>${esc(tr.type.isBank ? t('s1.bankUnit1') : t('rep.tradModel'))}</td><td class="r">${esc(tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')}</td></tr>` : ''}
+            ${tr.model2 ? `<tr><td>${esc(t('s1.bankUnit2'))}</td><td class="r">${esc(tr.model2.brand + ' ' + tr.model2.model + ' (' + locText(tr.model2.status, lang) + ')')}</td></tr>` : ''}
             <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${esc(t('cond.' + p.machine.condition))}</td></tr>
             <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${esc(t('common.' + p.machine.monitoring))}</td></tr>
             <tr class="total"><td>${esc(t('rep.fitLevel'))}</td><td class="r">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</td></tr>

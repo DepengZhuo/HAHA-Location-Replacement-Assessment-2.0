@@ -96,9 +96,19 @@ test('switching traditional machine type updates Step 02 B growth defaults and r
   }
   p.machine.type = 'T1';
   p.machine.modelId = 'M20';
-  const m = ctx.compute(p);
+  let m = ctx.compute(p);
   assert.equal(m.trad.residualRef.amount, 900);
   assert.equal(m.trad.model.brand, 'National Vendors');
+
+  // T4 2-Machine Bank supports selecting two independent models and aggregates residual/new prices.
+  p.machine.type = 'T4';
+  p.machine.modelId = 'M20';
+  p.machine.modelId2 = 'M01';
+  m = ctx.compute(p);
+  assert.equal(m.trad.model.id, 'M20');
+  assert.equal(m.trad.model2.id, 'M01');
+  assert.equal(m.trad.residualRef.amount, 1800);
+  assert.equal(m.trad.residualRef.newPrice, 10300);
 });
 
 test('all four growth percentages are editable and uncapped', () => {

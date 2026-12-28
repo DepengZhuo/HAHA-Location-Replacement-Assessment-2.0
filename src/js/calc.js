@@ -97,6 +97,7 @@ function compute(p) {
   /* 1. Traditional Machine Identification & Replacement Suitability (v2.0) */
   const tradType = getTraditionalType(p.machine.type);
   const tradModel = getTraditionalModel(p.machine.modelId);
+  const tradModel2 = tradType.isBank ? getTraditionalModel(p.machine.modelId2) : null;
   const residualRef = getResidualReference(p.machine);
   const isOutdoorWarn = !!(tradType.isOutdoor || p.meta.venue === 'outdoor');
   const fitStatus = isOutdoorWarn ? 'low' : (tradType.tier === 1 ? 'high' : (tradType.tier === 2 ? 'medium' : 'low'));
@@ -384,6 +385,7 @@ function compute(p) {
     trad: {
       type: tradType,
       model: tradModel,
+      model2: tradModel2,
       residualRef,
       fitStatus,
       isOutdoorWarn,
