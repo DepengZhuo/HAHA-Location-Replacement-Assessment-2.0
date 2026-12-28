@@ -124,11 +124,34 @@ function reportDocumentHtml(p, m) {
               <tr><td>${esc(t('rep.costItemSales'))}</td><td class="rep-basis">${esc(t('rep.costBasisSales'))}</td><td class="r">${m.hasData ? money(m.haha.sales,0) : '—'}</td></tr>
               <tr><td>${esc(t('rep.costItemProduct'))}</td><td class="rep-basis">${esc(t('rep.costBasisProduct'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.cogs,0) : '—'}</td></tr>
               <tr><td>${esc(t('rep.costItemLocation'))}</td><td class="rep-basis">${esc(t('rep.costBasisLocation'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.siteFee,0) : '—'}</td></tr>
-              <tr><td>${esc(t('rep.costItemProcessing'))}</td><td class="rep-basis">${esc(t('rep.costBasisProcessing'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.processing,0) : '—'}</td></tr>
-              <tr><td>${esc(t('rep.costItemTech'))}</td><td class="rep-basis">${esc(t('rep.costBasisTech'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.software,0) : '—'}</td></tr>
-              <tr><td>${esc(t('rep.costItemOther'))}</td><td class="rep-basis">${esc(t('rep.costBasisOther'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.otherCost,0) : '—'}</td></tr>
+              <tr><td>${esc(t('rep.costItemProcessing'))}</td><td class="rep-basis">${esc(t('rep.costBasisProcessingFixed'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.processing,0) : '—'}</td></tr>
+              <tr><td>${esc(t('rep.costItemTech'))}</td><td class="rep-basis">${esc(t('rep.costBasisTechFixed'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.software,0) : '—'}</td></tr>
+              <tr><td>${esc(t('rep.costItemOther'))}</td><td class="rep-basis">${esc(t(m.tco.linkedToPnl ? 'rep.costBasisOtherLinked' : 'rep.costBasisOther'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.otherCost,0) : '—'}</td></tr>
               <tr class="total rep-emphasis"><td>${esc(t('rep.costItemTotal'))}</td><td class="rep-basis">${esc(t('rep.costBasisTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost,0) : '—'}</td></tr>
               <tr class="rep-emphasis"><td>${esc(t('rep.costItemProfit'))}</td><td class="rep-basis">${esc(t('rep.costBasisProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="rep-table-block">
+          <h4 class="rep-table-title">${esc(t('rep.tcoTitle'))}</h4>
+          <div class="rep-table-sub">${esc(t(m.tco.linkedToPnl ? 'rep.tcoSubLinked' : 'rep.tcoSubRef', { hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
+          <table class="table rep-table">
+            <thead>
+              <tr>
+                <th>${esc(t('s2.tcoColItem'))}</th>
+                <th class="r">${esc(t('s2.tcoColOld'))}</th>
+                <th class="r">${esc(t('s2.tcoColHaha'))}</th>
+                <th class="r">${esc(t('s2.tcoColDiff'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>${esc(t('s2.tcoRowLabor'))} (${nf(m.tco.old.laborHours, 1)}h → ${nf(m.tco.haha.laborHours, 1)}h)</td><td class="r">${money(m.tco.old.labor, 0)}</td><td class="r">${money(m.tco.haha.labor, 0)}</td><td class="r">${signedMoney(m.tco.haha.labor - m.tco.old.labor, 0)}</td></tr>
+              <tr><td>${esc(t('s2.tcoRowLoss'))}</td><td class="r">${m.hasData ? money(m.tco.old.loss, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.loss, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.lossDeltaMo, 0) : '—'}</td></tr>
+              <tr><td>${esc(t('s2.tcoRowMaintElec'))}</td><td class="r">${money(m.tco.old.maintElec, 0)}</td><td class="r">${money(m.tco.haha.maintElec, 0)}</td><td class="r">${signedMoney(m.tco.haha.maintElec - m.tco.old.maintElec, 0)}</td></tr>
+              <tr><td>${esc(t('s2.tcoRowTech'))}</td><td class="r">${m.hasData ? money(m.tco.old.payTech, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.standardFees, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.haha.standardFees - m.tco.old.payTech, 0) : '—'}</td></tr>
+              <tr><td>${esc(t('s2.tcoRowOther'))}</td><td class="r">${money(m.tco.old.other, 0)}</td><td class="r">${money(m.tco.haha.other, 0)}</td><td class="r">${signedMoney(m.tco.haha.other - m.tco.old.other, 0)}</td></tr>
+              <tr class="total rep-emphasis"><td>${esc(t('s2.tcoRowTotal'))}</td><td class="r">${m.hasData ? money(m.tco.old.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.opexDeltaMo, 0) : '—'}</td></tr>
             </tbody>
           </table>
         </section>

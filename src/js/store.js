@@ -185,6 +185,14 @@ function normalizeProject(raw) {
     name: String(item && item.name || ''),
     amount: Math.max(0, num(item && item.amount))
   })) : [];
+  const tcoBase = getTypeTcoBase(p.machine.type);
+  p.tco = Object.assign({ _baseType: p.machine.type, custom: false }, tcoBase, raw.tco);
+  p.tco._baseType = p.tco._baseType || p.machine.type;
+  if (!raw.tco && raw.baseline && raw.baseline.maintenance !== undefined && raw.baseline.maintenance !== '') {
+    p.tco.oldMaint = Math.max(0, num(raw.baseline.maintenance));
+  } else {
+    p.baseline.maintenance = Math.max(0, num(p.tco.oldMaint));
+  }
   p.invest = Object.assign({}, base.invest, raw.invest);
   p.invest.finalPrice = p.invest.finalPrice === '' || p.invest.finalPrice === null || p.invest.finalPrice === undefined ? '' : Math.max(0, num(p.invest.finalPrice));
   p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';

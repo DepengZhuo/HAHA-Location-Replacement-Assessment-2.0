@@ -149,13 +149,38 @@ function compute(p) {
   const siteTerms = dealTerms(p.site.deal, p.site.share, p.site.rent);
   const oldSiteFee = oldSales * siteTerms.share / 100 + siteTerms.rent;
 
+  const tcoCfg = p.tco || getTypeTcoBase(p.machine.type);
+  const hasCash = pays.includes('coin') || pays.includes('bill') || !payAnswered;
+  const routeWage = Math.max(0, num(tcoCfg.routeWage));
+  const techWage = Math.max(0, num(tcoCfg.techWage));
+  const tripCost = Math.max(0, num(tcoCfg.tripCost));
+  const oldVisits = Math.max(0, num(tcoCfg.oldVisits));
+  const oldRestockMin = Math.max(0, num(tcoCfg.oldRestockMin));
+  const oldCashMin = hasCash ? Math.max(0, num(tcoCfg.oldCashMin)) : 0;
+  const oldServiceCalls = Math.max(0, num(tcoCfg.oldServiceCalls));
+  const oldRepairMin = Math.max(0, num(tcoCfg.oldRepairMin));
+  const oldLabor = oldVisits * (oldRestockMin / 60) * routeWage +
+    oldVisits * (oldCashMin / 60) * routeWage +
+    (oldVisits + oldServiceCalls) * tripCost +
+    oldServiceCalls * (oldRepairMin / 60) * techWage;
+  const oldLaborHours = oldVisits * ((oldRestockMin + oldCashMin) / 60) + oldServiceCalls * (oldRepairMin / 60);
+  const oldJamLoss = oldSales * clamp(num(tcoCfg.oldJamRate), 0, 100) / 100;
+  const oldStaleLoss = oldSales * clamp(num(tcoCfg.oldStaleRate), 0, 100) / 100 * clamp(num(b.cogsRate), 0, 100) / 100;
+  const oldLoss = oldJamLoss + oldStaleLoss;
+  const oldMaintTco = Math.max(0, num(tcoCfg.oldMaint));
+  const oldElecTco = Math.max(0, num(tcoCfg.oldElec));
+  const oldMaintElec = oldMaintTco + oldElecTco;
+
   const oldDetail = {
     cogs: oldSales * clamp(num(b.cogsRate), 0, 100) / 100,
     commission: oldSiteFee,
     processing: oldSales * clamp(num(b.cashlessShare), 0, 100) / 100 * clamp(num(b.cardFee), 0, 100) / 100,
     reader: Math.max(0, num(b.readerFee)),
     platform: Math.max(0, num(b.platform)),
-    maintenance: Math.max(0, num(b.maintenance)),
+    maintenance: oldMaintTco,
+    electricity: oldElecTco,
+    labor: oldLabor,
+    loss: oldLoss,
     other: Math.max(0, num(b.other))
   };
 
@@ -171,12 +196,13 @@ function compute(p) {
   } else if (b.profitMode === 'detail') {
     const detailInputsComplete = within(b.cogsRate, 0, 100) && within(b.cashlessShare, 0, 100) &&
       within(b.cardFee, 0, 100) && within(b.readerFee, 0, Infinity) && within(b.platform, 0, Infinity) &&
-      within(b.maintenance, 0, Infinity) && within(b.other, 0, Infinity) &&
+      within(b.other, 0, Infinity) &&
       ['share', 'rent', 'combo', 'none'].includes(p.site.deal) &&
       ((p.site.deal !== 'share' && p.site.deal !== 'combo') || within(p.site.share, 0, 100)) &&
       ((p.site.deal !== 'rent' && p.site.deal !== 'combo') || within(p.site.rent, 0, Infinity));
     profitComplete = detailInputsComplete;
-    oldCostCalc = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader + oldDetail.platform + oldDetail.maintenance + oldDetail.other;
+    oldCostCalc = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader +
+      oldDetail.platform + oldDetail.maintenance + oldDetail.electricity + oldDetail.labor + oldDetail.loss + oldDetail.other;
     oldProfitCalc = oldSales - oldCostCalc;
   } else if (b.profitMode === 'margin') {
     profitComplete = within(b.estMarginPct, 0, 100);
@@ -185,6 +211,7 @@ function compute(p) {
   } else {
     profitComplete = false;
   }
+  const tcoLinkedToPnl = b.profitMode === 'detail';
   const oldProfit = profitComplete ? oldProfitCalc : null;
   const oldCost = profitComplete ? oldCostCalc : null;
   const oldMargin = profitComplete && oldSales > 0 ? (oldProfitCalc / oldSales) * 100 : null;
@@ -233,6 +260,18 @@ function compute(p) {
   const shrinkRate = clamp(num(h.shrinkage), 0, 100);
   const aiPerOrder = Math.max(0, num(h.aiPerOrder));
 
+  const hahaVisits = Math.max(0, num(tcoCfg.hahaVisits));
+  const hahaRestockMin = Math.max(0, num(tcoCfg.hahaRestockMin));
+  const hahaServiceCalls = Math.max(0, num(tcoCfg.hahaServiceCalls));
+  const hahaRepairMin = Math.max(0, num(tcoCfg.hahaRepairMin));
+  const hahaLabor = hahaVisits * (hahaRestockMin / 60) * routeWage +
+    (hahaVisits + hahaServiceCalls) * tripCost +
+    hahaServiceCalls * (hahaRepairMin / 60) * techWage;
+  const hahaLaborHours = hahaVisits * (hahaRestockMin / 60) + hahaServiceCalls * (hahaRepairMin / 60);
+  const hahaStaleRatePct = clamp(num(tcoCfg.hahaStaleRate), 0, 100);
+  const hahaStaleLoss = hahaSales * (hahaStaleRatePct / 100) * (cogsRate / 100);
+  const hahaElecTco = Math.max(0, num(tcoCfg.hahaElec));
+
   const hahaCogs = hahaSales * cogsRate / 100;
   const hahaShareCost = hahaSales * hahaTerms.share / 100;
   const hahaRent = hahaTerms.rent;
@@ -241,20 +280,69 @@ function compute(p) {
   const hahaShrinkage = hahaSales * shrinkRate / 100;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const extraCostTotal = extraCosts.reduce((sum, item) => sum + Math.max(0, num(item && item.amount)), 0);
-  const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
+  const hahaTcoExtraFixed = tcoLinkedToPnl ? (hahaLabor + hahaElecTco) : 0;
+  const hahaTcoExtraVarLoss = tcoLinkedToPnl ? hahaStaleLoss : 0;
+  const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) +
+    Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal + hahaTcoExtraFixed;
   const hahaAi = hahaMonthlyOrders * aiPerOrder;
-  // Display buckets are computed here once so the live page and the report do
-  // not each rebuild the cost composition.
+  // HAHA Standard Fixed / Protocol 5 Fees: Processing + AI + SaaS + SIM + POS
   const hahaSoftware = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + hahaAi;
-  const hahaOtherCost = hahaShrinkage + Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
+  const hahaStandardFees = hahaProcessing + hahaSoftware;
+  const hahaOtherCost = hahaShrinkage + hahaTcoExtraVarLoss + Math.max(0, num(h.maintenance)) +
+    Math.max(0, num(h.other)) + extraCostTotal + hahaTcoExtraFixed;
 
-  const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaFixed + hahaAi;
+  const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaTcoExtraVarLoss + hahaFixed + hahaAi;
   const hahaProfit = hahaSales - hahaCost;
   const hahaMargin = hahaSales > 0 ? (hahaProfit / hahaSales) * 100 : 0;
 
-  const varRateSum = (cogsRate + hahaTerms.share + procRate + shrinkRate) / 100;
+  const staleVarRate = tcoLinkedToPnl ? (hahaStaleRatePct * cogsRate / 100) : 0;
+  const varRateSum = (cogsRate + hahaTerms.share + procRate + shrinkRate + staleVarRate) / 100;
   const fixedTotal = hahaFixed + hahaRent;
   const zeroGrowthProfit = oldSales - (oldSales * varRateSum) - fixedTotal - (oldMonthlyOrders * aiPerOrder);
+
+  // Side-by-Side Operational TCO Comparison (always computed cleanly for C section & Report)
+  const oldPayTech = oldDetail.processing + oldDetail.reader + oldDetail.platform;
+  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec + oldPayTech + oldDetail.other;
+  const hahaTotalLossTco = hahaShrinkage + hahaStaleLoss;
+  const hahaMaintElecTco = Math.max(0, num(h.maintenance)) + hahaElecTco;
+  const hahaOtherTco = Math.max(0, num(h.other)) + extraCostTotal;
+  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco + hahaStandardFees + hahaOtherTco;
+  const tcoSummary = {
+    linkedToPnl: tcoLinkedToPnl,
+    old: {
+      labor: oldLabor,
+      laborHours: oldLaborHours,
+      loss: oldLoss,
+      jamLoss: oldJamLoss,
+      staleLoss: oldStaleLoss,
+      maint: oldMaintTco,
+      elec: oldElecTco,
+      maintElec: oldMaintElec,
+      payTech: oldPayTech,
+      other: oldDetail.other,
+      totalOpex: oldTotalOpexTco
+    },
+    haha: {
+      labor: hahaLabor,
+      laborHours: hahaLaborHours,
+      loss: hahaTotalLossTco,
+      shrinkage: hahaShrinkage,
+      staleLoss: hahaStaleLoss,
+      maint: Math.max(0, num(h.maintenance)),
+      elec: hahaElecTco,
+      maintElec: hahaMaintElecTco,
+      standardFees: hahaStandardFees,
+      processing: hahaProcessing,
+      software: hahaSoftware,
+      other: hahaOtherTco,
+      totalOpex: hahaTotalOpexTco
+    },
+    laborSavingsMo: oldLabor - hahaLabor,
+    laborHoursSavedYr: Math.max(0, (oldLaborHours - hahaLaborHours) * 12),
+    maintElecSavingsMo: oldMaintElec - hahaMaintElecTco,
+    lossDeltaMo: hahaTotalLossTco - oldLoss,
+    opexDeltaMo: hahaTotalOpexTco - oldTotalOpexTco
+  };
 
   /* 6. Model Recommendation (Daily Orders + Frozen Machine Type) & Net Investment */
   // The automatically recommended model is sized from observed current demand.
@@ -401,7 +489,8 @@ function compute(p) {
     hahaTerms,
     old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, siteFee: oldSiteFee, profit: oldProfit, profitComplete, cost: oldCost, margin: oldMargin, detail: oldDetail },
     growth: { orderRaw, orderPct, aovPct, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
-    haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
+    haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, standardFees: hahaStandardFees, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
+    tco: tcoSummary,
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
     finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, cashAfter, vsOldCash, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
@@ -446,6 +535,18 @@ function syncUpliftBase(p, force) {
   p.uplift._matrixVersion = UPLIFT_MATRIX_VERSION;
   p.uplift.initialized = true;
   return refresh;
+}
+
+function syncTcoBase(p, force) {
+  if (!p) return false;
+  const typeId = normalizeMachineType(p.machine && p.machine.type);
+  const base = getTypeTcoBase(typeId);
+  if (!p.tco || force || p.tco._baseType !== typeId) {
+    p.tco = Object.assign({ _baseType: typeId, custom: false }, base);
+    p.baseline.maintenance = base.oldMaint;
+    return true;
+  }
+  return false;
 }
 
 /* Step completion is based on the current data, not on a "visited" flag.

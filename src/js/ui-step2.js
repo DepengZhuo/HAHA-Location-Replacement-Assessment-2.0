@@ -8,6 +8,7 @@ function renderStep2(p) {
   const s = p.site;
   const f = p.invest.finance;
   const h = p.haha;
+  const tc = p.tco || getTypeTcoBase(p.machine.type);
   const currentCalc = compute(p);
   const currentModel = currentCalc.invest.model;
   const priceMatchesCurrentModel = !p.invest.finalPriceModelId || p.invest.finalPriceModelId === currentCalc.invest.effectiveModelId;
@@ -117,8 +118,9 @@ function renderStep2(p) {
               <div class="field"><label>${esc(t('s2.dOther'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" step="1" data-bind="baseline.other" value="${esc(b.other)}"></div><span class="field-hint">${esc(t('s2.oldOtherHint'))}</span></div>
               <div class="field"><label>${esc(t('s2.dMaintenance'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="baseline.maintenance" value="${esc(b.maintenance)}"></div></div>
             </div>
-            <div style="margin-top:10px;font-size:12px;color:var(--muted)">
-              ${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px">
+              <span>${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong></span>
+              <span>${esc(t('s2.dTcoAuto'))}: <strong style="color:#111" data-out="oldTcoLinkedTotal">$0</strong></span>
             </div>
           </div>
           ${calcLogic('s2.logicProfit')}
@@ -205,36 +207,122 @@ function renderStep2(p) {
           ${calcLogic('s2.logicGrowth')}
         </div>
 
-        <!-- CARD C: HAHA Operating Costs -->
+        <!-- CARD C: Traditional vs. HAHA Operating Costs & TCO -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secC'))}</h3><p>${esc(t('s2.secCd'))}</p></div>
             <span class="step-tag">C</span>
           </div>
           <div>
-            <div class="profit-breakdown" data-out-html="costBreakdown"></div>
+            <!-- Accounting Parity Banner -->
+            <div data-out-html="tcoModeBanner"></div>
+
+            <!-- 3-KPI TCO Highlight Strip -->
+            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
+
+            <!-- Side-by-Side Operational TCO Comparison Table -->
+            <div class="tco-compare-wrap">
+              <div class="tco-compare-head">
+                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
+                <span>${esc(t('s2.tcoTableSub'))}</span>
+              </div>
+              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
+            </div>
+
             <div class="divider"></div>
-            <div class="form-grid-3">
-              <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
-              <div class="field"><label>${esc(t('s2.proc'))}</label><div class="input-wrap"><input type="number" class="has-unit" step="0.05" data-bind="haha.processing" value="${esc(h.processing)}"><span class="unit">%</span></div></div>
-              <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
-              <div class="field"><label>${esc(t('s2.aiFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="haha.aiPerOrder" value="${esc(h.aiPerOrder)}"></div></div>
-              <div class="field"><label>${esc(t('s2.saas'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.saas" value="${esc(h.saas)}"></div></div>
-              <div class="field"><label>${esc(t('s2.sim'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.sim" value="${esc(h.sim)}"></div></div>
-              <div class="field"><label>${esc(t('s2.pos'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.pos" value="${esc(h.pos)}"></div></div>
-              <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
-              <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
-            </div>
-            <div class="extra-costs-wrap">
-              <div class="extra-costs-head"><strong>${esc(t('s2.additionalCosts'))}</strong><button type="button" class="button button-outline button-small" data-action="addExtraCost">${esc(t('s2.addCost'))}</button></div>
-              ${extraCosts.map((item, index) => `
-                <div class="extra-cost-row">
-                  <div class="field"><label>${esc(t('s2.costName'))}</label><input type="text" data-bind="haha.extraCosts.${index}.name" value="${esc(item.name)}" placeholder="${esc(t('s2.costNamePlaceholder'))}"></div>
-                  <div class="field"><label>${esc(t('s2.monthlyAmount'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.extraCosts.${index}.amount" value="${esc(item.amount)}"></div></div>
-                  <button type="button" class="button button-danger button-small" data-action="removeExtraCost" data-index="${index}">${esc(t('s2.removeCost'))}</button>
+
+            <!-- HAHA Monthly P&L Cost Summary -->
+            <div class="profit-breakdown" data-out-html="costBreakdown"></div>
+
+            <div class="divider"></div>
+
+            <!-- Group 1: HAHA Fixed / Standard Protocol Fees (5 Items) -->
+            <div class="haha-cost-group fixed-group">
+              <div class="cost-group-head">
+                <div>
+                  <strong>${esc(t('s2.tcoFixedGroup'))}</strong>
+                  <p>${esc(t('s2.tcoFixedGroupSub'))}</p>
                 </div>
-              `).join('')}
+                <span class="cost-group-badge fixed">${esc(t('s2.tcoFixedBadge'))}</span>
+              </div>
+              <div class="form-grid-3">
+                <div class="field"><label>${esc(t('s2.proc'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.05" data-bind="haha.processing" value="${esc(h.processing)}"><span class="unit">%</span></div></div>
+                <div class="field"><label>${esc(t('s2.aiFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="haha.aiPerOrder" value="${esc(h.aiPerOrder)}"></div></div>
+                <div class="field"><label>${esc(t('s2.saas'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.saas" value="${esc(h.saas)}"></div></div>
+                <div class="field"><label>${esc(t('s2.sim'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.sim" value="${esc(h.sim)}"></div></div>
+                <div class="field"><label>${esc(t('s2.pos'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.pos" value="${esc(h.pos)}"></div></div>
+              </div>
             </div>
+
+            <!-- Group 2: Variable / Site-Dependent Estimates -->
+            <div class="haha-cost-group var-group">
+              <div class="cost-group-head">
+                <div>
+                  <strong>${esc(t('s2.tcoVarGroup'))}</strong>
+                  <p>${esc(t('s2.tcoVarGroupSub'))}</p>
+                </div>
+                <span class="cost-group-badge var">${esc(t('s2.tcoVarBadge'))}</span>
+              </div>
+              <div class="form-grid-3">
+                <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
+                <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
+                <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
+                <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(tc.hahaElec)}"></div><span class="field-hint">${esc(t('s2.tcoHahaElecHint'))}</span></div>
+                <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
+              </div>
+              <div class="extra-costs-wrap">
+                <div class="extra-costs-head"><strong>${esc(t('s2.additionalCosts'))}</strong><button type="button" class="button button-outline button-small" data-action="addExtraCost">${esc(t('s2.addCost'))}</button></div>
+                ${extraCosts.map((item, index) => `
+                  <div class="extra-cost-row">
+                    <div class="field"><label>${esc(t('s2.costName'))}</label><input type="text" data-bind="haha.extraCosts.${index}.name" value="${esc(item.name)}" placeholder="${esc(t('s2.costNamePlaceholder'))}"></div>
+                    <div class="field"><label>${esc(t('s2.monthlyAmount'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.extraCosts.${index}.amount" value="${esc(item.amount)}"></div></div>
+                    <button type="button" class="button button-danger button-small" data-action="removeExtraCost" data-index="${index}">${esc(t('s2.removeCost'))}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Collapsible TCO Labor / Loss / Traditional Assumptions Drawer -->
+            <details class="tco-drawer">
+              <summary class="tco-drawer-summary">
+                <span>${esc(t('s2.tcoDrawerTitle'))}</span>
+                <small>${esc(t('s2.tcoDrawerSub'))}</small>
+              </summary>
+              <div class="tco-drawer-body">
+                <div class="tco-drawer-bar">
+                  <span data-out="tcoPresetNote">—</span>
+                  <button type="button" class="button button-outline button-small" data-action="resetTco">${esc(t('s2.tcoResetBtn'))}</button>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecRates'))}</div>
+                <div class="form-grid-3">
+                  <div class="field"><label>${esc(t('s2.tcoRouteWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.routeWage" value="${esc(tc.routeWage)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoTechWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.techWage" value="${esc(tc.techWage)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoTripCost'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.tripCost" value="${esc(tc.tripCost)}"></div></div>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecOld'))}</div>
+                <div class="form-grid-4">
+                  <div class="field"><label>${esc(t('s2.tcoOldVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.oldVisits" value="${esc(tc.oldVisits)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldRestockMin" value="${esc(tc.oldRestockMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldCashMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldCashMin" value="${esc(tc.oldCashMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.oldServiceCalls" value="${esc(tc.oldServiceCalls)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldJamRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldJamRate" value="${esc(tc.oldJamRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldStaleRate" value="${esc(tc.oldStaleRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldMaint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="5" data-bind="tco.oldMaint" value="${esc(tc.oldMaint)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.oldElec" value="${esc(tc.oldElec)}"></div></div>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecHaha'))}</div>
+                <div class="form-grid-4">
+                  <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.hahaStaleRate" value="${esc(tc.hahaStaleRate)}"><span class="unit">%</span></div></div>
+                </div>
+              </div>
+            </details>
+
             ${calcLogic('s2.logicCosts')}
           </div>
         </div>

@@ -33,6 +33,31 @@ function getTypeGrowthBase(typeId) {
   return Object.assign({}, mt.baseUplift);
 }
 
+function getTypeTcoBase(typeId) {
+  const mt = getTraditionalType(typeId);
+  const d = mt.tcoDefaults || {};
+  return {
+    routeWage: 25,
+    techWage: 35,
+    tripCost: 8,
+    oldVisits: d.visits !== undefined ? d.visits : 6,
+    oldRestockMin: d.restockMin !== undefined ? d.restockMin : 35,
+    oldCashMin: d.cashMin !== undefined ? d.cashMin : 10,
+    oldServiceCalls: d.serviceCalls !== undefined ? d.serviceCalls : 0.6,
+    oldRepairMin: 45,
+    oldJamRate: d.jamRate !== undefined ? d.jamRate : 1.5,
+    oldStaleRate: d.staleRate !== undefined ? d.staleRate : 1.0,
+    oldMaint: d.maint !== undefined ? d.maint : 75,
+    oldElec: d.elec !== undefined ? d.elec : 5,
+    hahaVisits: 4,
+    hahaRestockMin: 15,
+    hahaServiceCalls: 0.1,
+    hahaRepairMin: 30,
+    hahaStaleRate: d.hahaStale !== undefined ? d.hahaStale : 0.5,
+    hahaElec: 30
+  };
+}
+
 function createBlankProject(locationName) {
   const defaultType = 'T1';
   const base = getTypeGrowthBase(defaultType);
@@ -75,7 +100,7 @@ function createBlankProject(locationName) {
       readerFee: 9.95,
       platform: 15,
       other: 50,
-      maintenance: 50
+      maintenance: getTypeTcoBase(defaultType).oldMaint
     },
     site: {
       deal: 'share',
@@ -106,6 +131,7 @@ function createBlankProject(locationName) {
       other: 0,
       extraCosts: []
     },
+    tco: Object.assign({ _baseType: defaultType, custom: false }, getTypeTcoBase(defaultType)),
     invest: {
       modelId: 'pro542',
       modelManual: false,

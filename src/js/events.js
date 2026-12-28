@@ -169,6 +169,22 @@ document.addEventListener('click', e => {
       saveState();
       syncOutputs();
     }
+  } else if (a === 'resetTco') {
+    const p = getActiveProject();
+    if (p) {
+      syncTcoBase(p, true);
+      p.updatedAt = new Date().toISOString();
+      saveState();
+      mountView();
+    }
+  } else if (a === 'switchToTcoDetail') {
+    const p = getActiveProject();
+    if (p) {
+      p.baseline.profitMode = 'detail';
+      p.updatedAt = new Date().toISOString();
+      saveState();
+      mountView();
+    }
   } else if (a === 'addExtraCost') {
     const p = getActiveProject();
     if (p) {
@@ -257,6 +273,14 @@ document.addEventListener('input', e => {
   if (/^uplift\.[a-z]+\.pct$/.test(path)) {
     p.uplift[path.split('.')[1]].custom = true;
   }
+  if (/^tco\./.test(path) && p.tco) {
+    p.tco.custom = true;
+    if (path === 'tco.oldMaint') p.baseline.maintenance = num(val);
+  }
+  if (path === 'baseline.maintenance' && p.tco) {
+    p.tco.oldMaint = num(val);
+    p.tco.custom = true;
+  }
 
   // Clear a model-specific deal price when automatic recommendation changes.
   if (previousAutoModel && !p.invest.modelManual && ['baseline.monthlyOrders', 'baseline.monthlySales', 'baseline.actualAov'].includes(path)) {
@@ -322,6 +346,7 @@ document.addEventListener('change', e => {
       p.machine.modelId = '';
       p.machine.modelId2 = '';
       syncUpliftBase(p, true);
+      syncTcoBase(p, true);
       if (prevAutoModel && !p.invest.modelManual) {
         const nextAuto = compute(p).invest.effectiveModelId;
         if (nextAuto !== prevAutoModel) {
