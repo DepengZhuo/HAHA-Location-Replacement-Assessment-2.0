@@ -605,8 +605,8 @@ test('break-even is completely removed from the calculation and rendering', () =
   assert.match(s1, /data-bind="machine\.type"/);
   assert.match(s1, /data-bind="machine\.modelId"/);
   assert.match(s1, /National Vendors 157/);
-  assert.doesNotMatch(page, /breakEvenHost|Break-even/i);
-  assert.doesNotMatch(report, /Break-even/i);
+  assert.doesNotMatch(page, /breakEvenHost|Break-even|zeroCallout|hiddenRepairRisk/i);
+  assert.doesNotMatch(report, /Break-even|Potential Maintenance &amp; Downtime/i);
   assert.doesNotMatch(report, /Required sales growth/i);
 });
 

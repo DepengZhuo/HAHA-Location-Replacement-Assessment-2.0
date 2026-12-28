@@ -473,20 +473,7 @@ function renderStep2(p) {
           <section class="financial-table-section growth-scenario"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
 
           ${calcLogic('s2.logicReturns')}
-
-
-          <div class="callout" id="zeroCallout">
-            <div class="big" data-out="zeroProfit">$0</div>
-            <div class="txt"><strong>${esc(t('s2.zeroTitle'))}</strong><br><span data-out="zeroText"></span></div>
-          </div>
-
-          <div class="callout warn hidden" data-show="hiddenRepairRisk">
-            <div class="big">⚠</div>
-            <div class="txt"><strong>${esc(t('s2.hiddenRiskTitle'))}</strong><br>${esc(t('s2.hiddenRiskText'))}</div>
-          </div>
-
           ${calcLogic('s2.logicZeroStress')}
-
 
           <div class="verdict-box" data-out-html="verdictBox"></div>
           ${calcLogic('s2.logicVerdict')}

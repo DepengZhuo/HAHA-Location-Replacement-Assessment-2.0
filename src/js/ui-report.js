@@ -69,7 +69,7 @@ function reportDocumentHtml(p, m) {
         ${m.finance.enabled ? `<div class="rep-note"><strong>${esc(t('s2.requiredSalesFinancing'))}:</strong> ${esc(requiredSalesText)}</div>` : ''}
         <div class="rep-note rep-profit-context">${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</div>
         <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-        ${m.hasData ? `<div class="rep-note"><strong>${esc(t('rep.downsideTitle'))}:</strong> ${esc(t('rep.downsideText', { zero: money(m.haha.zeroGrowthProfit, 0), stress: money(m.finance.enabled ? m.stress[2].cashAfterPayment : m.stress[2].profit, 0) }))}</div>` : ''}
+        ${m.hasData ? `<div class="rep-note"><strong>${esc(t('rep.downsideTitle'))}:</strong> ${esc(t('rep.downsideText', { stress: money(m.finance.enabled ? m.stress[2].cashAfterPayment : m.stress[2].profit, 0) }))}</div>` : ''}
         ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
       </div>
 
@@ -93,7 +93,6 @@ function reportDocumentHtml(p, m) {
           </div>
         </div>
         <div class="rep-note"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(tr.model ? locText(tr.model.note, lang) : locText(tr.type.powerNote, lang))}</div>
-        ${m.hiddenRepairRisk ? `<div class="rep-alert"><strong>${esc(t('s2.hiddenRiskTitle'))}:</strong> ${esc(t('s2.hiddenRiskText'))}</div>` : ''}
       </div>
 
       <!-- 03 · Estimated Growth Opportunity -->

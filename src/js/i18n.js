@@ -463,7 +463,7 @@ const STR = {
     's2.logicCosts': 'Estimated HAHA Monthly Net Profit = Estimated Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. HAHA costs are grouped into 5 Standard Fixed Fees (Card Processing %, AI Fee per order, SaaS, SIM/4G, POS Lease) and Variable / Site-Dependent Estimates (COGS %, Shrinkage %, Maintenance Reserve, Other / Restocking, and custom lines). Fixed site rent is part of Site Fee, not a separate fixed-cost line.',
     's2.logicTco': '① Restocking Labor & Route = Restocking Labor + Cash Handling ($0 for cashless/HAHA) + Driving Cost + Repair Tech Labor. ② Shrinkage / Jam / Spoilage (at same Section A sales): Old = Sales × Jam Rate + Sales × Stale Rate × COGS %; HAHA = Mechanical Jams $0 + Sales × Section C Shrinkage/Spoilage %. ③ Maintenance & Power: Power = Daily kWh × 30d × $0.14/kWh (U.S. EIA avg); HAHA auto-matches Section D model ($15 single-door / $30 Ultra 1200 / $32 Freezer 550; set $0 if venue pays); Maintenance = HAHA $15/mo (3-yr reserve) vs. Traditional $35–$85/mo. Does not modify Net Profit or Payback in Sections A, C, or F.',
     's2.logicReturns': 'Monthly Profit Improvement = HAHA Monthly Net Profit − Old Machine Monthly Net Profit. Cash Payback = Total Cash Investment ÷ Monthly Profit Improvement. Standalone Finance Payback = Finance Total Investment ÷ HAHA Monthly Net Profit. Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement. Both finance paybacks are displayed to one decimal with full precision used internally; if the denominator is not positive, show N/A.',
-    's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each growth scenario, Sales = Current Sales + (Estimated Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Estimated Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to estimated growth above the current baseline, not to total estimated sales. Estimated scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
+    's2.logicZeroStress': 'For each growth scenario, Sales = Current Sales + (Estimated Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Estimated Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to estimated growth above the current baseline, not to total estimated sales. Estimated scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
     's2.logicVerdict': 'The business assessment considers estimated monthly net profit change, estimated upgrade payback, and current operating assumptions. When financing is selected, estimated cash after payment is also considered. Use the result as a discussion aid and verify the underlying assumptions.',
 
     'r2.title': 'LIVE FINANCIAL SNAPSHOT',
@@ -642,7 +642,7 @@ const STR = {
     'rep.estimatedOrders': 'Monthly orders are estimated using the editable Actual AOV baseline. Replace this estimate with verified sales-system order data when available.',
     'rep.capNote': '',
     'rep.downsideTitle': 'Estimated Growth Scenarios',
-    'rep.downsideText': 'At 0% sales growth, estimated monthly net profit is {zero}. At 60% realization of estimated growth, estimated monthly net profit is {stress}.',
+    'rep.downsideText': 'Even at 60% realization of estimated growth, estimated monthly net profit is {stress}.',
     'rep.delayText': 'Estimated Monthly Profit Opportunity: {delta}. This represents the estimated monthly profit improvement if the upgrade assumptions are achieved. Over six months, the same assumptions would imply an estimated improvement of {six}.',
     'rep.financeCostNote': 'The estimated three-year net change includes {cost} of financing cost over the first 36 months.'
   },
@@ -1106,7 +1106,7 @@ const STR = {
     's2.logicCosts': 'HAHA 预计月净利润 = 预测销售额 − 商品成本 − 场地费 − 支付手续费 − 货损 − AI 识别费 − 固定月成本。HAHA 运营成本区分为 5 项标准固定协议费（银行卡手续费、单笔 AI 识别费、SaaS、SIM/4G、POS 租赁）与点位变动估算项（商品成本率 COGS、货损、维修准备金、其他运营成本及自定义成本项）；固定场地租金属于场地费，不重复计入固定成本。',
     's2.logicTco': '① 补货人工与跑腿车旅 = 补货人工 + 清币人工（纯无现金机与 HAHA 为 $0）+ 出车油费 + 故障维修人工。② 货损、卡货与过期（按 A 区同等月销对比）：传统机 = 月销 × 卡货率 + 月销 × 过期率 × COGS%；HAHA = 机械卡货 $0 + 月销 × C 区货损/报损准备率。③ 维保与电费：电费按日耗电 × 30 天 × $0.14/kWh（EIA 全美商用均价）估算，HAHA 随 D 区机型自动带入（单门 $15 / 双门 $30 / 冷冻 $32），场地包电可设为 $0；维保 HAHA 为 $15/月（3 年平摊），传统机为 $35–$85/月。本模块不修改 A、C、F 区净利润与回本周期。',
     's2.logicReturns': '月利润增量 = HAHA 月净利润 − 旧机月净利润。全款回本周期 = 全款投资 ÷ 月利润增量。单机融资回本周期 = 融资总投资成本 ÷ HAHA 月净利润。增量融资回本周期 = 融资总投资成本 ÷ 月利润增量。两个融资回本周期均展示保留一位小数，底层使用完整精度；分母不为正时显示 N/A。',
-    's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售额没有增长。各增长实现情景以当前销售额和订单数为基线，按预计增长增量的 100%、80%、60% 测算；各情景客单价 = 销售额 ÷ 订单数，预计利润再扣除变动成本率、固定月成本和单笔 AI 识别费。',
+    's2.logicZeroStress': '各增长实现情景以当前销售额和订单数为基线，按预计增长增量的 100%、80%、60% 测算；各情景再扣除变动成本率、固定月成本和单笔 AI 识别费。',
     's2.logicVerdict': '业务评估综合考虑预计月净利润增量、预计升级投资回收期和当前经营假设。选择融资时，也会考虑扣除月供后的预计现金。请将结果作为讨论参考，并核实底层假设。',
 
     'r2.title': '实时财务摘要',
@@ -1285,7 +1285,7 @@ const STR = {
     'rep.estimatedOrders': '月订单数根据可编辑的实际客单价基准估算；如有经核实的销售系统订单数据，可用实际值替换估算。',
     'rep.capNote': '',
     'rep.downsideTitle': '预计增长情景',
-    'rep.downsideText': '销售额零增长时，预计月净利润为 {zero}；预计增长实现率为 60% 时，预计月净利润为 {stress}。',
+    'rep.downsideText': '即使预计增长仅实现 60%，预计月净利润仍可达 {stress}。',
     'rep.delayText': '预计月利润改善机会：{delta}。如果升级相关假设得以实现，该金额表示预计可实现的月度利润改善；按相同假设推算，六个月累计改善约为 {six}。',
     'rep.financeCostNote': '预计三年净变化已扣除前 36 个月的融资成本 {cost}。'
   }

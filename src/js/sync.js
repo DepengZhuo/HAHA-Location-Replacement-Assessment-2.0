@@ -117,12 +117,7 @@ function syncOutputs() {
         : paybackText(m, m.invest.payback),
       kpiStandalone: m.finance.enabled
         ? financePaybackText(m, m.finance.standalonePayback)
-        : paybackText(m, m.invest.standalonePayback),
-      zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
-      zeroText: t('s2.zeroText', {
-        v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
-        gap: m.hasData ? signedMoney(m.haha.zeroGrowthProfit - m.old.profit, 0) : '—'
-      })
+        : paybackText(m, m.invest.standalonePayback)
     };
 
     $$('[data-out]').forEach(el => {
@@ -157,20 +152,12 @@ function syncOutputs() {
       dealHasRent: p.site.deal === 'rent' || p.site.deal === 'combo',
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
-      finDisabled: !p.invest.finance.enabled,
-      hiddenRepairRisk: m.hiddenRepairRisk
+      finDisabled: !p.invest.finance.enabled
     };
     $$('[data-show]').forEach(el => {
       const k = el.dataset.show;
       if (flags[k] !== undefined) el.classList.toggle('hidden', !flags[k]);
     });
-
-    const zc = $('#zeroCallout');
-    if (zc) {
-      zc.classList.toggle('hidden', !m.hasData);
-      zc.classList.toggle('good', m.haha.zeroGrowthProfit >= m.old.profit);
-      zc.classList.toggle('warn', m.haha.zeroGrowthProfit < m.old.profit);
-    }
 
     /* Update model active & recommended badges */
     $$('[data-model-card]').forEach(btn => {

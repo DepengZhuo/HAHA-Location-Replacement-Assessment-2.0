@@ -757,7 +757,6 @@ function buildDecisionBullets(m) {
   } else {
     list.push(t('vReason.neg'));
   }
-  if (m.hiddenRepairRisk) list.push(t('s2.hiddenRiskText'));
   return list;
 }
 
