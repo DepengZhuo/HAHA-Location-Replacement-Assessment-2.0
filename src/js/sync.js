@@ -1,0 +1,300 @@
+/* =====================================================================
+   HAHA Location Replacement Assessment v2.7
+   ===================================================================== */
+'use strict';
+
+function syncOutputs() {
+  const p = getActiveProject();
+  if (!p) return;
+  const m = compute(p);
+
+  const topName = $('[data-out="topProjName"]');
+  if (topName) topName.textContent = p.meta.locationName || t('top.untitled');
+
+  /* STEP 01 RAIL */
+  if (app.view === 'step1') {
+    const rail = $('#railHost');
+    if (rail) {
+      const lang = app.lang === 'zh' ? 'zh' : 'en';
+      const tr = m.trad;
+      const fitCls = tr.fitStatus === 'high' ? 'strong' : (tr.fitStatus === 'medium' ? 'conditional' : 'defer');
+      const fitLbl = tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang);
+      const modelLabel = tr.model ? (tr.model.brand + ' ' + tr.model.model) : t('s1.railNoModel');
+      rail.innerHTML = `
+        <div class="rail-panel">
+          <div class="rail-label">${esc(t('s1.railTitle'))}</div>
+          <div style="margin:6px 0 10px"><span class="status-badge ${fitCls}">${esc(fitLbl)}</span></div>
+          <div class="rail-trad-name">${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</div>
+          <div class="rail-trad-model">${esc(modelLabel)}</div>
+          <div class="rail-div"></div>
+          <div class="rail-label" style="margin-bottom:4px">${esc(t('s1.railGrowthPreview'))}</div>
+          <div class="rail-big ${tr.baseTotalPct > 0 ? 'pos' : ''}">${tr.isOutdoorWarn ? '—' : '+' + nf(tr.baseTotalPct, 1) + '%'}</div>
+          <div class="rail-row"><span>${esc(t('s1.railOrderPreset'))}</span><strong>+${nf(tr.baseOrderPct, 0)}%</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railAovPreset'))}</span><strong>+${nf(tr.baseAovPct, 0)}%</strong></div>
+          <div class="rail-div"></div>
+          <div class="rail-row"><span>${esc(t('s1.specResidual'))}</span><strong>${money(tr.residualRef.amount, 0)}</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railNewBench'))}</span><strong>${money(tr.model ? tr.model.newPrice : tr.type.defaultNewTradPrice, 0)}</strong></div>
+          <div class="rail-note">${esc(t('s1.railSyncHint'))}</div>
+        </div>
+      `;
+    }
+    syncStepGates(p);
+    renderStorageWarning();
+    return;
+  }
+
+  /* STEP 02 LIVE OUTPUTS */
+  if (app.view === 'step2') {
+    const lang = app.lang === 'zh' ? 'zh' : 'en';
+    const tr = m.trad;
+    const upSrcLabel = k => p.uplift[k] && p.uplift[k].custom
+      ? t('s2.upSrcCustom')
+      : t('s2.upSrcPreset', { code: tr.type.code, pct: nf(tr.baseUplift[k], 0) });
+    const out = {
+      upliftSourceNote: t('s2.secBdType', { code: tr.type.code, name: locText(tr.type.name, lang) }),
+      upSrcVariety: upSrcLabel('variety'),
+      upSrcBasket:  upSrcLabel('basket'),
+      upSrcStock:   upSrcLabel('stock'),
+      upSrcPayment: upSrcLabel('payment'),
+      tradeInRefHint: t('s2.tradeInRef', { amount: money(tr.residualRef.amount, 0), label: tr.residualRef.label }),
+      dDaily: m.old.monthlyOrders > 0 ? nf(m.old.dailyOrders, 1) + t('common.perDay') : '—',
+      dProfit: m.old.profitComplete ? money(m.old.profit, 0) + t('common.perMonth') : t('s2.profitIncomplete'),
+      dMargin: m.old.margin !== null ? pct(m.old.margin, 1) : '—',
+      basketActualAov: m.old.aov > 0 ? money(m.old.aov, 2) : '—',
+      modelReason: m.invest.recFrozen
+        ? (m.invest.recLowVolume
+          ? t('s2.recFrozenLow', { orders: nf(m.invest.recDailyOrders, 1) })
+          : t('s2.recFrozen'))
+        : t('s2.recReason', {
+          orders: nf(m.invest.recDailyOrders, 1),
+          venue: t('venue.' + p.meta.venue),
+          model: m.invest.recModelName
+        }),
+      oldSiteFee: money(m.old.siteFee, 2) + t('common.perMonth'),
+      siteFormulaCur: t('s2.formulaCur', {
+        sales: money(m.old.sales, 0),
+        share: nf(m.siteTerms.share, 1),
+        rent: money(m.siteTerms.rent, 0),
+        total: money(m.old.siteFee, 2)
+      }),
+      siteFormulaNew: t('s2.formulaNew', {
+        sales: money(m.haha.sales, 0),
+        share: nf(m.hahaTerms.share, 1),
+        rent: money(m.hahaTerms.rent, 0),
+        total: money(m.haha.siteFee, 2)
+      }),
+      upRevVariety: '+' + money(m.growth.varietyRev, 0) + t('common.perMonth'),
+      upRevBasket:  '+' + money(m.growth.basketRev, 0) + t('common.perMonth'),
+      upRevStock:   '+' + money(m.growth.stockRev, 0) + t('common.perMonth'),
+      upRevPayment: '+' + money(m.growth.paymentRev, 0) + t('common.perMonth'),
+      projSales: m.hasData ? money(m.haha.sales, 2) + t('common.perMonth') : '—',
+      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—',
+      projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
+      cashSigning: money(m.finance.cashDueAtSigning, 2),
+      cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
+      financeTotalInvestment: m.hasData ? money(m.finance.totalInvestment, 0) : '—',
+      amountFinanced: m.hasData ? money(m.finance.amountFinanced, 2) : '—',
+      totalInterest: m.hasData ? money(m.finance.totalInterest, 2) : '—',
+      cashStandalonePayback: paybackText(m, m.invest.standalonePayback),
+      cashIncrementalPayback: paybackText(m, m.invest.payback),
+      finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
+      projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
+      finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
+      requiredSalesFinancing: m.finance.enabled && m.finance.requiredMonthlySales !== null
+        ? money(m.finance.requiredMonthlySales, 0) + t('common.perMonth')
+        : t('common.na'),
+      finStandalonePayback: financePaybackText(m, m.finance.standalonePayback),
+      finIncrementalPayback: financePaybackText(m, m.finance.incrementalPayback),
+
+      kpiGain: m.hasData ? signedMoney(m.invest.delta, 0) : '—',
+      kpiInc: m.finance.enabled
+        ? financePaybackText(m, m.finance.incrementalPayback)
+        : paybackText(m, m.invest.payback),
+      kpiStandalone: m.finance.enabled
+        ? financePaybackText(m, m.finance.standalonePayback)
+        : paybackText(m, m.invest.standalonePayback),
+      zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
+      zeroText: t('s2.zeroText', {
+        v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
+        gap: m.hasData ? signedMoney(m.haha.zeroGrowthProfit - m.old.profit, 0) : '—'
+      })
+    };
+
+    $$('[data-out]').forEach(el => {
+      const k = el.dataset.out;
+      if (out[k] !== undefined) el.textContent = out[k];
+    });
+
+    // Keep the two linked baseline inputs visually in sync without stealing
+    // focus from the field the user is currently editing.
+    const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
+    if (ordersInput && document.activeElement !== ordersInput) {
+      ordersInput.value = m.old.monthlyOrders > 0 ? Math.round(m.old.monthlyOrders) : '';
+    }
+    const aovInput = $('[data-bind="baseline.actualAov"]');
+    if (aovInput && document.activeElement !== aovInput) {
+      aovInput.value = m.old.aov > 0 ? round2(m.old.aov) : '';
+    }
+    const finalPriceInput = $('[data-bind="invest.finalPrice"]');
+    if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
+    const freightInput = $('[data-bind="invest.freightAmount"]');
+    if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
+
+    /* Mutually exclusive visibility flags */
+    const flags = {
+      pmActual: p.baseline.profitMode === 'actual',
+      pmMargin: p.baseline.profitMode === 'margin',
+      pmDetail: p.baseline.profitMode === 'detail',
+      dealHasTerms: p.site.deal !== 'none',
+      dealHasShare: p.site.deal === 'share' || p.site.deal === 'combo',
+      dealHasRent: p.site.deal === 'rent' || p.site.deal === 'combo',
+      overrideDeal: !!p.site.overrideDeal,
+      finEnabled: !!p.invest.finance.enabled,
+      finDisabled: !p.invest.finance.enabled,
+      hiddenRepairRisk: m.hiddenRepairRisk
+    };
+    $$('[data-show]').forEach(el => {
+      const k = el.dataset.show;
+      if (flags[k] !== undefined) el.classList.toggle('hidden', !flags[k]);
+    });
+
+    const zc = $('#zeroCallout');
+    if (zc) {
+      zc.classList.toggle('hidden', !m.hasData);
+      zc.classList.toggle('good', m.haha.zeroGrowthProfit >= m.old.profit);
+      zc.classList.toggle('warn', m.haha.zeroGrowthProfit < m.old.profit);
+    }
+
+    /* Update model active & recommended badges */
+    $$('[data-model-card]').forEach(btn => {
+      const id = btn.dataset.modelCard;
+      btn.classList.toggle('on', id === m.invest.effectiveModelId);
+      const rec = btn.querySelector(`[data-rec-badge="${id}"]`);
+      if (rec) rec.classList.toggle('hidden', id !== m.invest.recModelId);
+    });
+
+    const costHost = $('[data-out-html="costBreakdown"]');
+    if (costHost) {
+      const rows = [
+        ['s2.costProjectedSales', m.haha.sales], ['s2.costProduct', m.haha.cogs],
+        ['s2.costLocation', m.haha.siteFee], ['s2.costProcessing', m.haha.processing],
+        ['s2.costSoftware', m.haha.software],
+        ['s2.costOther', m.haha.otherCost]
+      ];
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
+    }
+
+    /* Comparison table */
+    const cmpHost = $('[data-out-html="cmpTable"]');
+    if (cmpHost) {
+      cmpHost.innerHTML = `
+        <table class="table">
+          <thead><tr><th>${esc(t('s2.metric'))}</th><th class="r">${esc(t('s2.cur'))}</th><th class="r">${esc(t('s2.haha'))}</th><th class="r">${esc(t('s2.chg'))}</th></tr></thead>
+          <tbody>
+            <tr><td>${esc(t('s2.rSales'))}</td><td class="r">${m.hasData ? money(m.old.sales, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.sales, 0) : '—'}</td><td class="r ${m.growth.totalRevenueGrowth >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.growth.totalRevenueGrowth, 0) : '—'}</td></tr>
+            <tr><td>${esc(t('s2.rOrders'))}</td><td class="r">${m.hasData ? nf(m.old.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? nf(m.haha.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? '+' + nf(m.haha.monthlyOrders - m.old.monthlyOrders, 0) : '—'}</td></tr>
+            <tr><td>${esc(t('s2.rAov'))}</td><td class="r">${m.hasData ? money(m.old.aov, 2) : '—'}</td><td class="r">${m.hasData ? money(m.haha.aov, 2) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.haha.aov - m.old.aov, 2) : '—'}</td></tr>
+            <tr class="total"><td>${esc(t('s2.rCost'))}</td><td class="r">${m.hasData ? money(m.old.cost, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.haha.cost - m.old.cost, 0) : '—'}</td></tr>
+            <tr class="primary"><td>${esc(t('s2.rProfit'))}</td><td class="r">${m.hasData ? money(m.old.profit, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.profit, 0) : '—'}</td><td class="r ${m.invest.delta >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.invest.delta, 0) : '—'}</td></tr>
+            <tr><td>${esc(t('s2.rMargin'))}</td><td class="r">${m.hasData ? pct(m.old.margin, 1) : '—'}</td><td class="r">${m.hasData ? pct(m.haha.margin, 1) : '—'}</td><td class="r">${m.hasData ? (m.haha.margin - m.old.margin >= 0 ? '+' : '') + nf(m.haha.margin - m.old.margin, 1) + ' ' + esc(t('s2.pts')) : '—'}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    /* Stress test table */
+    const stHost = $('[data-out-html="stressTable"]');
+    if (stHost) {
+      const stressProfitHeader = m.finance.enabled ? t('s2.cashAfter') : t('rep.profit');
+      stHost.innerHTML = `
+        <table class="table">
+          <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(stressProfitHeader)}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <tbody>
+            ${m.stress.map(st => `
+              <tr>
+                <td>${nf(st.scale * 100, 0)}%</td>
+                <td class="r">${m.hasData ? money(m.finance.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td>
+                <td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /* Decision Verdict Box */
+    const vHost = $('[data-out-html="verdictBox"]');
+    if (vHost) {
+      const bullets = buildDecisionBullets(m);
+      const nexts = buildConsultativeNextSteps(m);
+      vHost.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <span class="status-badge ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
+          <strong style="font-size:13.5px;color:#ddd">${esc(m.invest.model.name)} · ${money(m.invest.total, 0)}</strong>
+        </div>
+        <ul>${bullets.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        <ol style="margin-top:10px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px">${nexts.map(n => `<li>${esc(n)}</li>`).join('')}</ol>
+      `;
+    }
+
+    /* Warnings */
+    const wHost = $('[data-out-html="warningsHost"]');
+    if (wHost) {
+      wHost.innerHTML = m.warnings.map(w => `
+        <div class="warn-item ${w.level === 'info' ? 'info' : ''}">
+          <strong>${w.level === 'info' ? 'i' : '!'}</strong>
+          <span>${esc(t('warn.' + w.code, w.vars))}</span>
+        </div>
+      `).join('');
+    }
+
+    /* Right Sticky Snapshot Rail */
+    const rail = $('#railHost');
+    if (rail) {
+      rail.innerHTML = `
+        <div class="rail-panel">
+          <div class="rail-label">${esc(t('r2.title'))}</div>
+          <div style="margin-bottom:10px"><span class="status-badge ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span></div>
+          <div class="rail-label" style="margin-top:12px;margin-bottom:2px">${esc(t('r2.gain'))}</div>
+          <div class="rail-big ${m.hasData && m.invest.delta > 0 ? 'pos' : m.hasData && m.invest.delta < 0 ? 'neg' : ''}">${m.hasData ? signedMoney(m.invest.delta, 0) + esc(t('common.perMonth')) : '—'}</div>
+          <div class="rail-div"></div>
+          <div class="rail-row"><span>${esc(t('r2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
+          <div class="rail-row"><span>${esc(t('r2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
+          <div class="rail-row"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
+          <div class="rail-note">${esc(t(m.finance.enabled ? 's2.paybackExplainFinanced' : 's2.paybackExplain'))}</div>
+        </div>
+      `;
+    }
+    syncStepGates(p);
+    renderStorageWarning();
+  }
+}
+
+function syncStepGates(p) {
+  if (!p) return;
+  const s1 = validateStep1(p);
+  const s2 = validateStep2(p);
+  const ready = { step2: s1.ok, step3: s1.ok && s2.ok };
+
+  $$('[data-step-cta]').forEach(btn => {
+    const step = btn.dataset.stepCta;
+    const ok = !!ready[step];
+    btn.disabled = !ok;
+    btn.setAttribute('aria-disabled', String(!ok));
+    btn.title = ok ? '' : (step === 'step3' ? stepMissingText('step2', p) : stepMissingText('step1', p));
+  });
+  $$('[data-step-hint]').forEach(el => {
+    const step = el.dataset.stepHint;
+    el.textContent = stepMissingText(step, p);
+  });
+
+  $$('.nav-item[data-nav="step2"]').forEach(btn => {
+    btn.disabled = !s1.ok;
+    btn.title = s1.ok ? '' : t('validate.step1First');
+  });
+  $$('.nav-item[data-nav="step3"]').forEach(btn => {
+    const ok = s1.ok && s2.ok;
+    btn.disabled = !ok;
+    btn.title = ok ? '' : (s1.ok ? t('validate.step2First') : t('validate.step1First'));
+  });
+}
