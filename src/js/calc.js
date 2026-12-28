@@ -304,12 +304,15 @@ function compute(p) {
   const zeroGrowthProfit = oldSales - (oldSales * varRateSum) - fixedTotal - (oldMonthlyOrders * aiPerOrder);
 
   // Independent Field Operational TCO Comparison — Plan A (3 pure field-opex buckets:
-  // ① Restocking & Repair Labor, ② Shrinkage/Jam/Spoilage, ③ Maintenance & Electricity).
+  // ① Restocking & Repair Labor, ② Shrinkage/Jam/Spoilage at SAME baseline sales, ③ Maintenance & Electricity).
   // Does NOT double-count Section C's 5 Fixed Protocol Fees and does NOT modify A/C/F Net Profit.
   const oldLossPct = oldSales > 0 ? (oldLoss / oldSales) * 100 : 0;
   const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec;
-  const hahaTotalLossTco = hahaShrinkage;
-  const hahaLossPct = hahaSales > 0 ? (hahaTotalLossTco / hahaSales) * 100 : shrinkRate;
+  // Apples-to-apples comparison on current baseline sales (oldSales).
+  // HAHA eliminates mechanical jams ($0), while open-door shrinkage + expiry (no expiry-date tracking)
+  // are covered by Section C's editable shrinkage reserve rate.
+  const hahaTotalLossTco = oldSales * shrinkRate / 100;
+  const hahaLossPct = oldSales > 0 ? (hahaTotalLossTco / oldSales) * 100 : shrinkRate;
   const hahaMaintElecTco = Math.max(0, num(h.maintenance)) + hahaElecTco;
   const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco;
   const opexSavingsMo = oldTotalOpexTco - hahaTotalOpexTco;

@@ -279,83 +279,13 @@ function renderStep2(p) {
           </div>
         </div>
 
-        <!-- CARD D: Independent Monthly Field Operational TCO Comparison (Plan A) -->
-        <div class="panel">
-          <div class="panel-head">
-            <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
-            <span class="step-tag">D</span>
-          </div>
-          <div>
-            <!-- 3-KPI Operational TCO Highlight Strip -->
-            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
-
-            <!-- 3-Row Side-by-Side Field Operational TCO Comparison Table -->
-            <div class="tco-compare-wrap">
-              <div class="tco-compare-head">
-                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
-                <span>${esc(t('s2.tcoTableSub'))}</span>
-              </div>
-              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
-            </div>
-
-            <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
-
-            <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
-            <details class="tco-drawer" data-panel-id="tcoDrawer"${(app.openPanels && app.openPanels.tcoDrawer) ? ' open' : ''}>
-              <summary class="tco-drawer-summary">
-                <span>${esc(t('s2.tcoDrawerTitle'))}</span>
-                <span class="tco-drawer-right">
-                  <small>${esc(t('s2.tcoDrawerSub'))}</small>
-                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-                </span>
-              </summary>
-              <div class="tco-drawer-body">
-                <div class="tco-drawer-bar">
-                  <span data-out="tcoPresetNote">—</span>
-                  <button type="button" class="button button-outline button-small" data-action="resetTco">${esc(t('s2.tcoResetBtn'))}</button>
-                </div>
-
-                <div class="tco-subhead">${esc(t('s2.tcoSecRates'))}</div>
-                <div class="form-grid-3">
-                  <div class="field"><label>${esc(t('s2.tcoRouteWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.routeWage" value="${esc(tc.routeWage)}"></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoTechWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.techWage" value="${esc(tc.techWage)}"></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoTripCost'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.tripCost" value="${esc(tc.tripCost)}"></div></div>
-                </div>
-
-                <div class="tco-subhead">${esc(t('s2.tcoSecOld'))}</div>
-                <div class="form-grid-4">
-                  <div class="field"><label>${esc(t('s2.tcoOldVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.oldVisits" value="${esc(tc.oldVisits)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldRestockMin" value="${esc(tc.oldRestockMin)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldCashMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldCashMin" value="${esc(tc.oldCashMin)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.oldServiceCalls" value="${esc(tc.oldServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldJamRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldJamRate" value="${esc(tc.oldJamRate)}"><span class="unit">%</span></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldStaleRate" value="${esc(tc.oldStaleRate)}"><span class="unit">%</span></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldMaint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="5" data-bind="tco.oldMaint" value="${esc(tc.oldMaint)}"></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.oldElec" value="${esc(tc.oldElec)}"></div></div>
-                </div>
-
-                <div class="tco-subhead">${esc(t('s2.tcoSecHaha'))}</div>
-                <div class="form-grid-4">
-                  <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(currentCalc.tco.haha.elec)}"></div></div>
-                </div>
-                <div class="tco-drawer-basis">${esc(t('s2.tcoDrawerBasis'))}</div>
-              </div>
-            </details>
-
-            ${calcLogic('s2.logicTco')}
-          </div>
-        </div>
-
-        <!-- CARD E: Machine Recommendation, Investment & Financing -->
+        <!-- CARD D: Machine Recommendation, Investment & Financing -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secD'))}${infoTip(t('s2.secD'), 's2.investmentPaybackHelp')}</h3><p>${esc(t('s2.secDd'))}</p></div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" class="button button-ghost button-small" data-action="autoModel">${esc(t('s2.autoModel'))}</button>
-              <span class="step-tag">E</span>
+              <span class="step-tag">D</span>
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
@@ -445,6 +375,76 @@ function renderStep2(p) {
             </div>
           </div>
           ${calcLogic('s2.logicFinance')}
+        </div>
+
+        <!-- CARD E: Independent Monthly Field Operational TCO Comparison (Plan A) -->
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
+            <span class="step-tag">E</span>
+          </div>
+          <div>
+            <!-- 3-KPI Operational TCO Highlight Strip -->
+            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
+
+            <!-- 3-Row Side-by-Side Field Operational TCO Comparison Table -->
+            <div class="tco-compare-wrap">
+              <div class="tco-compare-head">
+                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
+                <span>${esc(t('s2.tcoTableSub'))}</span>
+              </div>
+              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
+            </div>
+
+            <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
+
+            <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
+            <details class="tco-drawer" data-panel-id="tcoDrawer"${(app.openPanels && app.openPanels.tcoDrawer) ? ' open' : ''}>
+              <summary class="tco-drawer-summary">
+                <span>${esc(t('s2.tcoDrawerTitle'))}</span>
+                <span class="tco-drawer-right">
+                  <small>${esc(t('s2.tcoDrawerSub'))}</small>
+                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+                </span>
+              </summary>
+              <div class="tco-drawer-body">
+                <div class="tco-drawer-bar">
+                  <span data-out="tcoPresetNote">—</span>
+                  <button type="button" class="button button-outline button-small" data-action="resetTco">${esc(t('s2.tcoResetBtn'))}</button>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecRates'))}</div>
+                <div class="form-grid-3">
+                  <div class="field"><label>${esc(t('s2.tcoRouteWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.routeWage" value="${esc(tc.routeWage)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoTechWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.techWage" value="${esc(tc.techWage)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoTripCost'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.tripCost" value="${esc(tc.tripCost)}"></div></div>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecOld'))}</div>
+                <div class="form-grid-4">
+                  <div class="field"><label>${esc(t('s2.tcoOldVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.oldVisits" value="${esc(tc.oldVisits)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldRestockMin" value="${esc(tc.oldRestockMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldCashMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldCashMin" value="${esc(tc.oldCashMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.oldServiceCalls" value="${esc(tc.oldServiceCalls)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldJamRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldJamRate" value="${esc(tc.oldJamRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldStaleRate" value="${esc(tc.oldStaleRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldMaint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="5" data-bind="tco.oldMaint" value="${esc(tc.oldMaint)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.oldElec" value="${esc(tc.oldElec)}"></div></div>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecHaha'))}</div>
+                <div class="form-grid-4">
+                  <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(currentCalc.tco.haha.elec)}"></div></div>
+                </div>
+                <div class="tco-drawer-basis">${esc(t('s2.tcoDrawerBasis'))}</div>
+              </div>
+            </details>
+
+            ${calcLogic('s2.logicTco')}
+          </div>
         </div>
 
         <!-- CARD F: Before vs After, 36-Month Cash Flow & Stress Test -->

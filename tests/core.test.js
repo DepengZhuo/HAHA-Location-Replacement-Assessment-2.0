@@ -278,13 +278,15 @@ test('sample has complete 8-input defaults and the expected site fee', () => {
   closeTo(m.old.detail.processing, 62.475, 1e-9);
 });
 
-test('Section D field operational TCO (Plan A: 3 buckets) stays independent of A/C/F Net Profit', () => {
+test('Section E field operational TCO (Plan A: 3 buckets, same-baseline loss) stays independent of A/C/F Net Profit', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const base = ctx.compute(p);
   closeTo(base.tco.haha.standardFees, base.haha.processing + base.haha.software, 1e-9);
-  closeTo(base.tco.haha.loss, base.haha.shrinkage, 1e-9);
+  // Item ② compares both machines at the same baseline sales (oldSales = $1,500)
+  closeTo(base.tco.haha.loss, p.baseline.monthlySales * p.haha.shrinkage / 100, 1e-9);
   closeTo(base.tco.haha.lossPct, 1.5, 1e-9);
+  assert.ok(base.tco.old.loss > base.tco.haha.loss);
   assert.ok(base.tco.old.lossPct > base.tco.haha.lossPct);
   assert.ok(base.tco.laborSavingsMo > 0);
   assert.ok(base.tco.opexSavingsMo > 100);
@@ -638,6 +640,9 @@ test('Step 2 renders four direct percentage cards without 3-state toggles and sh
   assert.match(page, /data-bind="tco\.hahaElec"/);
   assert.match(page, /class="tco-drawer"/);
   assert.match(page, /<span class="step-tag">F<\/span>/);
+  // Section D (Investment) appears before Section E (Operational TCO), which appears before Section F (Profit Verdict).
+  assert.ok(page.indexOf('data-model-card="pro542"') < page.indexOf('data-out-html="tcoCompareTable"'));
+  assert.ok(page.indexOf('data-out-html="tcoCompareTable"') < page.indexOf('data-out-html="cmpTable"'));
 });
 
 test('report uses T1 percentage growth and finance investment payback labels', () => {

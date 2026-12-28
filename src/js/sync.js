@@ -249,13 +249,16 @@ function syncOutputs() {
         trip: money(tco.haha.tripCost, 0),
         repair: money(tco.haha.repairCost, 0)
       });
+      const baseSalesStr = m.hasData ? money(m.old.sales, 0) : '—';
       const f2Old = t('s2.tcoPlain2Old', {
+        sales: baseSalesStr,
         jamAmt: m.hasData ? money(tco.old.jamLoss, 0) : '—',
         jamPct: nf(inp.oldJamRate, 1),
         staleAmt: m.hasData ? money(tco.old.staleLoss, 0) : '—',
         stalePct: nf(inp.oldStaleRate, 1)
       });
       const f2Haha = t('s2.tcoPlain2Haha', {
+        sales: baseSalesStr,
         shrinkAmt: m.hasData ? money(tco.haha.loss, 0) : '—',
         shrinkPct: nf(inp.hahaShrinkRate, 1)
       });

@@ -3113,7 +3113,7 @@ const STR = {
     's1.mModelSkip': '— Unknown model / Skip —',
     's1.outdoorBadge': 'Not Recommended · Outdoor',
     's1.powerNoteLbl': 'Deployment Note:',
-    's1.modelRefSynced': 'Ref. residual value: {value} (shown in Step 02 E)',
+    's1.modelRefSynced': 'Ref. residual value: {value} (shown in Step 02 D)',
     's1.specCap': 'Capacity & Selections',
     's1.specUsed': 'Used / Refurb Range',
     's1.specNew': 'New Equivalent Price',
@@ -3294,8 +3294,8 @@ const STR = {
 
     's2.secC': 'C. HAHA Operating Costs',
     's2.secCd': 'Review HAHA’s monthly P&L cost breakdown, clearly split into 5 standard fixed protocol fees and site-dependent variable estimates.',
-    's2.secTco': 'D. Traditional vs. HAHA Field Operational TCO',
-    's2.secTcoD': 'Compares the 3 core field-operation cost drains (labor & route, shrinkage/jams, and maintenance & power). Does not modify Net Profit or Payback.',
+    's2.secTco': 'E. Traditional vs. HAHA Field Operational TCO',
+    's2.secTcoD': 'Compares the 3 core field-operation cost drains (labor & route, shrinkage/jams at the same baseline sales, and maintenance & power). Does not modify Net Profit or Payback.',
     's2.tcoKpiTotalSave': 'Monthly Field TCO Savings',
     's2.tcoKpiAnnualSub': '~{yr}/yr saved per unit',
     's2.tcoKpiLabor': 'Monthly Labor & Route Savings',
@@ -3314,12 +3314,12 @@ const STR = {
     's2.tcoPlain1OldCash': 'Old ({hrs} hrs/mo): Restocking {restock} ({visits}×) + Cash handling {cash} + Driving {trip} + Repair tech {repair}',
     's2.tcoPlain1OldNoCash': 'Old ({hrs} hrs/mo): Restocking {restock} ({visits}×) + Driving {trip} + Repair tech {repair}',
     's2.tcoPlain1Haha': 'HAHA ({hrs} hrs/mo): Restocking {restock} ({visits}×) + Driving {trip} + Repair tech {repair} (no cash handling)',
-    's2.tcoPlain2Old': 'Old: Jam & refund loss {jamAmt} ({jamPct}%) + Stale expiry {staleAmt} ({stalePct}% at COGS)',
-    's2.tcoPlain2Haha': 'HAHA: Open-door shrinkage reserve {shrinkAmt} ({shrinkPct}% from Section C)',
+    's2.tcoPlain2Old': 'Old (at {sales} baseline sales): Jam/refund loss {jamAmt} ({jamPct}%) + Expiry {staleAmt} ({stalePct}% at COGS)',
+    's2.tcoPlain2Haha': 'HAHA (at same {sales} sales): Mechanical jams $0 + Shrinkage & expiry reserve {shrinkAmt} ({shrinkPct}% from C; no expiry-date tracking)',
     's2.tcoPlain3Old': 'Old: Monthly repairs {maint} + Electricity {elec}',
     's2.tcoPlain3Haha': 'HAHA: Maintenance reserve {maint} (Section C) + Cooler electricity {elec}',
     's2.tcoRowTotal': 'Total Monthly Field Operational TCO',
-    's2.tcoFootnote': 'Independent reference only: compares field operating drains (labor, shrinkage/jams, maintenance & power). Electricity defaults use U.S. EIA commercial avg ($0.14/kWh × 30d; set both to $0 if venue covers power). Does not modify Net Profit or Payback in Sections A, C, or F.',
+    's2.tcoFootnote': 'Independent reference only: compares field operating drains at the same baseline sales volume. HAHA eliminates mechanical jams ($0), while open-door shrinkage and expiry (no expiry-date tracking) are covered by Section C’s reserve rate. Electricity uses U.S. EIA avg ($0.14/kWh × 30d; set both to $0 if venue covers power). Does not modify Net Profit or Payback in Sections A, C, or F.',
     's2.tcoPillFixed': 'Fixed',
     's2.tcoPillVar': 'Est.',
     's2.tcoFixedGroup': 'HAHA Standard / Fixed Fees (5 Items)',
@@ -3350,7 +3350,7 @@ const STR = {
     's2.tcoHahaVisits': 'HAHA Visits (/mo)',
     's2.tcoHahaRestockMin': 'HAHA Restock (min/visit)',
     's2.tcoHahaServiceCalls': 'HAHA Service Calls (/mo)',
-    's2.tcoDrawerBasis': 'Benchmark Basis: Electricity = Daily kWh × 30 days × $0.14/kWh (U.S. EIA commercial avg; low-rate states ~$0.09, CA ~$0.28). HAHA power auto-matches Section E model: Single-door $15 (Pro 542 spec 2.65 kWh/24h, ~3.5 kWh real load), Ultra 1200 $30 (6.2–8.75 kWh/24h), Freezer 550 $32. Set both to $0 if the host venue pays electricity. Maintenance: HAHA $15/mo ($180/yr) reflects 3-yr lifecycle reserve with 1-yr hardware warranty and no bill/coin/coil mechanics; traditional $35–$85/mo reflects U.S. operator parts & compressor averages by type.',
+    's2.tcoDrawerBasis': 'Benchmark Basis: ① Loss & Expiry: compared at the same current baseline sales (Section A) for apples-to-apples fairness; HAHA eliminates mechanical jams ($0), but does not support expiry-date tagging — spoilage/expiry is included inside Section C’s Shrinkage/Spoilage Reserve %. ② Electricity = Daily kWh × 30 days × $0.14/kWh (U.S. EIA commercial avg; low-rate states ~$0.09, CA ~$0.28). HAHA power auto-matches Section D model: Single-door $15 (Pro 542 spec 2.65 kWh/24h, ~3.5 kWh real load), Ultra 1200 $30 (6.2–8.75 kWh/24h), Freezer 550 $32. Set both to $0 if the host venue pays electricity. ③ Maintenance: HAHA $15/mo ($180/yr) reflects 3-yr lifecycle reserve (1-yr hardware warranty + no bill/coin/coil wear); traditional $35–$85/mo reflects U.S. operator averages by type.',
     's2.autoModel': 'Use recommended',
     's2.recBadge': 'Recommended',
     's2.recReason': 'Auto pick: {orders} orders/day · {venue} → {model}.',
@@ -3391,7 +3391,7 @@ const STR = {
     's2.cashAfter': 'Cash After Monthly Payment',
     's2.selfFund': 'Under the current assumptions, estimated HAHA monthly net profit covers the estimated monthly payment by {cov}×. Estimated monthly cash after payment is {cash}; estimated monthly cash change versus the current machine is {vsOld}. If the financing agreement is fulfilled, ownership transfers at the end of the {term}-month term.',
 
-    's2.secD': 'E. Machine Recommendation, Investment & Financing',
+    's2.secD': 'D. Machine Recommendation, Investment & Financing',
     's2.secDd': 'Review the recommended machine, investment costs, and financing terms.',
     's2.cogs': 'COGS Rate (%)',
     's2.cogsHint': 'Consider ~50% if expanding into fresh food.',
@@ -3458,7 +3458,7 @@ const STR = {
     's2.logicInvestment': 'Net Investment = Final Equipment Price + Included Freight + Installation + Removal − Trade-In Credit. MSRP is shown for reference; the editable Final Equipment Price is used in the calculation.',
     's2.logicFinance': 'Finance Eligible Amount = Machine Price. Down Payment = Finance Eligible Amount × Down Payment Rate. Finance Principal = Finance Eligible Amount − Down Payment. Non-financed Project Costs = MAX(0, Total Project Investment − Finance Eligible Amount). Cash Due at Signing = Down Payment + Non-financed Project Costs + Documentation Fee. Monthly Payment is amortized using Finance Principal, APR, and term. Finance Total Investment = Total Project Investment + Total Interest + Documentation Fee. Required Monthly Sales to Cover Financing = (Monthly Payment + Fixed Monthly Costs) ÷ Contribution Margin. AI Cost Rate = AI Fee per Order ÷ Projected AOV. Contribution Margin = 1 − COGS Rate − Site Revenue Share Rate − Processing Rate − Shrinkage Rate − AI Cost Rate. Fixed Monthly Costs = HAHA fixed costs + fixed site rent. This metric uses HAHA operating profit only, not old-machine profit, down payment, or upfront costs; if finance is disabled, required data is incomplete, or Contribution Margin ≤ 0, show N/A. Standalone Finance Payback = Finance Total Investment ÷ HAHA Monthly Net Profit. Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement. Monthly Profit Improvement = HAHA Monthly Net Profit − Current Machine Monthly Net Profit; only the additional profit over the current machine is used, and the old machine profit is a comparison baseline, not an added recovery amount. Both paybacks are displayed to one decimal; full precision is used internally, and if the denominator is ≤ 0, show N/A. Down Payment, Cash Due at Signing, and Monthly Payment are not used in either payback. Interest and the Documentation Fee are each counted once.',
     's2.logicCosts': 'Estimated HAHA Monthly Net Profit = Estimated Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. HAHA costs are grouped into 5 Standard Fixed Fees (Card Processing %, AI Fee per order, SaaS, SIM/4G, POS Lease) and Variable / Site-Dependent Estimates (COGS %, Shrinkage %, Maintenance Reserve, Other / Restocking, and custom lines). Fixed site rent is part of Site Fee, not a separate fixed-cost line.',
-    's2.logicTco': '① Restocking Labor & Route = Restocking Labor (Visits × Restock Min ÷ 60 × Route Wage) + Cash Handling (Visits × Cash Min ÷ 60 × Route Wage; $0 for cashless or HAHA) + Driving Cost ((Visits + Service Calls) × Trip Cost) + Repair Tech Labor (Service Calls × Repair Min ÷ 60 × Tech Wage). ② Shrinkage / Jam / Spoilage: Old = Old Sales × Jam Rate + Old Sales × Stale Rate × Old COGS %; HAHA = Estimated Sales × Section C Shrinkage %. ③ Maintenance & Electricity: Electricity = Daily kWh × 30 days × $0.14/kWh (U.S. EIA 2025–2026 commercial avg; varies $0.08–$0.30/kWh by state). HAHA power auto-matches the Section E model: Single-door coolers (~3.0–4.0 kWh/day; Pro 542 spec 2.65 kWh/24h) ≈ $15/mo, Ultra 1200 (6.2–8.75 kWh/day) ≈ $30/mo, Freezer 550 (~7.5 kWh/day) ≈ $32/mo; Traditional ambient snack (1.0–1.5 kWh/day) ≈ $6/mo, older refrigerated (7–10 kWh/day) ≈ $32–$42/mo, modern ENERGY STAR glass-front (~4.5 kWh/day) ≈ $20/mo, deep freezer (9–12 kWh/day) ≈ $45/mo — set both to $0 if the venue covers power. Maintenance: HAHA $15/mo ($180/yr) is a 3-yr amortized reserve (1-yr warranty + no cash/coil wear); Traditional $35–$85/mo reflects U.S. operator parts/compressor averages by type. Section D does not modify Net Profit or Payback in Sections A, C, or F.',
+    's2.logicTco': '① Restocking Labor & Route = Restocking Labor (Visits × Restock Min ÷ 60 × Route Wage) + Cash Handling (Visits × Cash Min ÷ 60 × Route Wage; $0 for cashless or HAHA) + Driving Cost ((Visits + Service Calls) × Trip Cost) + Repair Tech Labor (Service Calls × Repair Min ÷ 60 × Tech Wage). ② Shrinkage / Jam / Spoilage (apples-to-apples at SAME current baseline sales): Old = Baseline Sales × Jam Rate + Baseline Sales × Stale Rate × Old COGS %; HAHA = Mechanical Jams $0 + Baseline Sales × Section C Shrinkage/Spoilage Reserve % (note: HAHA does not support expiry-date tagging, so expiry risk is carried inside Section C’s reserve rate). ③ Maintenance & Electricity: Electricity = Daily kWh × 30 days × $0.14/kWh (U.S. EIA 2025–2026 commercial avg; varies $0.08–$0.30/kWh by state). HAHA power auto-matches the Section D model: Single-door coolers (~3.0–4.0 kWh/day; Pro 542 spec 2.65 kWh/24h) ≈ $15/mo, Ultra 1200 (6.2–8.75 kWh/day) ≈ $30/mo, Freezer 550 (~7.5 kWh/day) ≈ $32/mo; Traditional ambient snack ≈ $6/mo, older refrigerated ≈ $32–$42/mo, modern ENERGY STAR glass-front ≈ $20/mo, deep freezer ≈ $45/mo — set both to $0 if the venue covers power. Maintenance: HAHA $15/mo ($180/yr) is a 3-yr amortized reserve (1-yr warranty + no cash/coil wear); Traditional $35–$85/mo reflects U.S. operator parts/compressor averages by type. Section E does not modify Net Profit or Payback in Sections A, C, or F.',
     's2.logicReturns': 'Monthly Profit Improvement = HAHA Monthly Net Profit − Old Machine Monthly Net Profit. Cash Payback = Total Cash Investment ÷ Monthly Profit Improvement. Standalone Finance Payback = Finance Total Investment ÷ HAHA Monthly Net Profit. Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement. Both finance paybacks are displayed to one decimal with full precision used internally; if the denominator is not positive, show N/A.',
     's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each growth scenario, Sales = Current Sales + (Estimated Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Estimated Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to estimated growth above the current baseline, not to total estimated sales. Estimated scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
     's2.logicVerdict': 'The business assessment considers estimated monthly net profit change, estimated upgrade payback, and current operating assumptions. When financing is selected, estimated cash after payment is also considered. Use the result as a discussion aid and verify the underlying assumptions.',
@@ -3756,7 +3756,7 @@ const STR = {
     's1.mModelSkip': '— 不清楚具体型号 / 跳过 —',
     's1.outdoorBadge': '红灯预警 · 暂不建议替换',
     's1.powerNoteLbl': '落地注意：',
-    's1.modelRefSynced': '参考残值 {value}（将在第 02 步 E 区提示）',
+    's1.modelRefSynced': '参考残值 {value}（将在第 02 步 D 区提示）',
     's1.specCap': '容量与选品位',
     's1.specUsed': '二手 / 翻新参考价',
     's1.specNew': '同类新机参考价',
@@ -3944,8 +3944,8 @@ const STR = {
 
     's2.secC': 'C. HAHA 运营成本',
     's2.secCd': '查看 HAHA 月度损益成本构成，清晰区分 5 项标准固定协议费与点位变动估算项。',
-    's2.secTco': 'D. 传统机 vs HAHA 现场运维 TCO 对比',
-    's2.secTcoD': '专注对比 3 大现场运维隐性开支（补货与维修人工、货损/卡货、维保与电费），不修改上方与下方的净利润及回本测算。',
+    's2.secTco': 'E. 传统机 vs HAHA 现场运维 TCO 对比',
+    's2.secTcoD': '按同口径专注对比 3 大现场运维隐性开支（补货与维修人工、同销售额下的卡货/货损/过期、维保与电费），不修改净利润及回本测算。',
     's2.tcoKpiTotalSave': '每月净省现场运维开支',
     's2.tcoKpiAnnualSub': '每台每年约省 {yr}/年',
     's2.tcoKpiLabor': '每月节省补货与维修人工',
@@ -3964,12 +3964,12 @@ const STR = {
     's2.tcoPlain1OldCash': '传统机（共 {hrs} 小时/月）：补货人工 {restock}（{visits}次）+ 清币人工 {cash} + 出车油费 {trip} + 故障维修人工 {repair}',
     's2.tcoPlain1OldNoCash': '传统机（共 {hrs} 小时/月）：补货人工 {restock}（{visits}次）+ 出车油费 {trip} + 故障维修人工 {repair}',
     's2.tcoPlain1Haha': 'HAHA（共 {hrs} 小时/月）：补货人工 {restock}（{visits}次）+ 出车油费 {trip} + 故障维修人工 {repair}（无清币）',
-    's2.tcoPlain2Old': '传统机：卡货退款 {jamAmt}（按 {jamPct}%）+ 过期报损 {staleAmt}（按 {stalePct}% 折进货价）',
-    's2.tcoPlain2Haha': 'HAHA：开门货损准备 {shrinkAmt}（按 C 区 {shrinkPct}% 估算）',
+    's2.tcoPlain2Old': '传统机（按当前月销 {sales}）：卡货退款 {jamAmt}（按 {jamPct}%）+ 过期报损 {staleAmt}（按 {stalePct}% 折进货价）',
+    's2.tcoPlain2Haha': 'HAHA（按同月销 {sales}）：机械卡货 $0 + 货损/过期准备 {shrinkAmt}（按 C 区 {shrinkPct}%；设备不支持效期标注）',
     's2.tcoPlain3Old': '传统机：月均维修 {maint} + 月度电费 {elec}',
     's2.tcoPlain3Haha': 'HAHA：维修准备金 {maint}（同步 C 区）+ 冷柜电费 {elec}',
     's2.tcoRowTotal': '月度现场运维 TCO 合计',
-    's2.tcoFootnote': '说明：本模块只对比双方现场运维内耗（人工、货损、维保电费）；电费默认按全美商用均价 $0.14/kWh × 30 天估算（如由场地物业承担电费，双方均可设为 $0）。刷卡/AI/SaaS 等 5 项固定费已在 C 区核算，本表不修改 A / C / F 区的净利润与回本周期。',
+    's2.tcoFootnote': '说明：本模块按当前同等月销规模对比双方现场运维内耗。HAHA 彻底消除弹簧卡货（$0），但不支持单品效期（Expired Date）标注，过期与开门货损统一由 C 区「货损/报损准备 %」覆盖；电费默认按全美商用均价 $0.14/kWh × 30 天估算（如场地包电双方均可设为 $0）。本表不修改 A / C / F 区的净利润与回本周期。',
     's2.tcoPillFixed': '固定项',
     's2.tcoPillVar': '估算项',
     's2.tcoFixedGroup': 'HAHA 标准固定 / 协议费用（5 项）',
@@ -4000,7 +4000,7 @@ const STR = {
     's2.tcoHahaVisits': 'HAHA 补货频次 (次/月)',
     's2.tcoHahaRestockMin': 'HAHA 单次补货 (分钟)',
     's2.tcoHahaServiceCalls': 'HAHA 月均上门 (次/月)',
-    's2.tcoDrawerBasis': '测算基准备注：① 电费 = 日均耗电量 × 30 天 × $0.14/kWh（U.S. EIA 全美商用均价；德州等约 $0.09，加州约 $0.28）。HAHA 电费随 E 区所选机型自动带入：单门 $15/月（Pro 542 标称 2.65 kWh/24h，实际开门负载约 3.5 kWh/天）、双门 Ultra 1200 $30/月（6.2–8.75 kWh/天）、冷冻 Freezer 550 $32/月；若现场由物业包电，可将双方电费均设为 $0。② 维保费：HAHA $15/月（$180/年）按 3 年周期平摊（含 1 年整机硬件质保，且无纸币器/硬币器/弹簧电机等高频易损件）；传统机按北美行业备件与压缩机均值设为 $35–$85/月（常温零食约 $40，冷藏/组合/冷冻约 $50–$65，双机并排约 $85）。',
+    's2.tcoDrawerBasis': '测算基准备注：① 损耗与过期：按 A 区当前同等月销售额对比，确保控制变量公平；HAHA 无弹簧结构故卡货为 $0，但设备目前不支持标注商品过期日期（Expired Date），因此过期与开门货损统一纳入 C 区「货损/报损准备 %」估算。② 电费 = 日均耗电量 × 30 天 × $0.14/kWh（U.S. EIA 全美商用均价；德州约 $0.09，加州约 $0.28），HAHA 电费随 D 区所选机型自动带入：单门 $15/月、双门 Ultra 1200 $30/月、冷冻 Freezer 550 $32/月；场地包电可将双方电费设为 $0。③ 维保费：HAHA $15/月（$180/年）按 3 年周期平摊（含 1 年整机质保、无纸币/硬币/弹簧件）；传统机按北美行业均值设 $35–$85/月。',
     's2.autoModel': '恢复自动推荐',
     's2.recBadge': '推荐',
     's2.recReason': '自动推荐：{orders} 单/天 · {venue} → {model}。',
@@ -4033,7 +4033,7 @@ const STR = {
     's2.cashAfter': '扣除月供后的预计月现金',
     's2.selfFund': '按当前假设，HAHA 预计月净利润约为估算月供的 {cov} 倍。扣除月供后的预计月现金为 {cash}；相较现有设备的预计月现金变化为 {vsOld}。若融资协议按约履行，预计在 {term} 个月期满后取得设备所有权。',
 
-    's2.secD': 'E. 机型推荐、投资与分期',
+    's2.secD': 'D. 机型推荐、投资与分期',
     's2.secDd': '查看推荐机型、投资费用及融资条款。',
     's2.cogs': '商品成本率 (COGS %)',
     's2.cogsHint': '若增加鲜食，建议调至 ~50%。',
@@ -4101,7 +4101,7 @@ const STR = {
     's2.logicInvestment': '净投资额 = 最终成交价 + 已勾选运费 + 安装费 + 拆除费 − 旧机抵扣。MSRP 仅作参考，实际投资计算使用可编辑的最终成交价。',
     's2.logicFinance': '融资适用金额 = 机器设备价格。首付款 = 融资适用金额 × 首付比例。融资本金 = 融资适用金额 − 首付款。非融资金额 = MAX(0, 项目总投资 − 融资适用金额)。签约时现金支出 = 首付款 + 非融资金额 + Documentation Fee。月供按融资本金、年化利率和期数计算。融资总投资成本 = 项目总投资 + 总利息 + Documentation Fee。覆盖融资月供所需月销售额 =（月供 + 固定月成本）÷ 贡献利润率。AI 成本率 = 单笔 AI 费用 ÷ 预计客单价。贡献利润率 = 1 − COGS率 − 场地分成率 − 支付手续费率 − 货损率 − AI 成本率。固定月成本 = HAHA 固定成本 + 固定场地租金。该指标只使用 HAHA 经营利润，不使用旧机利润、首付或一次性前期支出；融资未启用、必要数据不完整或贡献利润率 ≤ 0 时显示 N/A。单机融资回本周期 = 融资总投资成本 ÷ HAHA 月净利润。增量融资回本周期 = 融资总投资成本 ÷ 月利润增量。月利润增量 = HAHA 月净利润 − 现有设备月净利润；该指标只计算 HAHA 相比旧机器增加的利润，旧机器原有利润仅作为对比基准，不计入新增回收金额。两个回本周期均展示保留一位小数，底层使用完整精度；分母 ≤ 0 时显示 N/A。首付款、签约时现金支出和月供均不参与这两个回本指标。利息和 Documentation Fee 各只计一次。',
     's2.logicCosts': 'HAHA 预计月净利润 = 预测销售额 − 商品成本 − 场地费 − 支付手续费 − 货损 − AI 识别费 − 固定月成本。HAHA 运营成本区分为 5 项标准固定协议费（银行卡手续费、单笔 AI 识别费、SaaS、SIM/4G、POS 租赁）与点位变动估算项（商品成本率 COGS、货损、维修准备金、其他运营成本及自定义成本项）；固定场地租金属于场地费，不重复计入固定成本。',
-    's2.logicTco': '① 补货人工与跑腿车旅 = 补货人工（补货次数 × 单次分钟 ÷ 60 × 补货时薪）+ 清币人工（纯无现金机与 HAHA 为 $0）+ 出车油费（(补货+维修次数) × 单次车旅费）+ 故障维修人工（上门次数 × 维修分钟 ÷ 60 × 技师时薪）。② 货损、卡货与过期损耗：传统机 = 旧月销 × 卡货率 + 旧月销 × 过期率 × 旧机 COGS%；HAHA = 预计月销 × C 区货损准备率。③ 维保与月度电费：电费按「日均耗电量 × 30 天 × $0.14/kWh（U.S. EIA 2025–2026 全美商用均价，各州区间 $0.08–$0.30/kWh）」理论估算；HAHA 随 E 区所选机型自动匹配（单门冷柜实操约 3.0–4.0 kWh/天 ≈ $15/月，双门 Ultra 1200 6.2–8.75 kWh/天 ≈ $30/月，冷冻 Freezer 550 约 7.5 kWh/天 ≈ $32/月）；传统机常温零食约 1.0–1.5 kWh/天 ≈ $6/月、老旧制冷机 7–10 kWh/天 ≈ $32–$42/月、现代节能玻璃门机约 4.5 kWh/天 ≈ $20/月、深冷冷冻机 9–12 kWh/天 ≈ $45/月，如场地包电双方均可设为 $0。维保费：HAHA $15/月（$180/年）为 3 年周期平摊准备金（含 1 年质保、无机械货道与现金组件损耗）；传统机按北美行业均值设 $35–$85/月。本模块专注现场运维对比，不修改 A、C、F 区的净利润与回本周期。',
+    's2.logicTco': '① 补货人工与跑腿车旅 = 补货人工（补货次数 × 单次分钟 ÷ 60 × 补货时薪）+ 清币人工（纯无现金机与 HAHA 为 $0）+ 出车油费（(补货+维修次数) × 单次车旅费）+ 故障维修人工（上门次数 × 维修分钟 ÷ 60 × 技师时薪）。② 货损、卡货与过期损耗（统一按 A 区当前基准月销同口径对比）：传统机 = 当前月销 × 卡货率 + 当前月销 × 过期率 × 旧机 COGS%；HAHA = 机械卡货 $0 + 当前月销 × C 区货损/报损准备率（注：HAHA 设备目前不支持标注过期日期，故无法自动避免过期，过期风险已包含在 C 区货损准备率内）。③ 维保与月度电费：电费按「日均耗电量 × 30 天 × $0.14/kWh（U.S. EIA 全美商用均价，各州 $0.08–$0.30/kWh）」理论估算；HAHA 随 D 区所选机型自动匹配（单门 ≈ $15/月，Ultra 1200 ≈ $30/月，Freezer 550 ≈ $32/月）；传统机常温零食 ≈ $6/月、老旧制冷机 ≈ $32–$42/月、现代节能玻璃门机 ≈ $20/月、深冷冷冻机 ≈ $45/月，场地包电均可设为 $0。维保费：HAHA $15/月（$180/年）为 3 年平摊准备金（含 1 年质保、无机械货道与现金组件损耗）；传统机按北美均值设 $35–$85/月。本模块不修改 A、C、F 区的净利润与回本周期。',
     's2.logicReturns': '月利润增量 = HAHA 月净利润 − 旧机月净利润。全款回本周期 = 全款投资 ÷ 月利润增量。单机融资回本周期 = 融资总投资成本 ÷ HAHA 月净利润。增量融资回本周期 = 融资总投资成本 ÷ 月利润增量。两个融资回本周期均展示保留一位小数，底层使用完整精度；分母不为正时显示 N/A。',
     's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售额没有增长。各增长实现情景以当前销售额和订单数为基线，按预计增长增量的 100%、80%、60% 测算；各情景客单价 = 销售额 ÷ 订单数，预计利润再扣除变动成本率、固定月成本和单笔 AI 识别费。',
     's2.logicVerdict': '业务评估综合考虑预计月净利润增量、预计升级投资回收期和当前经营假设。选择融资时，也会考虑扣除月供后的预计现金。请将结果作为讨论参考，并核实底层假设。',
@@ -4603,12 +4603,15 @@ function compute(p) {
   const zeroGrowthProfit = oldSales - (oldSales * varRateSum) - fixedTotal - (oldMonthlyOrders * aiPerOrder);
 
   // Independent Field Operational TCO Comparison — Plan A (3 pure field-opex buckets:
-  // ① Restocking & Repair Labor, ② Shrinkage/Jam/Spoilage, ③ Maintenance & Electricity).
+  // ① Restocking & Repair Labor, ② Shrinkage/Jam/Spoilage at SAME baseline sales, ③ Maintenance & Electricity).
   // Does NOT double-count Section C's 5 Fixed Protocol Fees and does NOT modify A/C/F Net Profit.
   const oldLossPct = oldSales > 0 ? (oldLoss / oldSales) * 100 : 0;
   const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec;
-  const hahaTotalLossTco = hahaShrinkage;
-  const hahaLossPct = hahaSales > 0 ? (hahaTotalLossTco / hahaSales) * 100 : shrinkRate;
+  // Apples-to-apples comparison on current baseline sales (oldSales).
+  // HAHA eliminates mechanical jams ($0), while open-door shrinkage + expiry (no expiry-date tracking)
+  // are covered by Section C's editable shrinkage reserve rate.
+  const hahaTotalLossTco = oldSales * shrinkRate / 100;
+  const hahaLossPct = oldSales > 0 ? (hahaTotalLossTco / oldSales) * 100 : shrinkRate;
   const hahaMaintElecTco = Math.max(0, num(h.maintenance)) + hahaElecTco;
   const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco;
   const opexSavingsMo = oldTotalOpexTco - hahaTotalOpexTco;
@@ -6210,83 +6213,13 @@ function renderStep2(p) {
           </div>
         </div>
 
-        <!-- CARD D: Independent Monthly Field Operational TCO Comparison (Plan A) -->
-        <div class="panel">
-          <div class="panel-head">
-            <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
-            <span class="step-tag">D</span>
-          </div>
-          <div>
-            <!-- 3-KPI Operational TCO Highlight Strip -->
-            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
-
-            <!-- 3-Row Side-by-Side Field Operational TCO Comparison Table -->
-            <div class="tco-compare-wrap">
-              <div class="tco-compare-head">
-                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
-                <span>${esc(t('s2.tcoTableSub'))}</span>
-              </div>
-              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
-            </div>
-
-            <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
-
-            <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
-            <details class="tco-drawer" data-panel-id="tcoDrawer"${(app.openPanels && app.openPanels.tcoDrawer) ? ' open' : ''}>
-              <summary class="tco-drawer-summary">
-                <span>${esc(t('s2.tcoDrawerTitle'))}</span>
-                <span class="tco-drawer-right">
-                  <small>${esc(t('s2.tcoDrawerSub'))}</small>
-                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-                </span>
-              </summary>
-              <div class="tco-drawer-body">
-                <div class="tco-drawer-bar">
-                  <span data-out="tcoPresetNote">—</span>
-                  <button type="button" class="button button-outline button-small" data-action="resetTco">${esc(t('s2.tcoResetBtn'))}</button>
-                </div>
-
-                <div class="tco-subhead">${esc(t('s2.tcoSecRates'))}</div>
-                <div class="form-grid-3">
-                  <div class="field"><label>${esc(t('s2.tcoRouteWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.routeWage" value="${esc(tc.routeWage)}"></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoTechWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.techWage" value="${esc(tc.techWage)}"></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoTripCost'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.tripCost" value="${esc(tc.tripCost)}"></div></div>
-                </div>
-
-                <div class="tco-subhead">${esc(t('s2.tcoSecOld'))}</div>
-                <div class="form-grid-4">
-                  <div class="field"><label>${esc(t('s2.tcoOldVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.oldVisits" value="${esc(tc.oldVisits)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldRestockMin" value="${esc(tc.oldRestockMin)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldCashMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldCashMin" value="${esc(tc.oldCashMin)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.oldServiceCalls" value="${esc(tc.oldServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldJamRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldJamRate" value="${esc(tc.oldJamRate)}"><span class="unit">%</span></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldStaleRate" value="${esc(tc.oldStaleRate)}"><span class="unit">%</span></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldMaint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="5" data-bind="tco.oldMaint" value="${esc(tc.oldMaint)}"></div></div>
-                  <div class="field"><label>${esc(t('s2.tcoOldElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.oldElec" value="${esc(tc.oldElec)}"></div></div>
-                </div>
-
-                <div class="tco-subhead">${esc(t('s2.tcoSecHaha'))}</div>
-                <div class="form-grid-4">
-                  <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(currentCalc.tco.haha.elec)}"></div></div>
-                </div>
-                <div class="tco-drawer-basis">${esc(t('s2.tcoDrawerBasis'))}</div>
-              </div>
-            </details>
-
-            ${calcLogic('s2.logicTco')}
-          </div>
-        </div>
-
-        <!-- CARD E: Machine Recommendation, Investment & Financing -->
+        <!-- CARD D: Machine Recommendation, Investment & Financing -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secD'))}${infoTip(t('s2.secD'), 's2.investmentPaybackHelp')}</h3><p>${esc(t('s2.secDd'))}</p></div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" class="button button-ghost button-small" data-action="autoModel">${esc(t('s2.autoModel'))}</button>
-              <span class="step-tag">E</span>
+              <span class="step-tag">D</span>
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
@@ -6376,6 +6309,76 @@ function renderStep2(p) {
             </div>
           </div>
           ${calcLogic('s2.logicFinance')}
+        </div>
+
+        <!-- CARD E: Independent Monthly Field Operational TCO Comparison (Plan A) -->
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
+            <span class="step-tag">E</span>
+          </div>
+          <div>
+            <!-- 3-KPI Operational TCO Highlight Strip -->
+            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
+
+            <!-- 3-Row Side-by-Side Field Operational TCO Comparison Table -->
+            <div class="tco-compare-wrap">
+              <div class="tco-compare-head">
+                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
+                <span>${esc(t('s2.tcoTableSub'))}</span>
+              </div>
+              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
+            </div>
+
+            <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
+
+            <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
+            <details class="tco-drawer" data-panel-id="tcoDrawer"${(app.openPanels && app.openPanels.tcoDrawer) ? ' open' : ''}>
+              <summary class="tco-drawer-summary">
+                <span>${esc(t('s2.tcoDrawerTitle'))}</span>
+                <span class="tco-drawer-right">
+                  <small>${esc(t('s2.tcoDrawerSub'))}</small>
+                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+                </span>
+              </summary>
+              <div class="tco-drawer-body">
+                <div class="tco-drawer-bar">
+                  <span data-out="tcoPresetNote">—</span>
+                  <button type="button" class="button button-outline button-small" data-action="resetTco">${esc(t('s2.tcoResetBtn'))}</button>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecRates'))}</div>
+                <div class="form-grid-3">
+                  <div class="field"><label>${esc(t('s2.tcoRouteWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.routeWage" value="${esc(tc.routeWage)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoTechWage'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.techWage" value="${esc(tc.techWage)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoTripCost'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.tripCost" value="${esc(tc.tripCost)}"></div></div>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecOld'))}</div>
+                <div class="form-grid-4">
+                  <div class="field"><label>${esc(t('s2.tcoOldVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.oldVisits" value="${esc(tc.oldVisits)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldRestockMin" value="${esc(tc.oldRestockMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldCashMin'))}</label><input type="number" min="0" step="1" data-bind="tco.oldCashMin" value="${esc(tc.oldCashMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.oldServiceCalls" value="${esc(tc.oldServiceCalls)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldJamRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldJamRate" value="${esc(tc.oldJamRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.oldStaleRate" value="${esc(tc.oldStaleRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldMaint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="5" data-bind="tco.oldMaint" value="${esc(tc.oldMaint)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoOldElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.oldElec" value="${esc(tc.oldElec)}"></div></div>
+                </div>
+
+                <div class="tco-subhead">${esc(t('s2.tcoSecHaha'))}</div>
+                <div class="form-grid-4">
+                  <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(currentCalc.tco.haha.elec)}"></div></div>
+                </div>
+                <div class="tco-drawer-basis">${esc(t('s2.tcoDrawerBasis'))}</div>
+              </div>
+            </details>
+
+            ${calcLogic('s2.logicTco')}
+          </div>
         </div>
 
         <!-- CARD F: Before vs After, 36-Month Cash Flow & Stress Test -->
@@ -6962,13 +6965,16 @@ function syncOutputs() {
         trip: money(tco.haha.tripCost, 0),
         repair: money(tco.haha.repairCost, 0)
       });
+      const baseSalesStr = m.hasData ? money(m.old.sales, 0) : '—';
       const f2Old = t('s2.tcoPlain2Old', {
+        sales: baseSalesStr,
         jamAmt: m.hasData ? money(tco.old.jamLoss, 0) : '—',
         jamPct: nf(inp.oldJamRate, 1),
         staleAmt: m.hasData ? money(tco.old.staleLoss, 0) : '—',
         stalePct: nf(inp.oldStaleRate, 1)
       });
       const f2Haha = t('s2.tcoPlain2Haha', {
+        sales: baseSalesStr,
         shrinkAmt: m.hasData ? money(tco.haha.loss, 0) : '—',
         shrinkPct: nf(inp.hahaShrinkRate, 1)
       });
