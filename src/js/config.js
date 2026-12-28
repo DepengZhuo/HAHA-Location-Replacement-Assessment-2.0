@@ -33,6 +33,34 @@ function getTypeGrowthBase(typeId) {
   return Object.assign({}, mt.baseUplift);
 }
 
+// Dynamic growth preset calibration based on Step 01 machine type + existing payment & monitoring.
+// - Mobile payment already present -> Payment Convenience preset drops to 0%
+// - Card (without mobile) already present -> Payment Convenience preset halves
+// - Remote monitoring already present -> Stockout Recovery preset halves
+function getCalibratedGrowthBase(machine) {
+  const m = machine || {};
+  const typeId = normalizeMachineType(m.type);
+  const base = getTypeGrowthBase(typeId);
+  const pays = Array.isArray(m.payments) ? m.payments : [];
+  const hasMobile = pays.includes('mobile');
+  const hasCard = pays.includes('card');
+  const hasMon = m.monitoring === 'yes';
+
+  const r1 = v => Math.round(v * 10) / 10;
+  const stock = hasMon ? r1(base.stock * 0.5) : base.stock;
+  const payment = hasMobile ? 0 : (hasCard ? r1(base.payment * 0.5) : base.payment);
+
+  return {
+    pct: { variety: base.variety, basket: base.basket, stock, payment },
+    reason: {
+      variety: 'preset',
+      basket: 'preset',
+      stock: (hasMon && base.stock > 0) ? 'hasMon' : 'preset',
+      payment: (hasMobile && base.payment > 0) ? 'hasMobile' : ((hasCard && base.payment > 0) ? 'hasCard' : 'preset')
+    }
+  };
+}
+
 // Theoretical monthly electricity by HAHA model at U.S. EIA commercial avg ($0.14/kWh × 30 days):
 // Single-door coolers (~3.0–4.0 kWh/24h real load; Pro 542 spec 2.65 kWh/24h) ≈ $15/mo
 // Dual-door Ultra 1200 (6.2–8.75 kWh/24h spec) ≈ $30/mo; Freezer 550 (~7.5 kWh/24h) ≈ $32/mo
@@ -145,6 +173,7 @@ function createBlankProject(locationName) {
       modelId: 'pro542',
       modelManual: false,
       finalPrice: '',
+      newTradPrice: '',
       freight: true,
       freightAmount: FREIGHT_FEE,
       install: 0,

@@ -64,6 +64,9 @@ document.addEventListener('click', e => {
     else if (/^\d+(\.\d+)?$/.test(val)) val = Number(val);
 
     setPath(p, path, val);
+    if (path === 'machine.monitoring') {
+      syncUpliftBase(p, false);
+    }
     if (path === 'invest.modelId') {
       p.invest.modelManual = true;
       p.invest.finalPrice = '';
@@ -90,17 +93,20 @@ document.addEventListener('click', e => {
     return;
   }
 
-  /* Multi-select toggles (Payments Accepted) */
+  /* Multi-select toggles (Payments Accepted & Optional Site Context Chips) */
   const togBtn = e.target.closest('[data-toggle]');
   if (togBtn) {
     const p = getActiveProject();
     if (!p) return;
-    const arr = getPath(p, togBtn.dataset.toggle);
+    const path = togBtn.dataset.toggle;
+    const arr = getPath(p, path);
     if (Array.isArray(arr)) {
-      const v = togBtn.dataset.value;
+      const rawV = togBtn.dataset.value;
+      const v = path === 'machine.notes' ? Number(rawV) : rawV;
       const i = arr.indexOf(v);
       if (i >= 0) arr.splice(i, 1); else arr.push(v);
       togBtn.classList.toggle('on', arr.includes(v));
+      if (path === 'machine.payments') syncUpliftBase(p, false);
       p.updatedAt = new Date().toISOString();
       saveState();
       syncOutputs();
@@ -166,6 +172,17 @@ document.addEventListener('click', e => {
         const inp = $(`[data-bind="uplift.${k}.pct"]`);
         if (inp) inp.value = p.uplift[k].pct;
       });
+      saveState();
+      syncOutputs();
+    }
+  } else if (a === 'applyTradeInRef') {
+    const p = getActiveProject();
+    if (p) {
+      const refAmt = compute(p).trad.residualRef.amount;
+      p.invest.tradeIn = refAmt;
+      const inp = $('[data-bind="invest.tradeIn"]');
+      if (inp) inp.value = refAmt;
+      p.updatedAt = new Date().toISOString();
       saveState();
       syncOutputs();
     }
@@ -336,6 +353,7 @@ document.addEventListener('change', e => {
     if (path === 'machine.type') {
       p.machine.modelId = '';
       p.machine.modelId2 = '';
+      p.invest.newTradPrice = '';
       syncUpliftBase(p, true);
       syncTcoBase(p, true);
       if (prevAutoModel && !p.invest.modelManual) {

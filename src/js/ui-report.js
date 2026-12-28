@@ -29,9 +29,14 @@ function reportDocumentHtml(p, m) {
     { k: 'payment', label: t('s2.up4t'), rev: m.growth.paymentRev }
   ].map(r => {
     const u = p.uplift[r.k];
-    const source = u && u.custom
-      ? t('s2.upSrcCustom')
-      : t('s2.upSrcPreset', { code: tr.type.code, pct: nf(tr.baseUplift[r.k], 0) });
+    const reason = tr.baseReason && tr.baseReason[r.k];
+    const pctVal = nf(tr.baseUplift[r.k], 1).replace(/\.0$/, '');
+    let source;
+    if (u && u.custom) source = t('s2.upSrcCustom');
+    else if (reason === 'hasMobile') source = t('s2.upSrcHasMobile');
+    else if (reason === 'hasCard') source = t('s2.upSrcHasCard', { pct: pctVal });
+    else if (reason === 'hasMon') source = t('s2.upSrcHasMon', { pct: pctVal });
+    else source = t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
     const assumption = `${nf(m.growth.appliedPct[r.k], 1)}%`;
     const impact = !m.hasData ? '—' : `${r.rev > 0 ? '+' : ''}${money(r.rev, 0)}`;
     return `<tr><td>${esc(r.label)}</td><td>${esc(source)}</td><td class="r">${assumption}</td><td class="r">${impact}</td></tr>`;
@@ -81,8 +86,8 @@ function reportDocumentHtml(p, m) {
             <tr><td>${esc(t('s1.mType'))}</td><td class="r"><strong>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</strong></td></tr>
             ${tr.model ? `<tr><td>${esc(tr.type.isBank ? t('s1.bankUnit1') : t('rep.tradModel'))}</td><td class="r">${esc(tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')}</td></tr>` : ''}
             ${tr.model2 ? `<tr><td>${esc(t('s1.bankUnit2'))}</td><td class="r">${esc(tr.model2.brand + ' ' + tr.model2.model + ' (' + locText(tr.model2.status, lang) + ')')}</td></tr>` : ''}
-            <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${esc(t('cond.' + p.machine.condition))}</td></tr>
-            <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${esc(t('common.' + p.machine.monitoring))}</td></tr>
+            <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${p.machine.condition ? esc(t('cond.' + p.machine.condition)) : '—'}</td></tr>
+            <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${p.machine.monitoring ? esc(t('common.' + p.machine.monitoring)) : '—'}</td></tr>
             <tr class="total"><td>${esc(t('rep.fitLevel'))}</td><td class="r">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</td></tr>
           </table>
           <div>
@@ -167,6 +172,27 @@ function reportDocumentHtml(p, m) {
               <tr><td>${esc(t('s2.rMargin'))}</td><td class="r">${m.hasData ? pct(m.old.margin, 1) : '—'}</td><td class="r">${m.hasData ? pct(m.haha.margin, 1) : '—'}</td><td class="r">${m.hasData ? (m.haha.margin - m.old.margin >= 0 ? '+' : '') + nf(m.haha.margin - m.old.margin, 1) + ' ' + esc(t('s2.pts')) : '—'}</td></tr>
             </tbody>
           </table>
+        </section>
+
+        <section class="rep-table-block">
+          <h4 class="rep-table-title">${esc(t('s2.threeWayTitle'))}</h4>
+          <div class="rep-table-sub">${esc(t('rep.threeWaySub', { price: money(m.threeWay.newTradEquip, 0) }))}</div>
+          <table class="table rep-table">
+            <thead>
+              <tr>
+                <th>${esc(t('s2.twMetric'))}</th>
+                <th class="r">${esc(t('s2.twKeep'))}</th>
+                <th class="r">${esc(t('s2.twNewTrad'))}</th>
+                <th class="r">${esc(t('s2.twHaha'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>${esc(t('s2.twOutlay'))}</td><td class="r">${money(m.threeWay.keep.outlay, 0)}</td><td class="r">${money(m.threeWay.newTrad.outlay, 0)}</td><td class="r">${money(m.threeWay.haha.outlay, 0)}</td></tr>
+              <tr><td>${esc(t('s2.twProfit36'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.profit36, 0) : '—'}</td></tr>
+              <tr class="total rep-emphasis"><td>${esc(t('s2.twNet3Yr'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.net3Yr, 0) : '—'}</td></tr>
+            </tbody>
+          </table>
+          ${m.hasData ? `<div class="rep-note">${esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) }))}</div>` : ''}
         </section>
 
         <section class="rep-table-block growth-scenario">

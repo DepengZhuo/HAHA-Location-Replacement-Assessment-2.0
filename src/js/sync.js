@@ -22,6 +22,10 @@ function syncOutputs() {
       const modelLabel = tr.type.isBank
         ? ([tr.model && (tr.model.brand + ' ' + tr.model.model), tr.model2 && (tr.model2.brand + ' ' + tr.model2.model)].filter(Boolean).join(' + ') || t('s1.railNoModel'))
         : (tr.model ? (tr.model.brand + ' ' + tr.model.model) : t('s1.railNoModel'));
+      const calNotes = [];
+      if (tr.baseReason.stock === 'hasMon') calNotes.push(t('s1.railCalMon'));
+      if (tr.baseReason.payment === 'hasMobile') calNotes.push(t('s1.railCalMobile'));
+      else if (tr.baseReason.payment === 'hasCard') calNotes.push(t('s1.railCalCard'));
       rail.innerHTML = `
         <div class="rail-panel">
           <div class="rail-label">${esc(t('s1.railTitle'))}</div>
@@ -31,8 +35,9 @@ function syncOutputs() {
           <div class="rail-div"></div>
           <div class="rail-label" style="margin-bottom:4px">${esc(t('s1.railGrowthPreview'))}</div>
           <div class="rail-big ${tr.baseTotalPct > 0 ? 'pos' : ''}">${tr.isOutdoorWarn ? '—' : '+' + nf(tr.baseTotalPct, 1) + '%'}</div>
-          <div class="rail-row"><span>${esc(t('s1.railOrderPreset'))}</span><strong>+${nf(tr.baseOrderPct, 0)}%</strong></div>
-          <div class="rail-row"><span>${esc(t('s1.railAovPreset'))}</span><strong>+${nf(tr.baseAovPct, 0)}%</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railOrderPreset'))}</span><strong>+${nf(tr.baseOrderPct, 1)}%</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railAovPreset'))}</span><strong>+${nf(tr.baseAovPct, 1)}%</strong></div>
+          ${calNotes.length ? `<div class="rail-cal-note">${esc(calNotes.join(' · '))}</div>` : ''}
           <div class="rail-div"></div>
           <div class="rail-row"><span>${esc(t('s1.specResidual'))}</span><strong>${money(tr.residualRef.amount, 0)}</strong></div>
           <div class="rail-row"><span>${esc(t('s1.railNewBench'))}</span><strong>${money(tr.residualRef.newPrice, 0)}</strong></div>
@@ -49,9 +54,15 @@ function syncOutputs() {
   if (app.view === 'step2') {
     const lang = app.lang === 'zh' ? 'zh' : 'en';
     const tr = m.trad;
-    const upSrcLabel = k => p.uplift[k] && p.uplift[k].custom
-      ? t('s2.upSrcCustom')
-      : t('s2.upSrcPreset', { code: tr.type.code, pct: nf(tr.baseUplift[k], 0) });
+    const upSrcLabel = k => {
+      if (p.uplift[k] && p.uplift[k].custom) return t('s2.upSrcCustom');
+      const reason = tr.baseReason && tr.baseReason[k];
+      const pctVal = nf(tr.baseUplift[k], 1).replace(/\.0$/, '');
+      if (reason === 'hasMobile') return t('s2.upSrcHasMobile');
+      if (reason === 'hasCard') return t('s2.upSrcHasCard', { pct: pctVal });
+      if (reason === 'hasMon') return t('s2.upSrcHasMon', { pct: pctVal });
+      return t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
+    };
     const out = {
       upliftSourceNote: t('s2.secBdType', { code: tr.type.code, name: locText(tr.type.name, lang) }),
       upSrcVariety: upSrcLabel('variety'),
@@ -117,7 +128,13 @@ function syncOutputs() {
         : paybackText(m, m.invest.payback),
       kpiStandalone: m.finance.enabled
         ? financePaybackText(m, m.finance.standalonePayback)
-        : paybackText(m, m.invest.standalonePayback)
+        : paybackText(m, m.invest.standalonePayback),
+      threeWaySummary: m.hasData
+        ? t('s2.threeWaySummary', {
+          vsKeep: signedMoney(m.threeWay.advVsKeep, 0),
+          vsNew: signedMoney(m.threeWay.advVsNewTrad, 0)
+        })
+        : ''
     };
 
     $$('[data-out]').forEach(el => {
@@ -141,6 +158,10 @@ function syncOutputs() {
     if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
     const hahaElecInput = $('[data-bind="tco.hahaElec"]');
     if (hahaElecInput && document.activeElement !== hahaElecInput) hahaElecInput.value = m.tco.haha.elec;
+    const newTradInput = $('[data-bind="invest.newTradPrice"]');
+    if (newTradInput && document.activeElement !== newTradInput) newTradInput.value = m.threeWay.newTradEquip;
+    const applyTradeBtn = $('[data-action="applyTradeInRef"]');
+    if (applyTradeBtn) applyTradeBtn.classList.toggle('hidden', !(tr.residualRef && tr.residualRef.amount > 0));
 
     /* Mutually exclusive visibility flags */
     const flags = {
@@ -328,6 +349,44 @@ function syncOutputs() {
       `;
     }
 
+    /* 3-Year 3-Way Comparison table (Keep Old vs. Buy New Traditional vs. Upgrade to HAHA) */
+    const twHost = $('[data-out-html="threeWayTable"]');
+    if (twHost) {
+      const tw = m.threeWay;
+      twHost.innerHTML = `
+        <table class="table three-way-table">
+          <thead>
+            <tr>
+              <th>${esc(t('s2.twMetric'))}</th>
+              <th class="r">${esc(t('s2.twKeep'))}</th>
+              <th class="r">${esc(t('s2.twNewTrad'))}</th>
+              <th class="r">${esc(t('s2.twHaha'))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${esc(t('s2.twOutlay'))}</td>
+              <td class="r">${money(tw.keep.outlay, 0)}</td>
+              <td class="r">${money(tw.newTrad.outlay, 0)}</td>
+              <td class="r">${money(tw.haha.outlay, 0)}</td>
+            </tr>
+            <tr>
+              <td>${esc(t('s2.twProfit36'))}</td>
+              <td class="r">${m.hasData ? money(tw.keep.profit36, 0) : '—'}</td>
+              <td class="r">${m.hasData ? money(tw.newTrad.profit36, 0) : '—'}</td>
+              <td class="r">${m.hasData ? money(tw.haha.profit36, 0) : '—'}</td>
+            </tr>
+            <tr class="primary">
+              <td>${esc(t('s2.twNet3Yr'))}</td>
+              <td class="r">${m.hasData ? money(tw.keep.net3Yr, 0) : '—'}</td>
+              <td class="r">${m.hasData ? money(tw.newTrad.net3Yr, 0) : '—'}</td>
+              <td class="r ${m.hasData && tw.haha.net3Yr >= tw.keep.net3Yr ? 'pos' : ''}">${m.hasData ? money(tw.haha.net3Yr, 0) : '—'}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
     /* Stress test table */
     const stHost = $('[data-out-html="stressTable"]');
     if (stHost) {
@@ -387,6 +446,9 @@ function syncOutputs() {
           <div class="rail-row"><span>${esc(t('r2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
           <div class="rail-row"><span>${esc(t('r2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
           <div class="rail-row"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
+          <div class="rail-div"></div>
+          <div class="rail-row"><span>${esc(t('r2.fieldTcoSave'))}</span><strong class="${m.hasData && m.tco.opexSavingsMo >= 0 ? 'pos' : ''}">${m.hasData ? signedMoney(m.tco.opexSavingsMo, 0) + esc(t('common.perMonth')) : '—'}</strong></div>
+          <div class="rail-row"><span>${esc(t('r2.laborFreed'))}</span><strong>${esc(t('r2.laborFreedVal', { hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</strong></div>
           <div class="rail-note">${esc(t(m.finance.enabled ? 's2.paybackExplainFinanced' : 's2.paybackExplain'))}</div>
         </div>
       `;

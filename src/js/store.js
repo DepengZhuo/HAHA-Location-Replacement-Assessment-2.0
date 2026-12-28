@@ -164,15 +164,15 @@ function normalizeProject(raw) {
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
   delete p.uplift.basketAov;
   delete p.uplift.basketAovCustom;
-  const typeBase = getTypeGrowthBase(p.machine.type);
+  const calBase = getCalibratedGrowthBase(p.machine).pct;
   const needsMatrixUpgrade = Number(raw.uplift && raw.uplift._matrixVersion) < UPLIFT_MATRIX_VERSION || !raw.uplift || !raw.uplift._baseType;
   ['variety', 'basket', 'stock', 'payment'].forEach(k => {
     const rawItem = raw.uplift && raw.uplift[k];
     if (needsMatrixUpgrade && !(rawItem && rawItem.custom)) {
-      p.uplift[k] = { pct: typeBase[k], custom: false };
+      p.uplift[k] = { pct: calBase[k], custom: false };
     } else {
       p.uplift[k] = {
-        pct: rawItem && rawItem.pct !== undefined ? Math.max(0, num(rawItem.pct)) : typeBase[k],
+        pct: rawItem && rawItem.pct !== undefined ? Math.max(0, num(rawItem.pct)) : calBase[k],
         custom: !!(rawItem && rawItem.custom)
       };
     }
@@ -195,6 +195,7 @@ function normalizeProject(raw) {
   p.invest = Object.assign({}, base.invest, raw.invest);
   p.invest.finalPrice = p.invest.finalPrice === '' || p.invest.finalPrice === null || p.invest.finalPrice === undefined ? '' : Math.max(0, num(p.invest.finalPrice));
   p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';
+  p.invest.newTradPrice = p.invest.newTradPrice === '' || p.invest.newTradPrice === null || p.invest.newTradPrice === undefined ? '' : Math.max(0, num(p.invest.newTradPrice));
   p.invest.freightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined ? FREIGHT_FEE : Math.max(0, num(p.invest.freightAmount));
   p.invest.finance = Object.assign({}, base.invest.finance, raw.invest && raw.invest.finance);
   if (!MODELS.some(m => m.id === p.invest.modelId)) p.invest.modelId = base.invest.modelId;

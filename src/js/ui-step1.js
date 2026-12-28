@@ -162,7 +162,7 @@ function renderStep1(p) {
           ` : renderModelSpecCard(selectedModel, lang, '')}
         </div>
 
-        <!-- 03 · Current Machine Condition -->
+        <!-- 03 · Current Machine Condition (Optional · Calibrates Step 02 B) -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s1.c2'))}</h3><p>${esc(t('s1.c2d'))}</p></div>
@@ -170,25 +170,25 @@ function renderStep1(p) {
           </div>
           <div class="form-grid-3" style="margin-bottom:14px">
             <div class="field">
-              <label>${esc(t('s1.mAge'))} *</label>
+              <label>${esc(t('s1.mAge'))}</label>
               <input type="number" min="0" step="1" data-bind="machine.age" value="${esc(p.machine.age)}">
               <span class="field-hint">${esc(t('s1.mAgeHint'))}</span>
             </div>
             <div class="field">
-              <label>${esc(t('s1.mCond'))} *</label>
+              <label>${esc(t('s1.mCond'))}</label>
               <div class="seg block" data-seg-group="machine.condition">
                 ${['good', 'fair', 'poor'].map(x => `<button type="button" class="${p.machine.condition === x ? 'on' : ''}" data-set="machine.condition" data-value="${x}">${esc(t('cond.' + x))}</button>`).join('')}
               </div>
             </div>
             <div class="field">
-              <label>${esc(t('s1.mMon'))} *</label>
+              <label>${esc(t('s1.mMon'))}</label>
               <div class="seg block" data-seg-group="machine.monitoring">
                 ${['yes', 'no'].map(x => `<button type="button" class="${p.machine.monitoring === x ? 'on' : ''}" data-set="machine.monitoring" data-value="${x}">${esc(t('common.' + x))}</button>`).join('')}
               </div>
             </div>
           </div>
           <div class="field">
-            <label>${esc(t('s1.mPay'))} *</label>
+            <label>${esc(t('s1.mPay'))}</label>
             <div class="chips" data-multi-group="machine.payments">
               ${pays.map(x => `<button type="button" class="chip ${(p.machine.payments || []).includes(x) ? 'on' : ''}" data-toggle="machine.payments" data-value="${x}">${esc(t('pay.' + x))}</button>`).join('')}
             </div>
@@ -196,21 +196,16 @@ function renderStep1(p) {
           </div>
         </div>
 
-        <!-- Optional Site Context Notes (Collapsed, Non-Blocking) -->
-        <details class="panel opt-context-panel">
-          <summary class="opt-context-summary">
-            <span>${esc(t('s1.optNotesTitle'))}</span>
-            <small>${esc(t('s1.optNotesSub'))}</small>
-          </summary>
-          <div class="opt-notes-list">
-            ${noteKeys.map((k, idx) => `
-              <label class="opt-note-item">
-                <input type="checkbox" data-note-idx="${idx}" ${selectedNotes.includes(idx) ? 'checked' : ''}>
-                <span>${esc(t(k))}</span>
-              </label>
-            `).join('')}
+        <!-- 04 · Optional Site Context Notes (Expanded Chips, Non-Blocking) -->
+        <div class="panel opt-context-panel">
+          <div class="panel-head" style="margin-bottom:12px">
+            <div><h3>${esc(t('s1.optNotesTitle'))}</h3><p>${esc(t('s1.optNotesSub'))}</p></div>
+            <span class="step-tag">04</span>
           </div>
-        </details>
+          <div class="chips opt-notes-chips">
+            ${noteKeys.map((k, idx) => `<button type="button" class="chip ${selectedNotes.includes(idx) ? 'on' : ''}" data-toggle="machine.notes" data-value="${idx}">${esc(t(k))}</button>`).join('')}
+          </div>
+        </div>
 
         <div class="step-footer" data-step-footer="step1">
           <div class="step-footer-copy">

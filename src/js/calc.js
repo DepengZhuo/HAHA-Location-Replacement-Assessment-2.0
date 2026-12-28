@@ -101,23 +101,23 @@ function compute(p) {
   const residualRef = getResidualReference(p.machine);
   const isOutdoorWarn = !!(tradType.isOutdoor || p.meta.venue === 'outdoor');
   const fitStatus = isOutdoorWarn ? 'low' : (tradType.tier === 1 ? 'high' : (tradType.tier === 2 ? 'medium' : 'low'));
-  const baseUp = tradType.baseUplift;
+  const calGrowth = getCalibratedGrowthBase(p.machine);
+  const baseUp = calGrowth.pct;
+  const baseReason = calGrowth.reason;
   const baseOrderPct = baseUp.variety + baseUp.stock + baseUp.payment;
   const baseAovPct = baseUp.basket;
   const baseTotalPct = ((1 + baseOrderPct / 100) * (1 + baseAovPct / 100) - 1) * 100;
 
   const ageKnown = p.machine.age !== '' && p.machine.age !== null && p.machine.age !== undefined;
   const ageVal = num(p.machine.age);
-  const ageValid = ageKnown && isFinite(Number(p.machine.age)) && Number(p.machine.age) >= 0;
+  const ageValid = !ageKnown || (isFinite(Number(p.machine.age)) && Number(p.machine.age) >= 0);
   const pays = Array.isArray(p.machine.payments) ? p.machine.payments : [];
   const payAnswered = pays.length > 0;
   const hasCard = pays.includes('card');
   const hasMobile = pays.includes('mobile');
 
-  const step1Complete = !!(String(p.meta.locationName || '').trim() && ageValid &&
-    ['good', 'fair', 'poor'].includes(p.machine.condition) &&
-    ['yes', 'no'].includes(p.machine.monitoring) &&
-    payAnswered);
+  // Step 01 only requires a non-empty location name (and valid non-negative age if entered).
+  const step1Complete = !!(String(p.meta.locationName || '').trim() && ageValid);
 
   const hiddenRepairRisk = (ageKnown && ageVal >= 7) || p.machine.condition === 'poor';
 
@@ -441,6 +441,28 @@ function compute(p) {
   const threeYearNet = delta * 36 - investment - financingCost36;
   const roi3 = investment > 0 ? (threeYearNet / investment) * 100 : 0;
 
+  /* 7b. 3-Year 3-Way Comparison (Keep Old vs. Buy New Equivalent Traditional vs. Upgrade to HAHA) */
+  const newTradRefPrice = residualRef.newPrice;
+  const newTradCustom = p.invest.newTradPrice !== '' && p.invest.newTradPrice !== null && p.invest.newTradPrice !== undefined;
+  const newTradEquip = newTradCustom ? Math.max(0, num(p.invest.newTradPrice)) : newTradRefPrice;
+  const newTradOutlay = Math.max(0, newTradEquip + freight + install + removal - tradeIn);
+  const oldProfit36 = oldProfitCalc * 36;
+  const hahaProfit36 = hahaProfit * 36;
+  const haha3YrOutlay = investment + financingCost36;
+  const keepNet3Yr = oldProfit36;
+  const newTradNet3Yr = oldProfit36 - newTradOutlay;
+  const hahaNet3Yr = hahaProfit36 - haha3YrOutlay;
+  const threeWay = {
+    newTradRefPrice,
+    newTradEquip,
+    keep: { outlay: 0, profit36: oldProfit36, net3Yr: keepNet3Yr },
+    newTrad: { outlay: newTradOutlay, profit36: oldProfit36, net3Yr: newTradNet3Yr },
+    haha: { outlay: haha3YrOutlay, profit36: hahaProfit36, net3Yr: hahaNet3Yr },
+    advVsKeep: hahaNet3Yr - keepNet3Yr,
+    advVsNewTrad: hahaNet3Yr - newTradNet3Yr,
+    upfrontDiffVsNewTrad: newTradOutlay - investment
+  };
+
   /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
     const sSales = oldSales + (hahaSales - oldSales) * scale;
@@ -503,6 +525,7 @@ function compute(p) {
       fitStatus,
       isOutdoorWarn,
       baseUplift: baseUp,
+      baseReason,
       baseOrderPct,
       baseAovPct,
       baseTotalPct
@@ -517,6 +540,7 @@ function compute(p) {
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, standardFees: hahaStandardFees, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     tco: tcoSummary,
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
+    threeWay,
     finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, cashAfter, vsOldCash, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
     verdict,
@@ -530,7 +554,7 @@ function syncUpliftBase(p, force) {
 
   const keys = ['variety', 'basket', 'stock', 'payment'];
   const typeId = normalizeMachineType(p.machine && p.machine.type);
-  const base = getTypeGrowthBase(typeId);
+  const base = getCalibratedGrowthBase(p.machine).pct;
 
   keys.forEach(k => {
     if (!p.uplift[k]) p.uplift[k] = { pct: base[k], custom: false };
@@ -546,15 +570,13 @@ function syncUpliftBase(p, force) {
     });
   }
 
-  if (refresh) {
-    keys.forEach(k => {
-      const item = p.uplift[k];
-      if (!item.custom || force || typeChanged) {
-        item.pct = round1(base[k]);
-        item.custom = false;
-      }
-    });
-  }
+  keys.forEach(k => {
+    const item = p.uplift[k];
+    if (!item.custom || force || typeChanged) {
+      item.pct = round1(base[k]);
+      item.custom = false;
+    }
+  });
 
   p.uplift._baseType = typeId;
   p.uplift._matrixVersion = UPLIFT_MATRIX_VERSION;
@@ -574,15 +596,13 @@ function syncTcoBase(p, force) {
 }
 
 /* Step completion is based on the current data, not on a "visited" flag.
-   Clearing a required field re-locks the forward action. */
+   Step 01 only requires Location Name (plus valid non-negative age if entered). */
 function validateStep1(p) {
   if (!p) return { ok: false, missing: ['project'] };
   const missing = [];
   if (!String(p.meta.locationName || '').trim()) missing.push('locationName');
-  if (p.machine.age === '' || p.machine.age === null || p.machine.age === undefined || !isFinite(Number(p.machine.age)) || Number(p.machine.age) < 0) missing.push('machineAge');
-  if (!['good', 'fair', 'poor'].includes(p.machine.condition)) missing.push('condition');
-  if (!['yes', 'no'].includes(p.machine.monitoring)) missing.push('monitoring');
-  if (!Array.isArray(p.machine.payments) || !p.machine.payments.length) missing.push('payments');
+  const hasAge = p.machine.age !== '' && p.machine.age !== null && p.machine.age !== undefined;
+  if (hasAge && (!isFinite(Number(p.machine.age)) || Number(p.machine.age) < 0)) missing.push('machineAge');
   return { ok: missing.length === 0, missing };
 }
 
@@ -736,7 +756,11 @@ function cumulativeSvg(m, w, h) {
 
 function buildDecisionBullets(m) {
   const list = [];
-  if (m.hasData && m.invest.delta > 0) {
+  if (!m.hasData) {
+    list.push(t('warn.noSales'));
+    return list;
+  }
+  if (m.invest.delta > 0) {
     list.push(t('vReason.gain', {
       delta: signedMoney(m.invest.delta, 0),
       paybackLabel: t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'),

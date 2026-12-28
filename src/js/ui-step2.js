@@ -16,6 +16,8 @@ function renderStep2(p) {
     ? p.invest.finalPrice : currentModel.msrp;
   const displayFreightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined
     ? FREIGHT_FEE : p.invest.freightAmount;
+  const displayNewTradPrice = p.invest.newTradPrice !== '' && p.invest.newTradPrice !== null && p.invest.newTradPrice !== undefined
+    ? p.invest.newTradPrice : currentCalc.threeWay.newTradEquip;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
   let helpTipId = 0;
@@ -74,7 +76,6 @@ function renderStep2(p) {
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dProfit'))}${infoTip(t('s2.dProfit'), 's2.dProfitHelp')}</span><strong data-out="dProfit">—</strong></div>
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dMargin'))}${infoTip(t('s2.dMargin'), 's2.dMarginHelp')}</span><strong data-out="dMargin">—</strong></div>
           </div>
-          ${calcLogic('s2.logicBaseline')}
 
           <div class="divider"></div>
 
@@ -122,7 +123,6 @@ function renderStep2(p) {
               ${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong>
             </div>
           </div>
-          ${calcLogic('s2.logicProfit')}
 
           <div class="divider"></div>
 
@@ -166,7 +166,7 @@ function renderStep2(p) {
               <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="10" data-bind="site.hahaRent" value="${esc(s.hahaRent)}"></div>
             </div>
           </div>
-          ${calcLogic('s2.logicSite')}
+          ${calcLogic('s2.logicSectionA')}
         </div>
 
         <!-- CARD B: Differentiated Growth Presets by Traditional Machine Type -->
@@ -300,7 +300,6 @@ function renderStep2(p) {
             `).join('')}
           </div>
           <div class="model-reason" data-out="modelReason">—</div>
-          ${calcLogic('s2.logicModel')}
 
           <div class="field" style="max-width:340px;margin:12px 0 14px">
             <label>${esc(t('s2.finalPrice'))}</label>
@@ -326,10 +325,12 @@ function renderStep2(p) {
             <div class="field">
               <label>${esc(t('s2.tradeIn'))}</label>
               <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" data-bind="invest.tradeIn" value="${esc(p.invest.tradeIn)}"></div>
-              <span class="field-hint" data-out="tradeInRefHint">${esc(t('s2.tradeInHint'))}</span>
+              <div class="tradein-ref-row">
+                <span class="field-hint" data-out="tradeInRefHint">${esc(t('s2.tradeInHint'))}</span>
+                <button type="button" class="tradein-apply-btn" data-action="applyTradeInRef">${esc(t('s2.applyTradeInRef'))}</button>
+              </div>
             </div>
           </div>
-          ${calcLogic('s2.logicInvestment')}
 
           <div class="divider"></div>
 
@@ -374,7 +375,7 @@ function renderStep2(p) {
               <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
             </div>
           </div>
-          ${calcLogic('s2.logicFinance')}
+          ${calcLogic('s2.logicSectionD')}
         </div>
 
         <!-- CARD E: Independent Monthly Field Operational TCO Comparison (Plan A) -->
@@ -470,13 +471,27 @@ function renderStep2(p) {
           </div>
 
           <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
+          <section class="financial-table-section three-way-section">
+            <div class="three-way-head">
+              <div>
+                <h4>${esc(t('s2.threeWayTitle'))}</h4>
+                <p>${esc(t('s2.threeWaySub'))}</p>
+              </div>
+              <div class="three-way-input-wrap">
+                <label>${esc(t('s2.newTradPriceLbl'))}</label>
+                <div class="input-wrap" style="width:124px">
+                  <span class="prefix">$</span>
+                  <input type="number" class="has-prefix" min="0" step="100" data-bind="invest.newTradPrice" value="${esc(displayNewTradPrice)}">
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap" data-out-html="threeWayTable"></div>
+            <div class="three-way-summary" data-out="threeWaySummary"></div>
+          </section>
           <section class="financial-table-section growth-scenario"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
 
-          ${calcLogic('s2.logicReturns')}
-          ${calcLogic('s2.logicZeroStress')}
-
           <div class="verdict-box" data-out-html="verdictBox"></div>
-          ${calcLogic('s2.logicVerdict')}
+          ${calcLogic('s2.logicSectionF')}
           <div class="warn-list" data-out-html="warningsHost"></div>
         </div>
 

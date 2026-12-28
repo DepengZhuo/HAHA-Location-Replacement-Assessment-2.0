@@ -1785,6 +1785,91 @@ details[open] > summary .collapse-chevron {
   color: var(--muted);
   line-height: 1.55;
 }
+.opt-notes-chips .chip {
+  text-align: left;
+  line-height: 1.4;
+  padding: 7px 13px;
+  border-radius: 10px;
+}
+.rail-cal-note {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .1);
+  color: #f3c65f;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.tradein-ref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.tradein-apply-btn {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: #ffffff;
+  color: var(--black);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .14s ease;
+}
+.tradein-apply-btn:hover {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+.three-way-section {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafaf8;
+}
+.three-way-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.three-way-head h4 {
+  margin: 0;
+}
+.three-way-head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.three-way-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.three-way-input-wrap label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.three-way-input-wrap input {
+  padding: 6px 8px 6px 22px;
+  font-size: 13px;
+}
+.three-way-summary {
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--green);
+}
 @media (max-width: 760px) {
   .tco-kpi-strip {
     grid-template-columns: 1fr;
@@ -2698,6 +2783,34 @@ function getTypeGrowthBase(typeId) {
   return Object.assign({}, mt.baseUplift);
 }
 
+// Dynamic growth preset calibration based on Step 01 machine type + existing payment & monitoring.
+// - Mobile payment already present -> Payment Convenience preset drops to 0%
+// - Card (without mobile) already present -> Payment Convenience preset halves
+// - Remote monitoring already present -> Stockout Recovery preset halves
+function getCalibratedGrowthBase(machine) {
+  const m = machine || {};
+  const typeId = normalizeMachineType(m.type);
+  const base = getTypeGrowthBase(typeId);
+  const pays = Array.isArray(m.payments) ? m.payments : [];
+  const hasMobile = pays.includes('mobile');
+  const hasCard = pays.includes('card');
+  const hasMon = m.monitoring === 'yes';
+
+  const r1 = v => Math.round(v * 10) / 10;
+  const stock = hasMon ? r1(base.stock * 0.5) : base.stock;
+  const payment = hasMobile ? 0 : (hasCard ? r1(base.payment * 0.5) : base.payment);
+
+  return {
+    pct: { variety: base.variety, basket: base.basket, stock, payment },
+    reason: {
+      variety: 'preset',
+      basket: 'preset',
+      stock: (hasMon && base.stock > 0) ? 'hasMon' : 'preset',
+      payment: (hasMobile && base.payment > 0) ? 'hasMobile' : ((hasCard && base.payment > 0) ? 'hasCard' : 'preset')
+    }
+  };
+}
+
 // Theoretical monthly electricity by HAHA model at U.S. EIA commercial avg ($0.14/kWh × 30 days):
 // Single-door coolers (~3.0–4.0 kWh/24h real load; Pro 542 spec 2.65 kWh/24h) ≈ $15/mo
 // Dual-door Ultra 1200 (6.2–8.75 kWh/24h spec) ≈ $30/mo; Freezer 550 (~7.5 kWh/24h) ≈ $32/mo
@@ -2810,6 +2923,7 @@ function createBlankProject(locationName) {
       modelId: 'pro542',
       modelManual: false,
       finalPrice: '',
+      newTradPrice: '',
       freight: true,
       freightAmount: FREIGHT_FEE,
       install: 0,
@@ -3125,16 +3239,16 @@ const STR = {
     's1.envIndoor': 'Indoor Only',
     's1.specResidual': 'Ref. Residual Value',
     's1.modelInsightLbl': 'Model Replacement Insight:',
-    's1.c2': 'Current Machine Condition',
-    's1.c2d': 'Record age, physical condition, remote monitoring, and accepted payment methods.',
+    's1.c2': 'Current Machine Condition (Optional)',
+    's1.c2d': 'Optional — selecting remote monitoring or card/mobile payment automatically calibrates Step 02 B growth presets.',
     's1.mAge': 'Machine Age (years)',
     's1.mAgeHint': 'Machines ≥7 years old carry higher repair and downtime risk.',
     's1.mCond': 'Physical Condition',
     's1.mMon': 'Remote Monitoring',
     's1.mPay': 'Payments Accepted',
-    's1.mPayHint': 'Select all payment options currently active on this machine.',
-    's1.optNotesTitle': 'Optional Site Context Notes (non-blocking)',
-    's1.optNotesSub': 'Checked items are included in the Step 03 report',
+    's1.mPayHint': 'Select active payment options; Card halves and Mobile zeroes Step 02 B Payment Convenience uplift.',
+    's1.optNotesTitle': 'Site Context Notes (Optional)',
+    's1.optNotesSub': 'Click any applicable tags to include them in the Step 03 report.',
     's1.note0': 'Property / site contact has requested an equipment or product mix upgrade',
     's1.note1': 'Current machine faces upcoming major repair or discontinued-part shortages',
     's1.note2': 'Competitor activity or site retention risk has been observed',
@@ -3172,11 +3286,14 @@ const STR = {
     's1.railGrowthPreview': 'SYNCED GROWTH PRESET (STEP 02 B)',
     's1.railOrderPreset': 'Order Growth (V+S+P)',
     's1.railAovPreset': 'AOV Growth (Basket)',
+    's1.railCalMon': 'Has Telemetry (Stockout ÷2)',
+    's1.railCalMobile': 'Has Mobile Pay (Payment 0%)',
+    's1.railCalCard': 'Has Card (Payment ÷2)',
     's1.railNewBench': 'New Traditional Equiv.',
-    's1.railSyncHint': 'These preset percentages automatically populate Step 02 B and remain editable.',
+    's1.railSyncHint': 'Calibrated presets automatically populate Step 02 B and remain editable.',
     's1.railNext': 'Continue to Financial Analysis →',
     's1.footerTitle': 'Ready for the financial analysis?',
-    's1.footerReady': 'All required site and equipment inputs are complete.',
+    's1.footerReady': 'Location name and machine type are ready — continue to Step 02.',
     's2.footerTitle': 'Ready to generate the assessment report?',
     's2.footerReady': 'Baseline, investment and financing inputs are complete.',
     'validate.project': 'Create or open a project first.',
@@ -3275,8 +3392,12 @@ const STR = {
     's2.secBdType': 'Synced from {code} · {name} presets. All percentages remain editable.',
     's2.resetUp': 'Reset to Type Defaults',
     's2.upSrcPreset': '{code} Preset ({pct}%)',
+    's2.upSrcHasMobile': 'Mobile Pay Present (0%)',
+    's2.upSrcHasCard': 'Card Present · Halved ({pct}%)',
+    's2.upSrcHasMon': 'Telemetry Present · Halved ({pct}%)',
     's2.upSrcCustom': 'Custom',
     's2.tradeInRef': 'Ref. residual value: {amount} ({label})',
+    's2.applyTradeInRef': 'Apply Ref.',
     's2.up1t': '01 · Product Variety', 's2.up1d': 'A broader assortment may support additional transactions and contribute to estimated sales growth (orders).',
     's2.upTypeOrder': 'Order Growth', 's2.upTypeAov': 'AOV Growth',
     's2.up2t': '02 · Multi-Item Baskets', 's2.up2d': 'Multi-item purchases may increase average order value; enter the expected AOV growth percentage.',
@@ -3437,6 +3558,17 @@ const STR = {
     's2.zeroTitle': 'Estimated Monthly Net Profit at 0% Sales Growth',
     's2.zeroText': 'At 0% sales growth, estimated monthly net profit under HAHA operating costs is {v} ({gap} vs. current-machine profit).',
     's2.stressTitle': 'Growth Scenario',
+    's2.threeWayTitle': '3-Year Total Value Comparison (Keep Old vs. Buy New Traditional vs. Upgrade to HAHA)',
+    's2.threeWaySub': 'Compares 36-month net financial position after equipment outlay.',
+    's2.newTradPriceLbl': 'New Traditional Price ($)',
+    's2.twMetric': '3-Year Comparison Metric',
+    's2.twKeep': 'Keep Old Machine',
+    's2.twNewTrad': 'Buy New Traditional',
+    's2.twHaha': 'Upgrade to HAHA',
+    's2.twOutlay': '3-Yr Net Equipment Outlay',
+    's2.twProfit36': '36-Mo Cumulative Net Profit',
+    's2.twNet3Yr': '3-Yr Net Position (Profit − Outlay)',
+    's2.threeWaySummary': '3-Year Net Advantage with HAHA: {vsKeep} vs. keeping old machine · {vsNew} vs. buying a new traditional unit.',
     's2.legOld': 'Current machine (actual baseline)',
     's2.legNew': 'HAHA Smart Cooler (estimated)',
     's2.cashPaybackShort': 'Cash payback',
@@ -3453,7 +3585,10 @@ const STR = {
     's2.logicBaseline': 'The model uses a 30-day month. Average Daily Orders = Monthly Orders ÷ 30. Monthly Sales is the fixed anchor; Monthly Orders and Actual AOV are linked: editing AOV recalculates orders from Monthly Sales, editing orders recalculates AOV, and editing Monthly Sales recalculates integer orders from the current AOV. Orders are always rounded to whole units; AOV is then rebased to Monthly Sales ÷ Orders and displayed to two decimals. Actual AOV feeds the growth assumptions. Actual Monthly Net Profit and Actual Net Profit Margin always use the selected Current Monthly Profit Mode; the three core metrics update immediately when that mode or its input changes.',
     's2.logicProfit': 'Customer Provides Net Profit: profit = entered monthly net profit; margin = profit ÷ Monthly Sales (— when Monthly Sales is 0). Customer Provides Net Profit Margin: margin = entered margin; profit = Monthly Sales × margin. Calculate from 8 Inputs: Product Cost = Monthly Sales × COGS %; Card Processing = Monthly Sales × Cashless Share × Card Processing Fee; Site Fee is the 8th item synced from Site Agreement; profit = Monthly Sales − Product Cost − Processing − Reader Fee − Platform Fee − Other / Restocking − Maintenance / Repair − Site Fee; margin = profit ÷ Monthly Sales. Required inputs must be complete, otherwise the result is Incomplete and not used.',
     's2.logicSite': 'Site Fee = Monthly Sales × Revenue Share % + Fixed Rent. Only the active agreement components are included. The HAHA-specific site terms apply only when the override is enabled.',
-    's2.logicGrowth': 'Total Order Growth = Product Variety + Stockout Recovery + Payment Convenience. AOV Growth = Multi-Item Baskets. Projected Monthly Orders = Baseline Monthly Orders × (1 + Total Order Growth). Projected AOV = Actual AOV × (1 + AOV Growth). Projected Monthly Sales = Projected Monthly Orders × Projected AOV. Total Sales Growth = Projected Monthly Sales ÷ Baseline Monthly Sales − 1. Default percentages are preset by the Step 01 traditional machine type (T1–T7, X) and compounded with no cap; all four values are editable.',
+    's2.logicSectionA': 'Baseline & 30-Day Basis: Daily Orders = Monthly Orders ÷ 30. Monthly Sales is the fixed anchor; Monthly Orders (integer) and Actual AOV (default $1.57) sync bidirectionally. Profit Mode: Direct Net Profit uses the entered value; Net Margin uses Sales × Margin %; 8-Input Build-Up subtracts COGS, Cashless Processing (Sales × Cashless % × Card Fee %), Reader, Platform, Maintenance, Other, and Site Fee. Site Fee = Sales × Revenue Share % + Fixed Rent (HAHA override applies only when enabled).',
+    's2.logicGrowth': 'Total Order Growth = Product Variety + Stockout Recovery + Payment Convenience. AOV Growth = Multi-Item Baskets. Projected Sales = Baseline Orders × (1 + Order Growth) × Actual AOV × (1 + AOV Growth). Defaults follow Step 01 machine type (T1–T7, X) and auto-calibrate for existing capabilities: Mobile Pay sets Payment Convenience to 0%, Card-only halves Payment Convenience, and Remote Monitoring halves Stockout Recovery. All four values remain editable.',
+    's2.logicSectionD': 'Model Sizing: Auto-pick uses current observed orders/day (<10 Mini 360; 10–17.9 Plus 440; 18–34.9 Pro 542; 35–55 Max 660 or Max 620S for premium venues; >55 Ultra 1200; Frozen → Freezer 550). Net Investment = Final Price + Included Freight + Installation + Removal − Trade-In. Financing: Finance Eligible Amount = Final Equipment Price; Down Payment = Eligible × Down %; Principal = Eligible − Down; Cash Due at Signing = Down + Non-financed Costs + Doc Fee (offset by any excess trade-in); Finance Total Investment = Total Project Investment + Total Interest + Doc Fee. Required Monthly Sales = (Monthly Payment + Fixed Costs) ÷ Contribution Margin. Finance Paybacks = Finance Total Investment ÷ HAHA Profit (Standalone) or ÷ Monthly Profit Improvement (Incremental), displayed to 1 decimal.',
+    's2.logicSectionF': 'Operating Improvement = HAHA Monthly Profit − Old Machine Profit. Cash Payback = Cash Investment ÷ Profit Improvement (Finance Payback uses Finance Total Investment). 3-Year 3-Way Comparison: (1) Keep Old = $0 outlay, 36-mo profit = Old Profit × 36; (2) Buy New Traditional = New Traditional Price + Freight + Install + Removal − Trade-In (same D-section terms), 36-mo profit conservatively held at Old Profit × 36, 3-Yr Net = 36-mo profit − Outlay; (3) Upgrade to HAHA = Net Investment + 36-mo financing interest/doc fee, 36-mo profit = HAHA Profit × 36, 3-Yr Net = 36-mo profit − Outlay. Growth Scenarios test 100% / 80% / 60% realization of projected growth above baseline.',
     's2.logicModel': 'Automatic model recommendation uses current observed daily orders = Monthly Orders ÷ 30. For non-frozen machines: under 10 = Mini 360; 10 to under 18 = Plus 440; 18 to under 35 = Pro 542; 35 through 55 = Max 660, or Max 620S for hotel, hospital, transit, gym, and premium office venues; above 55 = Ultra 1200. Frozen / fresh machine type prioritizes Freezer 550. Manually selecting a model overrides the recommendation.',
     's2.logicInvestment': 'Net Investment = Final Equipment Price + Included Freight + Installation + Removal − Trade-In Credit. MSRP is shown for reference; the editable Final Equipment Price is used in the calculation.',
     's2.logicFinance': 'Finance Eligible Amount = Machine Price. Down Payment = Finance Eligible Amount × Down Payment Rate. Finance Principal = Finance Eligible Amount − Down Payment. Non-financed Project Costs = MAX(0, Total Project Investment − Finance Eligible Amount). Cash Due at Signing = Down Payment + Non-financed Project Costs + Documentation Fee. Monthly Payment is amortized using Finance Principal, APR, and term. Finance Total Investment = Total Project Investment + Total Interest + Documentation Fee. Required Monthly Sales to Cover Financing = (Monthly Payment + Fixed Monthly Costs) ÷ Contribution Margin. AI Cost Rate = AI Fee per Order ÷ Projected AOV. Contribution Margin = 1 − COGS Rate − Site Revenue Share Rate − Processing Rate − Shrinkage Rate − AI Cost Rate. Fixed Monthly Costs = HAHA fixed costs + fixed site rent. This metric uses HAHA operating profit only, not old-machine profit, down payment, or upfront costs; if finance is disabled, required data is incomplete, or Contribution Margin ≤ 0, show N/A. Standalone Finance Payback = Finance Total Investment ÷ HAHA Monthly Net Profit. Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement. Monthly Profit Improvement = HAHA Monthly Net Profit − Current Machine Monthly Net Profit; only the additional profit over the current machine is used, and the old machine profit is a comparison baseline, not an added recovery amount. Both paybacks are displayed to one decimal; full precision is used internally, and if the denominator is ≤ 0, show N/A. Down Payment, Cash Due at Signing, and Monthly Payment are not used in either payback. Interest and the Documentation Fee are each counted once.',
@@ -3472,6 +3607,9 @@ const STR = {
     'r2.threeYr': 'Estimated 3-Year Net Change',
     'r2.netInv': 'Net Investment',
     'r2.model': 'Selected Model',
+    'r2.fieldTcoSave': 'Monthly Field TCO Saved',
+    'r2.laborFreed': 'Annual Labor Freed',
+    'r2.laborFreedVal': '~{hrs} hrs/yr',
     'r2.toReport': 'View Assessment Report →',
 
     'verdict.strong': 'Strong Financial Outlook',
@@ -3589,6 +3727,7 @@ const STR = {
     'rep.currentVsEstimated': 'Current vs. Estimated Performance',
     'rep.currentVsEstimatedSub': "A side-by-side comparison of the current machine's actual operating results and the estimated HAHA Smart Cooler performance.",
     'rep.stressTitle': 'Estimated Performance Under Growth Scenarios',
+    'rep.threeWaySub': '36-month net value after equipment outlay (New equivalent traditional reference price: {price}).',
     'rep.stressSub': 'Illustrative results if the estimated sales growth is only partially realized.',
     'rep.growthRealization': 'Growth Realization',
     'rep.growthRate': 'Growth Rate',
@@ -3768,16 +3907,16 @@ const STR = {
     's1.envIndoor': '仅限室内',
     's1.specResidual': '参考残值',
     's1.modelInsightLbl': '型号替换洞察：',
-    's1.c2': '现有机器状况',
-    's1.c2d': '记录机龄、物理工况、远程监控及现有支付方式。',
+    's1.c2': '现有机器状况（选填）',
+    's1.c2d': '选填——若勾选已有刷卡/移动支付或远程监控，将自动校准第 02 步 B 区的增长预设。',
     's1.mAge': '机龄（年）',
     's1.mAgeHint': '机龄 ≥7 年的传统机维修与停机风险明显上升。',
     's1.mCond': '机器状况',
     's1.mMon': '远程监控',
     's1.mPay': '支持的支付方式',
-    's1.mPayHint': '勾选现有设备当前支持的全部支付方式。',
-    's1.optNotesTitle': '补充点位业务背景（选填，不阻断进入下一步）',
-    's1.optNotesSub': '勾选内容将自动写入第 03 步评估报告',
+    's1.mPayHint': '勾选现有支付方式：已有刷卡将使支付便利增长折半，已有移动支付将归 0%。',
+    's1.optNotesTitle': '点位背景标签（选填）',
+    's1.optNotesSub': '点选符合现场情况的标签，将自动写入第 03 步评估报告。',
     's1.note0': '物业 / 场地已提出升级设备外观或丰富商品品类的要求',
     's1.note1': '现有设备近期面临大修或停产缺配件问题',
     's1.note2': '点位存在竞争对手接洽或续约流失风险',
@@ -3815,11 +3954,14 @@ const STR = {
     's1.railGrowthPreview': '同步至第 02 步 B 区的预设增长',
     's1.railOrderPreset': '订单增长 (V+S+P)',
     's1.railAovPreset': '客单价增长 (多件)',
+    's1.railCalMon': '已有远程监控（缺货折半）',
+    's1.railCalMobile': '已有移动支付（支付 0%）',
+    's1.railCalCard': '已有刷卡（支付折半）',
     's1.railNewBench': '同类新传统机参考',
-    's1.railSyncHint': '上述预设增长率将自动填入第 02 步 B 区，支持随时手动微调。',
+    's1.railSyncHint': '校准后的预设增长率将自动填入第 02 步 B 区，支持随时手动微调。',
     's1.railNext': '进入经营数据分析 →',
     's1.footerTitle': '可以进入经营数据分析了吗？',
-    's1.footerReady': '点位与设备必填项已完成。',
+    's1.footerReady': '已填写点位名称与传统机类型，可直接进入第 02 步。',
     's2.footerTitle': '可以生成评估报告了吗？',
     's2.footerReady': '销售基准、投资与分期参数已完成。',
     'validate.project': '请先创建或打开一个项目。',
@@ -3925,8 +4067,12 @@ const STR = {
     's2.secBdType': '已按 {code} · {name} 自动带入默认增长率，四项均支持手动调整。',
     's2.resetUp': '恢复该机型默认',
     's2.upSrcPreset': '{code} 预设 ({pct}%)',
+    's2.upSrcHasMobile': '已有移动支付 (0%)',
+    's2.upSrcHasCard': '已有刷卡 · 折半 ({pct}%)',
+    's2.upSrcHasMon': '已有远程监控 · 折半 ({pct}%)',
     's2.upSrcCustom': '已手动调整',
     's2.tradeInRef': '参考残值 {amount}（{label}）',
+    's2.applyTradeInRef': '填入参考值',
     's2.up1t': '01 · 商品种类', 's2.up1d': '更丰富的商品组合可能带来更多订单，并对预计销售额增长产生贡献（订单数）。',
     's2.upTypeOrder': '订单增长', 's2.upTypeAov': '客单价增长',
     's2.up2t': '02 · 多件购买', 's2.up2d': '多件购买可能提升平均客单价；请填写预计客单价增长率。',
@@ -4083,6 +4229,17 @@ const STR = {
     's2.zeroTitle': '销售额零增长时的预计月净利润',
     's2.zeroText': '销售额零增长时，按 HAHA 运营成本测算的预计月净利润为 {v}（与现有设备月利润相差 {gap}）。',
     's2.stressTitle': '增长实现情景',
+    's2.threeWayTitle': '3 年三方总账对比（留老机 vs 买全新传统机 vs 升级 HAHA）',
+    's2.threeWaySub': '对比 36 个月扣除设备净投入后的累计净收益。',
+    's2.newTradPriceLbl': '同类新传统机价 ($)',
+    's2.twMetric': '3 年财务指标',
+    's2.twKeep': '继续留老机',
+    's2.twNewTrad': '买全新传统机',
+    's2.twHaha': '升级 HAHA',
+    's2.twOutlay': '3 年净投入成本',
+    's2.twProfit36': '36 个月累计净利润',
+    's2.twNet3Yr': '3 年净收益（利润 − 投入）',
+    's2.threeWaySummary': '升级 HAHA 3 年净收益优势：比留老机多赚 {vsKeep} · 比买全新传统机多赚 {vsNew}。',
     's2.hiddenRiskTitle': '维修与停机风险提示',
     's2.hiddenRiskText': '根据录入的设备机龄或状况，建议关注维修或停机情况。实际影响取决于设备状况与维修记录。',
 
@@ -4096,7 +4253,10 @@ const STR = {
     's2.logicBaseline': '模型按 30 天/月计算。日均订单数 = 月订单数 ÷ 30。月销售额是固定锚点；月订单数与实际客单价双向联动：修改客单价时按“月销售额 ÷ 客单价”四舍五入重算整数订单数，修改订单数时按“月销售额 ÷ 订单数”重算实际客单价，修改月销售额时按当前实际客单价重算整数订单数。订单数始终为整数；实际客单价再按“月销售额 ÷ 订单数”反算，界面显示两位小数。实际客单价供增长假设使用。实际月净利润与实际净利率始终使用当前选择的月净利润录入方式；切换方式或修改对应输入后，上方三个核心指标立即更新。',
     's2.logicProfit': '客户提供月净利润：净利润 = 录入值；净利率 = 净利润 ÷ 月销售额（月销售额为 0 时显示 —）。客户提供净利率：净利率 = 录入值；净利润 = 月销售额 × 净利率。按 8 项数据计算：商品成本 = 月销售额 × COGS率；刷卡手续费 = 月销售额 × 非现金销售占比 × 银行卡处理费率；场地费为第 8 项，自动从场地合同同步；净利润 = 月销售额 − 商品成本 − 刷卡手续费 − 读卡器费 − 平台费 − 其他 / 补货成本 − 维修 / 维护费 − 场地费；净利率 = 净利润 ÷ 月销售额。必填输入不完整时结果显示“尚未完成”，不会被当作有效利润。',
     's2.logicSite': '场地费 = 月销售额 × 销售分成比例 + 固定月租。只计算当前启用的合同组成部分；仅在开启换机后合同覆盖时，才使用 HAHA 单独设置的场地条款。',
-    's2.logicGrowth': '总订单增长 = 商品种类 + 缺货挽回 + 支付便利性。客单价增长 = 多件购买。预计月订单 = 当前月订单 × (1 + 总订单增长)。预计客单价 = 实际客单价 × (1 + 客单价增长)。预计月销售额 = 预计月订单 × 预计客单价。总销售增长率 = 预计月销售额 ÷ 当前月销售额 − 1。默认增长百分比按第 01 步选择的传统机类型（T1–T7、X）预设并复合计算，不设上限，四项均支持手动调整。',
+    's2.logicSectionA': '基准与 30 天口径：日均订单 = 月订单 ÷ 30；月销售额固定，月订单数（整数）与实际客单价（默认 $1.57）双向联动。净利润录入三选一：直接填净利润、填净利率（销售额 × 净利率），或按 8 项成本明细扣除商品成本、非现金刷卡费、读卡器、平台费、维修、其他及场地费。场地费 = 销售额 × 分成比例 + 固定月租（仅在开启覆盖时对 HAHA 单独生效）。',
+    's2.logicGrowth': '总订单增长 = 商品种类 + 缺货挽回 + 支付便利性；客单价增长 = 多件购买；预计月销售额 = 当前月订单 × (1 + 订单增长) × 实际客单价 × (1 + 客单价增长)。默认值按第 01 步传统机类型预设，并按现有机况自动校准：已有移动支付时支付便利性归 0%、仅有刷卡时折半、已有远程监控时缺货挽回折半；四项仍支持随时手动调整。',
+    's2.logicSectionD': '自动推荐按当前实际日均订单量匹配（<10 Mini 360；10–17.9 Plus 440；18–34.9 Pro 542；35–55 Max 660 或高端场景 Max 620S；>55 Ultra 1200；冷冻类优先 Freezer 550）。净投资额 = 最终成交价 + 已勾运费 + 安装 + 拆除 − 旧机抵扣。融资：融资本金 = 设备价 − 首付；签约现付 = 首付 + 非融资费用 + 手续费；融资总投资 = 项目总投资 + 总利息 + 手续费；覆盖月供所需月销 = (月供 + 固定月成本) ÷ 贡献利润率；融资回本 = 融资总投资 ÷ HAHA 月净利润（单机）或 ÷ 月利润增量（增量），保留一位小数。',
+    's2.logicSectionF': '月利润增量 = HAHA 月净利润 − 旧机月净利润；全款回本 = 净投资 ÷ 月利润增量，融资回本采用融资总投资。3 年三方对比计算逻辑：① 留老机：净投入 $0，3 年净收益 = 旧机月净利润 × 36；② 买全新同类传统机：净投入 = 同类新传统机参考价（可编辑）+ D 区运费/安装/拆除 − 旧机残值抵扣，36 个月利润按现有传统机基准保守计为旧机月净利润 × 36，3 年净收益 = 36 个月利润 − 净投入；③ 升级 HAHA：3 年净投入 = D 区净投资额 + 前 36 个月融资利息与手续费，36 个月利润 = HAHA 月净利润 × 36，3 年净收益 = 36 个月利润 − 3 年净投入。增长实现情景按预计增长增量的 100% / 80% / 60% 测算。',
     's2.logicModel': '自动推荐依据当前实际日均订单数 = 月订单数 ÷ 30。非冷冻机型：不足 10 单推荐 Mini 360；10 至不足 18 单推荐 Plus 440；18 至不足 35 单推荐 Pro 542；35–55 单推荐 Max 660；若为酒店、医院、交通枢纽、健身房或高端办公室，则该区间推荐 Max 620S；超过 55 单推荐 Ultra 1200。冷冻 / 鲜食设备优先推荐 Freezer 550。手动选择机型后，以手动选择为准。',
     's2.logicInvestment': '净投资额 = 最终成交价 + 已勾选运费 + 安装费 + 拆除费 − 旧机抵扣。MSRP 仅作参考，实际投资计算使用可编辑的最终成交价。',
     's2.logicFinance': '融资适用金额 = 机器设备价格。首付款 = 融资适用金额 × 首付比例。融资本金 = 融资适用金额 − 首付款。非融资金额 = MAX(0, 项目总投资 − 融资适用金额)。签约时现金支出 = 首付款 + 非融资金额 + Documentation Fee。月供按融资本金、年化利率和期数计算。融资总投资成本 = 项目总投资 + 总利息 + Documentation Fee。覆盖融资月供所需月销售额 =（月供 + 固定月成本）÷ 贡献利润率。AI 成本率 = 单笔 AI 费用 ÷ 预计客单价。贡献利润率 = 1 − COGS率 − 场地分成率 − 支付手续费率 − 货损率 − AI 成本率。固定月成本 = HAHA 固定成本 + 固定场地租金。该指标只使用 HAHA 经营利润，不使用旧机利润、首付或一次性前期支出；融资未启用、必要数据不完整或贡献利润率 ≤ 0 时显示 N/A。单机融资回本周期 = 融资总投资成本 ÷ HAHA 月净利润。增量融资回本周期 = 融资总投资成本 ÷ 月利润增量。月利润增量 = HAHA 月净利润 − 现有设备月净利润；该指标只计算 HAHA 相比旧机器增加的利润，旧机器原有利润仅作为对比基准，不计入新增回收金额。两个回本周期均展示保留一位小数，底层使用完整精度；分母 ≤ 0 时显示 N/A。首付款、签约时现金支出和月供均不参与这两个回本指标。利息和 Documentation Fee 各只计一次。',
@@ -4115,6 +4275,9 @@ const STR = {
     'r2.threeYr': '预计三年净变化',
     'r2.netInv': '净投资额',
     'r2.model': '当前所选机型',
+    'r2.fieldTcoSave': '月省现场运维 (E 区)',
+    'r2.laborFreed': '年释放运维人工',
+    'r2.laborFreedVal': '约 {hrs} 小时/年',
     'r2.toReport': '查看评估报告 →',
 
     'verdict.strong': '预计财务表现较强',
@@ -4232,6 +4395,7 @@ const STR = {
     'rep.currentVsEstimated': '现有设备与预计表现对比',
     'rep.currentVsEstimatedSub': '现有设备实际经营结果与 HAHA 智能柜预计表现的并列对比。',
     'rep.stressTitle': '不同增长实现情景下的预计表现',
+    'rep.threeWaySub': '36 个月扣除设备净投入后的累计净收益对比（同类新传统机参考价：{price}）。',
     'rep.stressSub': '预计销售增长仅部分实现时的示意结果。',
     'rep.growthRealization': '增长实现程度',
     'rep.growthRate': '增长率',
@@ -4400,23 +4564,23 @@ function compute(p) {
   const residualRef = getResidualReference(p.machine);
   const isOutdoorWarn = !!(tradType.isOutdoor || p.meta.venue === 'outdoor');
   const fitStatus = isOutdoorWarn ? 'low' : (tradType.tier === 1 ? 'high' : (tradType.tier === 2 ? 'medium' : 'low'));
-  const baseUp = tradType.baseUplift;
+  const calGrowth = getCalibratedGrowthBase(p.machine);
+  const baseUp = calGrowth.pct;
+  const baseReason = calGrowth.reason;
   const baseOrderPct = baseUp.variety + baseUp.stock + baseUp.payment;
   const baseAovPct = baseUp.basket;
   const baseTotalPct = ((1 + baseOrderPct / 100) * (1 + baseAovPct / 100) - 1) * 100;
 
   const ageKnown = p.machine.age !== '' && p.machine.age !== null && p.machine.age !== undefined;
   const ageVal = num(p.machine.age);
-  const ageValid = ageKnown && isFinite(Number(p.machine.age)) && Number(p.machine.age) >= 0;
+  const ageValid = !ageKnown || (isFinite(Number(p.machine.age)) && Number(p.machine.age) >= 0);
   const pays = Array.isArray(p.machine.payments) ? p.machine.payments : [];
   const payAnswered = pays.length > 0;
   const hasCard = pays.includes('card');
   const hasMobile = pays.includes('mobile');
 
-  const step1Complete = !!(String(p.meta.locationName || '').trim() && ageValid &&
-    ['good', 'fair', 'poor'].includes(p.machine.condition) &&
-    ['yes', 'no'].includes(p.machine.monitoring) &&
-    payAnswered);
+  // Step 01 only requires a non-empty location name (and valid non-negative age if entered).
+  const step1Complete = !!(String(p.meta.locationName || '').trim() && ageValid);
 
   const hiddenRepairRisk = (ageKnown && ageVal >= 7) || p.machine.condition === 'poor';
 
@@ -4740,6 +4904,28 @@ function compute(p) {
   const threeYearNet = delta * 36 - investment - financingCost36;
   const roi3 = investment > 0 ? (threeYearNet / investment) * 100 : 0;
 
+  /* 7b. 3-Year 3-Way Comparison (Keep Old vs. Buy New Equivalent Traditional vs. Upgrade to HAHA) */
+  const newTradRefPrice = residualRef.newPrice;
+  const newTradCustom = p.invest.newTradPrice !== '' && p.invest.newTradPrice !== null && p.invest.newTradPrice !== undefined;
+  const newTradEquip = newTradCustom ? Math.max(0, num(p.invest.newTradPrice)) : newTradRefPrice;
+  const newTradOutlay = Math.max(0, newTradEquip + freight + install + removal - tradeIn);
+  const oldProfit36 = oldProfitCalc * 36;
+  const hahaProfit36 = hahaProfit * 36;
+  const haha3YrOutlay = investment + financingCost36;
+  const keepNet3Yr = oldProfit36;
+  const newTradNet3Yr = oldProfit36 - newTradOutlay;
+  const hahaNet3Yr = hahaProfit36 - haha3YrOutlay;
+  const threeWay = {
+    newTradRefPrice,
+    newTradEquip,
+    keep: { outlay: 0, profit36: oldProfit36, net3Yr: keepNet3Yr },
+    newTrad: { outlay: newTradOutlay, profit36: oldProfit36, net3Yr: newTradNet3Yr },
+    haha: { outlay: haha3YrOutlay, profit36: hahaProfit36, net3Yr: hahaNet3Yr },
+    advVsKeep: hahaNet3Yr - keepNet3Yr,
+    advVsNewTrad: hahaNet3Yr - newTradNet3Yr,
+    upfrontDiffVsNewTrad: newTradOutlay - investment
+  };
+
   /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
     const sSales = oldSales + (hahaSales - oldSales) * scale;
@@ -4802,6 +4988,7 @@ function compute(p) {
       fitStatus,
       isOutdoorWarn,
       baseUplift: baseUp,
+      baseReason,
       baseOrderPct,
       baseAovPct,
       baseTotalPct
@@ -4816,6 +5003,7 @@ function compute(p) {
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, standardFees: hahaStandardFees, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     tco: tcoSummary,
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
+    threeWay,
     finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, cashAfter, vsOldCash, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
     verdict,
@@ -4829,7 +5017,7 @@ function syncUpliftBase(p, force) {
 
   const keys = ['variety', 'basket', 'stock', 'payment'];
   const typeId = normalizeMachineType(p.machine && p.machine.type);
-  const base = getTypeGrowthBase(typeId);
+  const base = getCalibratedGrowthBase(p.machine).pct;
 
   keys.forEach(k => {
     if (!p.uplift[k]) p.uplift[k] = { pct: base[k], custom: false };
@@ -4845,15 +5033,13 @@ function syncUpliftBase(p, force) {
     });
   }
 
-  if (refresh) {
-    keys.forEach(k => {
-      const item = p.uplift[k];
-      if (!item.custom || force || typeChanged) {
-        item.pct = round1(base[k]);
-        item.custom = false;
-      }
-    });
-  }
+  keys.forEach(k => {
+    const item = p.uplift[k];
+    if (!item.custom || force || typeChanged) {
+      item.pct = round1(base[k]);
+      item.custom = false;
+    }
+  });
 
   p.uplift._baseType = typeId;
   p.uplift._matrixVersion = UPLIFT_MATRIX_VERSION;
@@ -4873,15 +5059,13 @@ function syncTcoBase(p, force) {
 }
 
 /* Step completion is based on the current data, not on a "visited" flag.
-   Clearing a required field re-locks the forward action. */
+   Step 01 only requires Location Name (plus valid non-negative age if entered). */
 function validateStep1(p) {
   if (!p) return { ok: false, missing: ['project'] };
   const missing = [];
   if (!String(p.meta.locationName || '').trim()) missing.push('locationName');
-  if (p.machine.age === '' || p.machine.age === null || p.machine.age === undefined || !isFinite(Number(p.machine.age)) || Number(p.machine.age) < 0) missing.push('machineAge');
-  if (!['good', 'fair', 'poor'].includes(p.machine.condition)) missing.push('condition');
-  if (!['yes', 'no'].includes(p.machine.monitoring)) missing.push('monitoring');
-  if (!Array.isArray(p.machine.payments) || !p.machine.payments.length) missing.push('payments');
+  const hasAge = p.machine.age !== '' && p.machine.age !== null && p.machine.age !== undefined;
+  if (hasAge && (!isFinite(Number(p.machine.age)) || Number(p.machine.age) < 0)) missing.push('machineAge');
   return { ok: missing.length === 0, missing };
 }
 
@@ -5035,7 +5219,11 @@ function cumulativeSvg(m, w, h) {
 
 function buildDecisionBullets(m) {
   const list = [];
-  if (m.hasData && m.invest.delta > 0) {
+  if (!m.hasData) {
+    list.push(t('warn.noSales'));
+    return list;
+  }
+  if (m.invest.delta > 0) {
     list.push(t('vReason.gain', {
       delta: signedMoney(m.invest.delta, 0),
       paybackLabel: t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'),
@@ -5234,15 +5422,15 @@ function normalizeProject(raw) {
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
   delete p.uplift.basketAov;
   delete p.uplift.basketAovCustom;
-  const typeBase = getTypeGrowthBase(p.machine.type);
+  const calBase = getCalibratedGrowthBase(p.machine).pct;
   const needsMatrixUpgrade = Number(raw.uplift && raw.uplift._matrixVersion) < UPLIFT_MATRIX_VERSION || !raw.uplift || !raw.uplift._baseType;
   ['variety', 'basket', 'stock', 'payment'].forEach(k => {
     const rawItem = raw.uplift && raw.uplift[k];
     if (needsMatrixUpgrade && !(rawItem && rawItem.custom)) {
-      p.uplift[k] = { pct: typeBase[k], custom: false };
+      p.uplift[k] = { pct: calBase[k], custom: false };
     } else {
       p.uplift[k] = {
-        pct: rawItem && rawItem.pct !== undefined ? Math.max(0, num(rawItem.pct)) : typeBase[k],
+        pct: rawItem && rawItem.pct !== undefined ? Math.max(0, num(rawItem.pct)) : calBase[k],
         custom: !!(rawItem && rawItem.custom)
       };
     }
@@ -5265,6 +5453,7 @@ function normalizeProject(raw) {
   p.invest = Object.assign({}, base.invest, raw.invest);
   p.invest.finalPrice = p.invest.finalPrice === '' || p.invest.finalPrice === null || p.invest.finalPrice === undefined ? '' : Math.max(0, num(p.invest.finalPrice));
   p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';
+  p.invest.newTradPrice = p.invest.newTradPrice === '' || p.invest.newTradPrice === null || p.invest.newTradPrice === undefined ? '' : Math.max(0, num(p.invest.newTradPrice));
   p.invest.freightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined ? FREIGHT_FEE : Math.max(0, num(p.invest.freightAmount));
   p.invest.finance = Object.assign({}, base.invest.finance, raw.invest && raw.invest.finance);
   if (!MODELS.some(m => m.id === p.invest.modelId)) p.invest.modelId = base.invest.modelId;
@@ -5862,7 +6051,7 @@ function renderStep1(p) {
           ` : renderModelSpecCard(selectedModel, lang, '')}
         </div>
 
-        <!-- 03 · Current Machine Condition -->
+        <!-- 03 · Current Machine Condition (Optional · Calibrates Step 02 B) -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s1.c2'))}</h3><p>${esc(t('s1.c2d'))}</p></div>
@@ -5870,25 +6059,25 @@ function renderStep1(p) {
           </div>
           <div class="form-grid-3" style="margin-bottom:14px">
             <div class="field">
-              <label>${esc(t('s1.mAge'))} *</label>
+              <label>${esc(t('s1.mAge'))}</label>
               <input type="number" min="0" step="1" data-bind="machine.age" value="${esc(p.machine.age)}">
               <span class="field-hint">${esc(t('s1.mAgeHint'))}</span>
             </div>
             <div class="field">
-              <label>${esc(t('s1.mCond'))} *</label>
+              <label>${esc(t('s1.mCond'))}</label>
               <div class="seg block" data-seg-group="machine.condition">
                 ${['good', 'fair', 'poor'].map(x => `<button type="button" class="${p.machine.condition === x ? 'on' : ''}" data-set="machine.condition" data-value="${x}">${esc(t('cond.' + x))}</button>`).join('')}
               </div>
             </div>
             <div class="field">
-              <label>${esc(t('s1.mMon'))} *</label>
+              <label>${esc(t('s1.mMon'))}</label>
               <div class="seg block" data-seg-group="machine.monitoring">
                 ${['yes', 'no'].map(x => `<button type="button" class="${p.machine.monitoring === x ? 'on' : ''}" data-set="machine.monitoring" data-value="${x}">${esc(t('common.' + x))}</button>`).join('')}
               </div>
             </div>
           </div>
           <div class="field">
-            <label>${esc(t('s1.mPay'))} *</label>
+            <label>${esc(t('s1.mPay'))}</label>
             <div class="chips" data-multi-group="machine.payments">
               ${pays.map(x => `<button type="button" class="chip ${(p.machine.payments || []).includes(x) ? 'on' : ''}" data-toggle="machine.payments" data-value="${x}">${esc(t('pay.' + x))}</button>`).join('')}
             </div>
@@ -5896,21 +6085,16 @@ function renderStep1(p) {
           </div>
         </div>
 
-        <!-- Optional Site Context Notes (Collapsed, Non-Blocking) -->
-        <details class="panel opt-context-panel">
-          <summary class="opt-context-summary">
-            <span>${esc(t('s1.optNotesTitle'))}</span>
-            <small>${esc(t('s1.optNotesSub'))}</small>
-          </summary>
-          <div class="opt-notes-list">
-            ${noteKeys.map((k, idx) => `
-              <label class="opt-note-item">
-                <input type="checkbox" data-note-idx="${idx}" ${selectedNotes.includes(idx) ? 'checked' : ''}>
-                <span>${esc(t(k))}</span>
-              </label>
-            `).join('')}
+        <!-- 04 · Optional Site Context Notes (Expanded Chips, Non-Blocking) -->
+        <div class="panel opt-context-panel">
+          <div class="panel-head" style="margin-bottom:12px">
+            <div><h3>${esc(t('s1.optNotesTitle'))}</h3><p>${esc(t('s1.optNotesSub'))}</p></div>
+            <span class="step-tag">04</span>
           </div>
-        </details>
+          <div class="chips opt-notes-chips">
+            ${noteKeys.map((k, idx) => `<button type="button" class="chip ${selectedNotes.includes(idx) ? 'on' : ''}" data-toggle="machine.notes" data-value="${idx}">${esc(t(k))}</button>`).join('')}
+          </div>
+        </div>
 
         <div class="step-footer" data-step-footer="step1">
           <div class="step-footer-copy">
@@ -5949,6 +6133,8 @@ function renderStep2(p) {
     ? p.invest.finalPrice : currentModel.msrp;
   const displayFreightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined
     ? FREIGHT_FEE : p.invest.freightAmount;
+  const displayNewTradPrice = p.invest.newTradPrice !== '' && p.invest.newTradPrice !== null && p.invest.newTradPrice !== undefined
+    ? p.invest.newTradPrice : currentCalc.threeWay.newTradEquip;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
   let helpTipId = 0;
@@ -6007,7 +6193,6 @@ function renderStep2(p) {
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dProfit'))}${infoTip(t('s2.dProfit'), 's2.dProfitHelp')}</span><strong data-out="dProfit">—</strong></div>
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dMargin'))}${infoTip(t('s2.dMargin'), 's2.dMarginHelp')}</span><strong data-out="dMargin">—</strong></div>
           </div>
-          ${calcLogic('s2.logicBaseline')}
 
           <div class="divider"></div>
 
@@ -6055,7 +6240,6 @@ function renderStep2(p) {
               ${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong>
             </div>
           </div>
-          ${calcLogic('s2.logicProfit')}
 
           <div class="divider"></div>
 
@@ -6099,7 +6283,7 @@ function renderStep2(p) {
               <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="10" data-bind="site.hahaRent" value="${esc(s.hahaRent)}"></div>
             </div>
           </div>
-          ${calcLogic('s2.logicSite')}
+          ${calcLogic('s2.logicSectionA')}
         </div>
 
         <!-- CARD B: Differentiated Growth Presets by Traditional Machine Type -->
@@ -6233,7 +6417,6 @@ function renderStep2(p) {
             `).join('')}
           </div>
           <div class="model-reason" data-out="modelReason">—</div>
-          ${calcLogic('s2.logicModel')}
 
           <div class="field" style="max-width:340px;margin:12px 0 14px">
             <label>${esc(t('s2.finalPrice'))}</label>
@@ -6259,10 +6442,12 @@ function renderStep2(p) {
             <div class="field">
               <label>${esc(t('s2.tradeIn'))}</label>
               <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" data-bind="invest.tradeIn" value="${esc(p.invest.tradeIn)}"></div>
-              <span class="field-hint" data-out="tradeInRefHint">${esc(t('s2.tradeInHint'))}</span>
+              <div class="tradein-ref-row">
+                <span class="field-hint" data-out="tradeInRefHint">${esc(t('s2.tradeInHint'))}</span>
+                <button type="button" class="tradein-apply-btn" data-action="applyTradeInRef">${esc(t('s2.applyTradeInRef'))}</button>
+              </div>
             </div>
           </div>
-          ${calcLogic('s2.logicInvestment')}
 
           <div class="divider"></div>
 
@@ -6307,7 +6492,7 @@ function renderStep2(p) {
               <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
             </div>
           </div>
-          ${calcLogic('s2.logicFinance')}
+          ${calcLogic('s2.logicSectionD')}
         </div>
 
         <!-- CARD E: Independent Monthly Field Operational TCO Comparison (Plan A) -->
@@ -6403,13 +6588,27 @@ function renderStep2(p) {
           </div>
 
           <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
+          <section class="financial-table-section three-way-section">
+            <div class="three-way-head">
+              <div>
+                <h4>${esc(t('s2.threeWayTitle'))}</h4>
+                <p>${esc(t('s2.threeWaySub'))}</p>
+              </div>
+              <div class="three-way-input-wrap">
+                <label>${esc(t('s2.newTradPriceLbl'))}</label>
+                <div class="input-wrap" style="width:124px">
+                  <span class="prefix">$</span>
+                  <input type="number" class="has-prefix" min="0" step="100" data-bind="invest.newTradPrice" value="${esc(displayNewTradPrice)}">
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap" data-out-html="threeWayTable"></div>
+            <div class="three-way-summary" data-out="threeWaySummary"></div>
+          </section>
           <section class="financial-table-section growth-scenario"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
 
-          ${calcLogic('s2.logicReturns')}
-          ${calcLogic('s2.logicZeroStress')}
-
           <div class="verdict-box" data-out-html="verdictBox"></div>
-          ${calcLogic('s2.logicVerdict')}
+          ${calcLogic('s2.logicSectionF')}
           <div class="warn-list" data-out-html="warningsHost"></div>
         </div>
 
@@ -6461,9 +6660,14 @@ function reportDocumentHtml(p, m) {
     { k: 'payment', label: t('s2.up4t'), rev: m.growth.paymentRev }
   ].map(r => {
     const u = p.uplift[r.k];
-    const source = u && u.custom
-      ? t('s2.upSrcCustom')
-      : t('s2.upSrcPreset', { code: tr.type.code, pct: nf(tr.baseUplift[r.k], 0) });
+    const reason = tr.baseReason && tr.baseReason[r.k];
+    const pctVal = nf(tr.baseUplift[r.k], 1).replace(/\.0$/, '');
+    let source;
+    if (u && u.custom) source = t('s2.upSrcCustom');
+    else if (reason === 'hasMobile') source = t('s2.upSrcHasMobile');
+    else if (reason === 'hasCard') source = t('s2.upSrcHasCard', { pct: pctVal });
+    else if (reason === 'hasMon') source = t('s2.upSrcHasMon', { pct: pctVal });
+    else source = t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
     const assumption = `${nf(m.growth.appliedPct[r.k], 1)}%`;
     const impact = !m.hasData ? '—' : `${r.rev > 0 ? '+' : ''}${money(r.rev, 0)}`;
     return `<tr><td>${esc(r.label)}</td><td>${esc(source)}</td><td class="r">${assumption}</td><td class="r">${impact}</td></tr>`;
@@ -6513,8 +6717,8 @@ function reportDocumentHtml(p, m) {
             <tr><td>${esc(t('s1.mType'))}</td><td class="r"><strong>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</strong></td></tr>
             ${tr.model ? `<tr><td>${esc(tr.type.isBank ? t('s1.bankUnit1') : t('rep.tradModel'))}</td><td class="r">${esc(tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')}</td></tr>` : ''}
             ${tr.model2 ? `<tr><td>${esc(t('s1.bankUnit2'))}</td><td class="r">${esc(tr.model2.brand + ' ' + tr.model2.model + ' (' + locText(tr.model2.status, lang) + ')')}</td></tr>` : ''}
-            <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${esc(t('cond.' + p.machine.condition))}</td></tr>
-            <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${esc(t('common.' + p.machine.monitoring))}</td></tr>
+            <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${p.machine.condition ? esc(t('cond.' + p.machine.condition)) : '—'}</td></tr>
+            <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${p.machine.monitoring ? esc(t('common.' + p.machine.monitoring)) : '—'}</td></tr>
             <tr class="total"><td>${esc(t('rep.fitLevel'))}</td><td class="r">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</td></tr>
           </table>
           <div>
@@ -6599,6 +6803,27 @@ function reportDocumentHtml(p, m) {
               <tr><td>${esc(t('s2.rMargin'))}</td><td class="r">${m.hasData ? pct(m.old.margin, 1) : '—'}</td><td class="r">${m.hasData ? pct(m.haha.margin, 1) : '—'}</td><td class="r">${m.hasData ? (m.haha.margin - m.old.margin >= 0 ? '+' : '') + nf(m.haha.margin - m.old.margin, 1) + ' ' + esc(t('s2.pts')) : '—'}</td></tr>
             </tbody>
           </table>
+        </section>
+
+        <section class="rep-table-block">
+          <h4 class="rep-table-title">${esc(t('s2.threeWayTitle'))}</h4>
+          <div class="rep-table-sub">${esc(t('rep.threeWaySub', { price: money(m.threeWay.newTradEquip, 0) }))}</div>
+          <table class="table rep-table">
+            <thead>
+              <tr>
+                <th>${esc(t('s2.twMetric'))}</th>
+                <th class="r">${esc(t('s2.twKeep'))}</th>
+                <th class="r">${esc(t('s2.twNewTrad'))}</th>
+                <th class="r">${esc(t('s2.twHaha'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>${esc(t('s2.twOutlay'))}</td><td class="r">${money(m.threeWay.keep.outlay, 0)}</td><td class="r">${money(m.threeWay.newTrad.outlay, 0)}</td><td class="r">${money(m.threeWay.haha.outlay, 0)}</td></tr>
+              <tr><td>${esc(t('s2.twProfit36'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.profit36, 0) : '—'}</td></tr>
+              <tr class="total rep-emphasis"><td>${esc(t('s2.twNet3Yr'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.net3Yr, 0) : '—'}</td></tr>
+            </tbody>
+          </table>
+          ${m.hasData ? `<div class="rep-note">${esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) }))}</div>` : ''}
         </section>
 
         <section class="rep-table-block growth-scenario">
@@ -6723,6 +6948,10 @@ function syncOutputs() {
       const modelLabel = tr.type.isBank
         ? ([tr.model && (tr.model.brand + ' ' + tr.model.model), tr.model2 && (tr.model2.brand + ' ' + tr.model2.model)].filter(Boolean).join(' + ') || t('s1.railNoModel'))
         : (tr.model ? (tr.model.brand + ' ' + tr.model.model) : t('s1.railNoModel'));
+      const calNotes = [];
+      if (tr.baseReason.stock === 'hasMon') calNotes.push(t('s1.railCalMon'));
+      if (tr.baseReason.payment === 'hasMobile') calNotes.push(t('s1.railCalMobile'));
+      else if (tr.baseReason.payment === 'hasCard') calNotes.push(t('s1.railCalCard'));
       rail.innerHTML = `
         <div class="rail-panel">
           <div class="rail-label">${esc(t('s1.railTitle'))}</div>
@@ -6732,8 +6961,9 @@ function syncOutputs() {
           <div class="rail-div"></div>
           <div class="rail-label" style="margin-bottom:4px">${esc(t('s1.railGrowthPreview'))}</div>
           <div class="rail-big ${tr.baseTotalPct > 0 ? 'pos' : ''}">${tr.isOutdoorWarn ? '—' : '+' + nf(tr.baseTotalPct, 1) + '%'}</div>
-          <div class="rail-row"><span>${esc(t('s1.railOrderPreset'))}</span><strong>+${nf(tr.baseOrderPct, 0)}%</strong></div>
-          <div class="rail-row"><span>${esc(t('s1.railAovPreset'))}</span><strong>+${nf(tr.baseAovPct, 0)}%</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railOrderPreset'))}</span><strong>+${nf(tr.baseOrderPct, 1)}%</strong></div>
+          <div class="rail-row"><span>${esc(t('s1.railAovPreset'))}</span><strong>+${nf(tr.baseAovPct, 1)}%</strong></div>
+          ${calNotes.length ? `<div class="rail-cal-note">${esc(calNotes.join(' · '))}</div>` : ''}
           <div class="rail-div"></div>
           <div class="rail-row"><span>${esc(t('s1.specResidual'))}</span><strong>${money(tr.residualRef.amount, 0)}</strong></div>
           <div class="rail-row"><span>${esc(t('s1.railNewBench'))}</span><strong>${money(tr.residualRef.newPrice, 0)}</strong></div>
@@ -6750,9 +6980,15 @@ function syncOutputs() {
   if (app.view === 'step2') {
     const lang = app.lang === 'zh' ? 'zh' : 'en';
     const tr = m.trad;
-    const upSrcLabel = k => p.uplift[k] && p.uplift[k].custom
-      ? t('s2.upSrcCustom')
-      : t('s2.upSrcPreset', { code: tr.type.code, pct: nf(tr.baseUplift[k], 0) });
+    const upSrcLabel = k => {
+      if (p.uplift[k] && p.uplift[k].custom) return t('s2.upSrcCustom');
+      const reason = tr.baseReason && tr.baseReason[k];
+      const pctVal = nf(tr.baseUplift[k], 1).replace(/\.0$/, '');
+      if (reason === 'hasMobile') return t('s2.upSrcHasMobile');
+      if (reason === 'hasCard') return t('s2.upSrcHasCard', { pct: pctVal });
+      if (reason === 'hasMon') return t('s2.upSrcHasMon', { pct: pctVal });
+      return t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
+    };
     const out = {
       upliftSourceNote: t('s2.secBdType', { code: tr.type.code, name: locText(tr.type.name, lang) }),
       upSrcVariety: upSrcLabel('variety'),
@@ -6818,7 +7054,13 @@ function syncOutputs() {
         : paybackText(m, m.invest.payback),
       kpiStandalone: m.finance.enabled
         ? financePaybackText(m, m.finance.standalonePayback)
-        : paybackText(m, m.invest.standalonePayback)
+        : paybackText(m, m.invest.standalonePayback),
+      threeWaySummary: m.hasData
+        ? t('s2.threeWaySummary', {
+          vsKeep: signedMoney(m.threeWay.advVsKeep, 0),
+          vsNew: signedMoney(m.threeWay.advVsNewTrad, 0)
+        })
+        : ''
     };
 
     $$('[data-out]').forEach(el => {
@@ -6842,6 +7084,10 @@ function syncOutputs() {
     if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
     const hahaElecInput = $('[data-bind="tco.hahaElec"]');
     if (hahaElecInput && document.activeElement !== hahaElecInput) hahaElecInput.value = m.tco.haha.elec;
+    const newTradInput = $('[data-bind="invest.newTradPrice"]');
+    if (newTradInput && document.activeElement !== newTradInput) newTradInput.value = m.threeWay.newTradEquip;
+    const applyTradeBtn = $('[data-action="applyTradeInRef"]');
+    if (applyTradeBtn) applyTradeBtn.classList.toggle('hidden', !(tr.residualRef && tr.residualRef.amount > 0));
 
     /* Mutually exclusive visibility flags */
     const flags = {
@@ -7029,6 +7275,44 @@ function syncOutputs() {
       `;
     }
 
+    /* 3-Year 3-Way Comparison table (Keep Old vs. Buy New Traditional vs. Upgrade to HAHA) */
+    const twHost = $('[data-out-html="threeWayTable"]');
+    if (twHost) {
+      const tw = m.threeWay;
+      twHost.innerHTML = `
+        <table class="table three-way-table">
+          <thead>
+            <tr>
+              <th>${esc(t('s2.twMetric'))}</th>
+              <th class="r">${esc(t('s2.twKeep'))}</th>
+              <th class="r">${esc(t('s2.twNewTrad'))}</th>
+              <th class="r">${esc(t('s2.twHaha'))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${esc(t('s2.twOutlay'))}</td>
+              <td class="r">${money(tw.keep.outlay, 0)}</td>
+              <td class="r">${money(tw.newTrad.outlay, 0)}</td>
+              <td class="r">${money(tw.haha.outlay, 0)}</td>
+            </tr>
+            <tr>
+              <td>${esc(t('s2.twProfit36'))}</td>
+              <td class="r">${m.hasData ? money(tw.keep.profit36, 0) : '—'}</td>
+              <td class="r">${m.hasData ? money(tw.newTrad.profit36, 0) : '—'}</td>
+              <td class="r">${m.hasData ? money(tw.haha.profit36, 0) : '—'}</td>
+            </tr>
+            <tr class="primary">
+              <td>${esc(t('s2.twNet3Yr'))}</td>
+              <td class="r">${m.hasData ? money(tw.keep.net3Yr, 0) : '—'}</td>
+              <td class="r">${m.hasData ? money(tw.newTrad.net3Yr, 0) : '—'}</td>
+              <td class="r ${m.hasData && tw.haha.net3Yr >= tw.keep.net3Yr ? 'pos' : ''}">${m.hasData ? money(tw.haha.net3Yr, 0) : '—'}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
     /* Stress test table */
     const stHost = $('[data-out-html="stressTable"]');
     if (stHost) {
@@ -7088,6 +7372,9 @@ function syncOutputs() {
           <div class="rail-row"><span>${esc(t('r2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
           <div class="rail-row"><span>${esc(t('r2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
           <div class="rail-row"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
+          <div class="rail-div"></div>
+          <div class="rail-row"><span>${esc(t('r2.fieldTcoSave'))}</span><strong class="${m.hasData && m.tco.opexSavingsMo >= 0 ? 'pos' : ''}">${m.hasData ? signedMoney(m.tco.opexSavingsMo, 0) + esc(t('common.perMonth')) : '—'}</strong></div>
+          <div class="rail-row"><span>${esc(t('r2.laborFreed'))}</span><strong>${esc(t('r2.laborFreedVal', { hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</strong></div>
           <div class="rail-note">${esc(t(m.finance.enabled ? 's2.paybackExplainFinanced' : 's2.paybackExplain'))}</div>
         </div>
       `;
@@ -7194,6 +7481,9 @@ document.addEventListener('click', e => {
     else if (/^\d+(\.\d+)?$/.test(val)) val = Number(val);
 
     setPath(p, path, val);
+    if (path === 'machine.monitoring') {
+      syncUpliftBase(p, false);
+    }
     if (path === 'invest.modelId') {
       p.invest.modelManual = true;
       p.invest.finalPrice = '';
@@ -7220,17 +7510,20 @@ document.addEventListener('click', e => {
     return;
   }
 
-  /* Multi-select toggles (Payments Accepted) */
+  /* Multi-select toggles (Payments Accepted & Optional Site Context Chips) */
   const togBtn = e.target.closest('[data-toggle]');
   if (togBtn) {
     const p = getActiveProject();
     if (!p) return;
-    const arr = getPath(p, togBtn.dataset.toggle);
+    const path = togBtn.dataset.toggle;
+    const arr = getPath(p, path);
     if (Array.isArray(arr)) {
-      const v = togBtn.dataset.value;
+      const rawV = togBtn.dataset.value;
+      const v = path === 'machine.notes' ? Number(rawV) : rawV;
       const i = arr.indexOf(v);
       if (i >= 0) arr.splice(i, 1); else arr.push(v);
       togBtn.classList.toggle('on', arr.includes(v));
+      if (path === 'machine.payments') syncUpliftBase(p, false);
       p.updatedAt = new Date().toISOString();
       saveState();
       syncOutputs();
@@ -7296,6 +7589,17 @@ document.addEventListener('click', e => {
         const inp = $(`[data-bind="uplift.${k}.pct"]`);
         if (inp) inp.value = p.uplift[k].pct;
       });
+      saveState();
+      syncOutputs();
+    }
+  } else if (a === 'applyTradeInRef') {
+    const p = getActiveProject();
+    if (p) {
+      const refAmt = compute(p).trad.residualRef.amount;
+      p.invest.tradeIn = refAmt;
+      const inp = $('[data-bind="invest.tradeIn"]');
+      if (inp) inp.value = refAmt;
+      p.updatedAt = new Date().toISOString();
       saveState();
       syncOutputs();
     }
@@ -7466,6 +7770,7 @@ document.addEventListener('change', e => {
     if (path === 'machine.type') {
       p.machine.modelId = '';
       p.machine.modelId2 = '';
+      p.invest.newTradPrice = '';
       syncUpliftBase(p, true);
       syncTcoBase(p, true);
       if (prevAutoModel && !p.invest.modelManual) {

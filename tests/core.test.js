@@ -111,6 +111,57 @@ test('switching traditional machine type updates Step 02 B growth defaults and r
   assert.equal(m.trad.residualRef.newPrice, 10300);
 });
 
+test('Step 01 payment & monitoring dynamically calibrate Step 02 B presets and Step 01 only requires locationName', () => {
+  const ctx = calcContext();
+  const blank = ctx.createBlankProject('Quick Site');
+  assert.equal(ctx.validateStep1(blank).ok, true);
+  blank.meta.locationName = '';
+  assert.equal(ctx.validateStep1(blank).ok, false);
+  blank.meta.locationName = 'Quick Site';
+  blank.machine.age = -1;
+  assert.equal(ctx.validateStep1(blank).ok, false);
+  blank.machine.age = '';
+  assert.equal(ctx.validateStep1(blank).ok, true);
+
+  // T1 base: 14 / 14 / 6 / 8
+  const p = ctx.createBlankProject('Cal Test');
+  p.machine.payments = ['coin', 'card'];
+  ctx.syncUpliftBase(p, false);
+  assert.equal(p.uplift.payment.pct, 4);
+  assert.equal(p.uplift.stock.pct, 6);
+
+  p.machine.payments = ['coin', 'card', 'mobile'];
+  p.machine.monitoring = 'yes';
+  ctx.syncUpliftBase(p, false);
+  assert.equal(p.uplift.payment.pct, 0);
+  assert.equal(p.uplift.stock.pct, 3);
+
+  // Manual edits are never overwritten by dynamic calibration unless force=true
+  p.uplift.payment = { pct: 5, custom: true };
+  p.machine.payments = ['coin'];
+  ctx.syncUpliftBase(p, false);
+  assert.equal(p.uplift.payment.pct, 5);
+  ctx.syncUpliftBase(p, true);
+  assert.equal(p.uplift.payment.pct, 8);
+});
+
+test('3-Year 3-Way Comparison reconciles with threeYearNet and supports custom New Traditional price', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  const m = ctx.compute(p);
+  assert.equal(m.threeWay.newTradRefPrice, 5500);
+  assert.equal(m.threeWay.newTradEquip, 5500);
+  assert.equal(m.threeWay.keep.outlay, 0);
+  assert.equal(m.threeWay.newTrad.outlay, 5750);
+  closeTo(m.threeWay.advVsKeep, m.invest.threeYearNet, 1e-9);
+  closeTo(m.threeWay.advVsNewTrad, m.invest.threeYearNet + 5750, 1e-9);
+
+  p.invest.newTradPrice = 7000;
+  const m2 = ctx.compute(p);
+  assert.equal(m2.threeWay.newTrad.outlay, 7250);
+  closeTo(m2.threeWay.advVsNewTrad, m.invest.threeYearNet + 7250, 1e-9);
+});
+
 test('all four growth percentages are editable and uncapped', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
@@ -643,6 +694,9 @@ test('Step 2 renders four direct percentage cards without 3-state toggles and sh
   // Section D (Investment) appears before Section E (Operational TCO), which appears before Section F (Profit Verdict).
   assert.ok(page.indexOf('data-model-card="pro542"') < page.indexOf('data-out-html="tcoCompareTable"'));
   assert.ok(page.indexOf('data-out-html="tcoCompareTable"') < page.indexOf('data-out-html="cmpTable"'));
+  assert.match(page, /data-action="applyTradeInRef"/);
+  assert.match(page, /data-out-html="threeWayTable"/);
+  assert.equal((page.match(/class="calc-logic"/g) || []).length, 6);
 });
 
 test('report uses T1 percentage growth and finance investment payback labels', () => {
@@ -690,6 +744,7 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.match(report, /Estimated Growth Drivers/);
   assert.match(report, /Estimated Monthly Operating Costs/);
   assert.match(report, /Field Operational TCO Comparison \(Traditional vs\. HAHA\)/);
+  assert.match(report, /3-Year Total Value Comparison/);
   assert.match(report, /Current vs\. Estimated Performance/);
   assert.match(report, /Estimated Performance Under Growth Scenarios/);
   assert.match(report, /Preset Source/);
