@@ -53,7 +53,6 @@ function getTypeTcoBase(typeId) {
     hahaRestockMin: 15,
     hahaServiceCalls: 0.1,
     hahaRepairMin: 30,
-    hahaStaleRate: d.hahaStale !== undefined ? d.hahaStale : 0.5,
     hahaElec: 30
   };
 }
@@ -100,7 +99,7 @@ function createBlankProject(locationName) {
       readerFee: 9.95,
       platform: 15,
       other: 50,
-      maintenance: getTypeTcoBase(defaultType).oldMaint
+      maintenance: 50
     },
     site: {
       deal: 'share',

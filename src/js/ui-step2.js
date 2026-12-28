@@ -118,9 +118,8 @@ function renderStep2(p) {
               <div class="field"><label>${esc(t('s2.dOther'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" step="1" data-bind="baseline.other" value="${esc(b.other)}"></div><span class="field-hint">${esc(t('s2.oldOtherHint'))}</span></div>
               <div class="field"><label>${esc(t('s2.dMaintenance'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="baseline.maintenance" value="${esc(b.maintenance)}"></div></div>
             </div>
-            <div style="margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px">
-              <span>${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong></span>
-              <span>${esc(t('s2.dTcoAuto'))}: <strong style="color:#111" data-out="oldTcoLinkedTotal">$0</strong></span>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted)">
+              ${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong>
             </div>
           </div>
           ${calcLogic('s2.logicProfit')}
@@ -207,30 +206,13 @@ function renderStep2(p) {
           ${calcLogic('s2.logicGrowth')}
         </div>
 
-        <!-- CARD C: Traditional vs. HAHA Operating Costs & TCO -->
+        <!-- CARD C: HAHA Operating Costs (Fixed vs. Variable P&L) -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secC'))}</h3><p>${esc(t('s2.secCd'))}</p></div>
             <span class="step-tag">C</span>
           </div>
           <div>
-            <!-- Accounting Parity Banner -->
-            <div data-out-html="tcoModeBanner"></div>
-
-            <!-- 3-KPI TCO Highlight Strip -->
-            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
-
-            <!-- Side-by-Side Operational TCO Comparison Table -->
-            <div class="tco-compare-wrap">
-              <div class="tco-compare-head">
-                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
-                <span>${esc(t('s2.tcoTableSub'))}</span>
-              </div>
-              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
-            </div>
-
-            <div class="divider"></div>
-
             <!-- HAHA Monthly P&L Cost Summary -->
             <div class="profit-breakdown" data-out-html="costBreakdown"></div>
 
@@ -263,11 +245,10 @@ function renderStep2(p) {
                 </div>
                 <span class="cost-group-badge var">${esc(t('s2.tcoVarBadge'))}</span>
               </div>
-              <div class="form-grid-3">
+              <div class="form-grid">
                 <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
                 <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
                 <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
-                <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(tc.hahaElec)}"></div><span class="field-hint">${esc(t('s2.tcoHahaElecHint'))}</span></div>
                 <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
               </div>
               <div class="extra-costs-wrap">
@@ -282,7 +263,32 @@ function renderStep2(p) {
               </div>
             </div>
 
-            <!-- Collapsible TCO Labor / Loss / Traditional Assumptions Drawer -->
+            ${calcLogic('s2.logicCosts')}
+          </div>
+        </div>
+
+        <!-- CARD D: Independent Monthly Operational TCO Comparison -->
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
+            <span class="step-tag">D</span>
+          </div>
+          <div>
+            <!-- 3-KPI Operational TCO Highlight Strip -->
+            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
+
+            <!-- 4-Row Side-by-Side Operational TCO Comparison Table -->
+            <div class="tco-compare-wrap">
+              <div class="tco-compare-head">
+                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
+                <span>${esc(t('s2.tcoTableSub'))}</span>
+              </div>
+              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
+            </div>
+
+            <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
+
+            <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
             <details class="tco-drawer">
               <summary class="tco-drawer-summary">
                 <span>${esc(t('s2.tcoDrawerTitle'))}</span>
@@ -318,22 +324,22 @@ function renderStep2(p) {
                   <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
                   <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
                   <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.hahaStaleRate" value="${esc(tc.hahaStaleRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(tc.hahaElec)}"></div></div>
                 </div>
               </div>
             </details>
 
-            ${calcLogic('s2.logicCosts')}
+            ${calcLogic('s2.logicTco')}
           </div>
         </div>
 
-        <!-- CARD D: Machine Recommendation, Investment & Financing -->
+        <!-- CARD E: Machine Recommendation, Investment & Financing -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secD'))}${infoTip(t('s2.secD'), 's2.investmentPaybackHelp')}</h3><p>${esc(t('s2.secDd'))}</p></div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" class="button button-ghost button-small" data-action="autoModel">${esc(t('s2.autoModel'))}</button>
-              <span class="step-tag">D</span>
+              <span class="step-tag">E</span>
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
@@ -425,11 +431,11 @@ function renderStep2(p) {
           ${calcLogic('s2.logicFinance')}
         </div>
 
-        <!-- CARD E: Before vs After, 36-Month Cash Flow & Stress Test -->
+        <!-- CARD F: Before vs After, 36-Month Cash Flow & Stress Test -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secE'))}</h3></div>
-            <span class="step-tag">E</span>
+            <span class="step-tag">F</span>
           </div>
 
           <div class="kpi-row-3 profit-focus">

@@ -177,14 +177,6 @@ document.addEventListener('click', e => {
       saveState();
       mountView();
     }
-  } else if (a === 'switchToTcoDetail') {
-    const p = getActiveProject();
-    if (p) {
-      p.baseline.profitMode = 'detail';
-      p.updatedAt = new Date().toISOString();
-      saveState();
-      mountView();
-    }
   } else if (a === 'addExtraCost') {
     const p = getActiveProject();
     if (p) {
@@ -274,11 +266,6 @@ document.addEventListener('input', e => {
     p.uplift[path.split('.')[1]].custom = true;
   }
   if (/^tco\./.test(path) && p.tco) {
-    p.tco.custom = true;
-    if (path === 'tco.oldMaint') p.baseline.maintenance = num(val);
-  }
-  if (path === 'baseline.maintenance' && p.tco) {
-    p.tco.oldMaint = num(val);
     p.tco.custom = true;
   }
 

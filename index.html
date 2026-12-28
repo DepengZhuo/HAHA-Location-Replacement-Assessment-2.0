@@ -1497,35 +1497,21 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   font-weight: 800;
 }
 
-/* ================= v2.0 TCO SIDE-BY-SIDE & COST GROUPING (SECTION C) ================= */
-.tco-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 11px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  margin-bottom: 14px;
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-.tco-banner strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 800;
-  margin-bottom: 2px;
-}
-.tco-banner.linked {
-  background: var(--green-soft);
-  border-color: var(--green-line);
-  color: #134e30;
-}
-.tco-banner.ref {
+/* ================= v2.0 TCO SIDE-BY-SIDE & COST GROUPING (SECTIONS C & D) ================= */
+.tco-footnote {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
   background: var(--soft);
-  border-color: var(--line-2);
-  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.tco-pct {
+  font-size: 11px;
+  color: var(--muted-2);
+  font-weight: 600;
 }
 .tco-kpi-strip {
   display: grid;
@@ -2655,7 +2641,6 @@ function getTypeTcoBase(typeId) {
     hahaRestockMin: 15,
     hahaServiceCalls: 0.1,
     hahaRepairMin: 30,
-    hahaStaleRate: d.hahaStale !== undefined ? d.hahaStale : 0.5,
     hahaElec: 30
   };
 }
@@ -2702,7 +2687,7 @@ function createBlankProject(locationName) {
       readerFee: 9.95,
       platform: 15,
       other: 50,
-      maintenance: getTypeTcoBase(defaultType).oldMaint
+      maintenance: 50
     },
     site: {
       deal: 'share',
@@ -3041,7 +3026,7 @@ const STR = {
     's1.mModelSkip': '— Unknown model / Skip —',
     's1.outdoorBadge': 'Not Recommended · Outdoor',
     's1.powerNoteLbl': 'Deployment Note:',
-    's1.modelRefSynced': 'Ref. residual value: {value} (shown in Step 02 D)',
+    's1.modelRefSynced': 'Ref. residual value: {value} (shown in Step 02 E)',
     's1.specCap': 'Capacity & Selections',
     's1.specUsed': 'Used / Refurb Range',
     's1.specNew': 'New Equivalent Price',
@@ -3187,8 +3172,7 @@ const STR = {
     's2.dPlatform': 'Platform / Telemetry ($/mo)',
     's2.dOther': 'Other / Restocking ($/mo)',
     's2.dMaintenance': 'Average Monthly Maintenance / Repair Cost ($/mo)',
-    's2.dSiteAuto': 'Site Fee (synced from Site Agreement below)',
-    's2.dTcoAuto': 'Restock Labor + Jam/Spoilage + Power (synced from Section C TCO)',
+    's2.dSiteAuto': 'Site Fee (8th item, synced from Site Agreement below)',
     's2.dealTitle': 'Site Agreement',
     's2.dealShare': 'Revenue Share %', 's2.dealRent': 'Fixed Rent $', 's2.dealCombo': 'Share + Rent', 's2.dealNone': 'No Charge',
     's2.sharePct': 'Revenue Share (%)',
@@ -3221,20 +3205,17 @@ const STR = {
     's2.basketSalesIncrease': 'Estimated Monthly Sales Increase (Multi-Item Baskets)',
     's2.projDaily': 'Estimated Daily Orders',
 
-    's2.secC': 'C. Traditional vs. HAHA Operating Costs & TCO',
-    's2.secCd': 'Compare full monthly operational TCO (labor, shrinkage/jams, maintenance, power, and tech fees) alongside HAHA’s 5 standard fixed fees vs. site-dependent estimates.',
-    's2.tcoModeLinkedTitle': 'TCO Synced into Both Net Profit P&Ls',
-    's2.tcoModeLinkedDesc': 'Because Section A uses Cost Build-Up mode, restocking labor, jam/spoilage loss, maintenance, and power are included on both Traditional and HAHA sides for apples-to-apples payback.',
-    's2.tcoModeRefTitle': 'Reference TCO Breakdown (No Double-Counting)',
-    's2.tcoModeRefDesc': 'Section A uses your direct Net Profit / Margin. This table compares operational drag side-by-side without double-counting into Net Profit.',
-    's2.tcoSwitchDetailBtn': 'Include TCO in Net Profit →',
+    's2.secC': 'C. HAHA Operating Costs',
+    's2.secCd': 'Review HAHA’s monthly P&L cost breakdown, clearly split into 5 standard fixed protocol fees and site-dependent variable estimates.',
+    's2.secTco': 'D. Traditional vs. HAHA Monthly Operational TCO',
+    's2.secTcoD': 'Independent side-by-side operational efficiency comparison (labor, shrinkage/jams, maintenance, power, and tech fees). Does not alter Net Profit or Payback.',
     's2.tcoKpiLabor': 'Monthly Labor & Route Savings',
     's2.tcoKpiLaborSub': '~{hrs} hrs/yr operator labor freed',
     's2.tcoKpiMaintElec': 'Maint & Power Savings',
-    's2.tcoKpiLoss': 'Shrinkage / Loss Difference',
+    's2.tcoKpiNet': 'Monthly Operational TCO Delta',
     's2.tcoKpiPair': 'Old {old} vs HAHA {haha}',
     's2.tcoTableTitle': 'Monthly Operational TCO Comparison (Excl. COGS & Site Fee)',
-    's2.tcoTableSub': 'Negative difference (green) = monthly cost savings with HAHA',
+    's2.tcoTableSub': 'Negative difference (green) = monthly operational savings with HAHA',
     's2.tcoColItem': 'Operational Cost Bucket',
     's2.tcoColOld': 'Traditional',
     's2.tcoColHaha': 'HAHA Cooler',
@@ -3242,14 +3223,13 @@ const STR = {
     's2.tcoRowLabor': '① Restocking Labor & Route',
     's2.tcoRowLaborSub': 'Old {oldH} hrs/mo (restock + cash + service) vs HAHA {hahaH} hrs/mo (remote telemetry)',
     's2.tcoRowLoss': '② Shrinkage, Jam & Spoilage',
-    's2.tcoRowLossSub': 'Old: spiral jams/refunds + stale expiry · HAHA: open-door shrinkage + expiry',
+    's2.tcoRowLossSub': 'Old: spiral jams/refunds + expiry · HAHA: open-door shrinkage reserve (% of sales shown in parentheses)',
     's2.tcoRowMaintElec': '③ Maintenance & Electricity',
     's2.tcoRowMaintElecSub': 'Monthly repair reserve + refrigeration / cabinet power',
     's2.tcoRowTech': '④ Payment & Platform / AI Fees',
     's2.tcoRowTechSub': 'Old: card fee + reader/platform · HAHA 5 Fixed Fees: Card + AI + SaaS + SIM + POS',
-    's2.tcoRowOther': '⑤ Other / Custom Operating Costs',
-    's2.tcoRowOtherSub': 'Additional misc. operating expenses entered',
     's2.tcoRowTotal': 'Total Monthly Operational TCO',
+    's2.tcoFootnote': 'Independent reference only: highlights day-to-day operational differences between traditional vending and HAHA without double-counting or modifying Net Profit / Payback in Sections A, C, or F.',
     's2.tcoPillFixed': 'Fixed',
     's2.tcoPillVar': 'Est.',
     's2.tcoFixedGroup': 'HAHA Standard / Fixed Fees (5 Items)',
@@ -3259,10 +3239,9 @@ const STR = {
     's2.tcoVarGroupSub': 'Location-specific assumptions that vary by product mix, venue traffic, and operator setup.',
     's2.tcoVarBadge': 'Variable · Editable',
     's2.tcoHahaElec': 'HAHA Electricity ($/mo)',
-    's2.tcoHahaElecHint': 'Commercial glass-door cooler power (~$25–$35/mo).',
-    's2.tcoDrawerTitle': 'Customize TCO Assumptions (Labor, Cash Handling, Jam/Spoilage & Traditional Power)',
+    's2.tcoDrawerTitle': 'Customize TCO Assumptions (Labor, Cash Handling, Jam/Spoilage & Power)',
     's2.tcoDrawerSub': 'Click to expand / fine-tune',
-    's2.tcoPresetNote': 'Preset from Step 01 ({code} · {name}). Changes update the TCO table live.',
+    's2.tcoPresetNote': 'Preset from Step 01 ({code} · {name}). Changes update this comparison table live.',
     's2.tcoResetBtn': 'Reset TCO to Type Defaults',
     's2.tcoSecRates': 'Shared Labor & Vehicle Rates',
     's2.tcoRouteWage': 'Route Driver Wage ($/hr)',
@@ -3277,11 +3256,10 @@ const STR = {
     's2.tcoOldStaleRate': 'Stale / Expiry Rate (%)',
     's2.tcoOldMaint': 'Monthly Repairs ($/mo)',
     's2.tcoOldElec': 'Monthly Power ($/mo)',
-    's2.tcoSecHaha': 'HAHA Smart Cooler Route Assumptions',
+    's2.tcoSecHaha': 'HAHA Smart Cooler Operating Assumptions',
     's2.tcoHahaVisits': 'HAHA Visits (/mo)',
     's2.tcoHahaRestockMin': 'HAHA Restock (min/visit)',
     's2.tcoHahaServiceCalls': 'HAHA Service Calls (/mo)',
-    's2.tcoHahaStaleRate': 'HAHA Expiry Rate (%)',
     's2.autoModel': 'Use recommended',
     's2.recBadge': 'Recommended',
     's2.recReason': 'Auto pick: {orders} orders/day · {venue} → {model}.',
@@ -3322,7 +3300,7 @@ const STR = {
     's2.cashAfter': 'Cash After Monthly Payment',
     's2.selfFund': 'Under the current assumptions, estimated HAHA monthly net profit covers the estimated monthly payment by {cov}×. Estimated monthly cash after payment is {cash}; estimated monthly cash change versus the current machine is {vsOld}. If the financing agreement is fulfilled, ownership transfers at the end of the {term}-month term.',
 
-    's2.secD': 'D. Machine Recommendation, Investment & Financing',
+    's2.secD': 'E. Machine Recommendation, Investment & Financing',
     's2.secDd': 'Review the recommended machine, investment costs, and financing terms.',
     's2.cogs': 'COGS Rate (%)',
     's2.cogsHint': 'Consider ~50% if expanding into fresh food.',
@@ -3334,11 +3312,11 @@ const STR = {
     's2.sim': 'SIM / 4G ($/mo)',
     's2.pos': 'POS Lease ($/mo)',
     's2.maint': 'Maintenance Reserve ($/mo)',
-    's2.other': 'Other Operating Costs ($/mo)',
-    's2.otherHint': 'Cleaning, insurance, or misc. expenses not covered above (route labor & power are modeled in the TCO drawer).',
+    's2.other': 'Restocking Labor & Other Operating Costs ($/mo)',
+    's2.otherHint': 'Include labor time, travel/site visits, cleaning, and miscellaneous operating expenses. Enter $0 only if genuinely not applicable.',
     's2.oldOtherHint': 'Include restocking labor, travel, and other costs not listed above. If Maintenance / Repair is entered separately, remove it from this field. Do not double-count site fees or card fees.',
 
-    's2.secE': 'E. Current vs. Estimated Monthly Profit',
+    's2.secE': 'F. Current vs. Estimated Monthly Profit',
     's2.kpiGain': 'Estimated Monthly Profit Improvement',
     's2.kpiStandalone': 'Estimated HAHA Standalone Payback',
     's2.kpiInc': 'Incremental Upgrade Payback',
@@ -3387,7 +3365,8 @@ const STR = {
     's2.logicModel': 'Automatic model recommendation uses current observed daily orders = Monthly Orders ÷ 30. For non-frozen machines: under 10 = Mini 360; 10 to under 18 = Plus 440; 18 to under 35 = Pro 542; 35 through 55 = Max 660, or Max 620S for hotel, hospital, transit, gym, and premium office venues; above 55 = Ultra 1200. Frozen / fresh machine type prioritizes Freezer 550. Manually selecting a model overrides the recommendation.',
     's2.logicInvestment': 'Net Investment = Final Equipment Price + Included Freight + Installation + Removal − Trade-In Credit. MSRP is shown for reference; the editable Final Equipment Price is used in the calculation.',
     's2.logicFinance': 'Finance Eligible Amount = Machine Price. Down Payment = Finance Eligible Amount × Down Payment Rate. Finance Principal = Finance Eligible Amount − Down Payment. Non-financed Project Costs = MAX(0, Total Project Investment − Finance Eligible Amount). Cash Due at Signing = Down Payment + Non-financed Project Costs + Documentation Fee. Monthly Payment is amortized using Finance Principal, APR, and term. Finance Total Investment = Total Project Investment + Total Interest + Documentation Fee. Required Monthly Sales to Cover Financing = (Monthly Payment + Fixed Monthly Costs) ÷ Contribution Margin. AI Cost Rate = AI Fee per Order ÷ Projected AOV. Contribution Margin = 1 − COGS Rate − Site Revenue Share Rate − Processing Rate − Shrinkage Rate − AI Cost Rate. Fixed Monthly Costs = HAHA fixed costs + fixed site rent. This metric uses HAHA operating profit only, not old-machine profit, down payment, or upfront costs; if finance is disabled, required data is incomplete, or Contribution Margin ≤ 0, show N/A. Standalone Finance Payback = Finance Total Investment ÷ HAHA Monthly Net Profit. Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement. Monthly Profit Improvement = HAHA Monthly Net Profit − Current Machine Monthly Net Profit; only the additional profit over the current machine is used, and the old machine profit is a comparison baseline, not an added recovery amount. Both paybacks are displayed to one decimal; full precision is used internally, and if the denominator is ≤ 0, show N/A. Down Payment, Cash Due at Signing, and Monthly Payment are not used in either payback. Interest and the Documentation Fee are each counted once.',
-    's2.logicCosts': 'HAHA divides operating costs into 5 Standard Fixed Fees (Card Processing %, AI Fee per order, SaaS, SIM/4G, POS Lease) and Variable / Site-Dependent Estimates (COGS %, Shrinkage %, Maintenance, Electricity, Other, and custom lines). In Cost Build-Up mode (Section A), both Traditional and HAHA Net Profits include TCO labor, jam/spoilage loss, maintenance, and power for full accounting parity; in Direct Profit / Margin modes, TCO is displayed side-by-side without double-counting.',
+    's2.logicCosts': 'Estimated HAHA Monthly Net Profit = Estimated Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. HAHA costs are grouped into 5 Standard Fixed Fees (Card Processing %, AI Fee per order, SaaS, SIM/4G, POS Lease) and Variable / Site-Dependent Estimates (COGS %, Shrinkage %, Maintenance Reserve, Other / Restocking, and custom lines). Fixed site rent is part of Site Fee, not a separate fixed-cost line.',
+    's2.logicTco': 'Section D is an independent operational TCO reference comparing four monthly buckets (Restocking Labor & Route, Shrinkage/Jam/Spoilage, Maintenance & Electricity, and Payment/Platform/AI Fees) using Step 01 machine-type defaults. It highlights day-to-day operational efficiency differences and does not modify Net Profit or Payback in Sections A, C, or F.',
     's2.logicReturns': 'Monthly Profit Improvement = HAHA Monthly Net Profit − Old Machine Monthly Net Profit. Cash Payback = Total Cash Investment ÷ Monthly Profit Improvement. Standalone Finance Payback = Finance Total Investment ÷ HAHA Monthly Net Profit. Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement. Both finance paybacks are displayed to one decimal with full precision used internally; if the denominator is not positive, show N/A.',
     's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each growth scenario, Sales = Current Sales + (Estimated Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Estimated Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to estimated growth above the current baseline, not to total estimated sales. Estimated scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
     's2.logicVerdict': 'The business assessment considers estimated monthly net profit change, estimated upgrade payback, and current operating assumptions. When financing is selected, estimated cash after payment is also considered. Use the result as a discussion aid and verify the underlying assumptions.',
@@ -3509,10 +3488,8 @@ const STR = {
     'rep.costBasisProcessingFixed': 'Fixed · Estimated Sales × Card Processing %',
     'rep.costBasisTechFixed': 'Fixed · SaaS / SIM / POS + Orders × AI Fee',
     'rep.costBasisOther': 'Est. · Shrinkage + Maintenance + Other Fees',
-    'rep.costBasisOtherLinked': 'Est. · Route Labor + Shrinkage/Spoilage + Maint + Power + Other',
     'rep.tcoTitle': 'Operational TCO Comparison (Traditional vs. HAHA)',
-    'rep.tcoSubLinked': 'Synced into both Net Profit P&Ls · ~{hrs} operator labor hours freed per year.',
-    'rep.tcoSubRef': 'Operational reference alongside Net Profit · ~{hrs} operator labor hours freed per year.',
+    'rep.tcoSubRef': 'Independent operational efficiency reference (does not alter Net Profit or Payback above) · ~{hrs} operator labor hours freed per year.',
     'rep.costItemTotal': 'Total Operating Costs',
     'rep.costBasisTotal': 'Sum of Operating Costs',
     'rep.costItemProfit': 'HAHA Monthly Net Profit',
@@ -3687,7 +3664,7 @@ const STR = {
     's1.mModelSkip': '— 不清楚具体型号 / 跳过 —',
     's1.outdoorBadge': '红灯预警 · 暂不建议替换',
     's1.powerNoteLbl': '落地注意：',
-    's1.modelRefSynced': '参考残值 {value}（将在第 02 步 D 区提示）',
+    's1.modelRefSynced': '参考残值 {value}（将在第 02 步 E 区提示）',
     's1.specCap': '容量与选品位',
     's1.specUsed': '二手 / 翻新参考价',
     's1.specNew': '同类新机参考价',
@@ -3840,8 +3817,7 @@ const STR = {
     's2.dPlatform': '平台 / 联网费 ($/月)',
     's2.dOther': '其他 / 补货运营成本 ($/月)',
     's2.dMaintenance': '月均维修 / 维护费用 ($/月)',
-    's2.dSiteAuto': '场地费（自动同步下方场地合同）',
-    's2.dTcoAuto': '补货人工 + 卡货/过期损耗 + 电费（同步自 C 区 TCO）',
+    's2.dSiteAuto': '场地费（第 8 项，自动同步下方场地合同）',
     's2.dealTitle': '场地合同',
     's2.dealShare': '销售分成 %', 's2.dealRent': '固定月租 $', 's2.dealCombo': '分成 + 租金', 's2.dealNone': '免费',
     's2.sharePct': '销售分成比例 (%)',
@@ -3874,35 +3850,31 @@ const STR = {
     's2.basketSalesIncrease': '预计月销售额增量（多件购买）',
     's2.projDaily': '预计日均订单数',
 
-    's2.secC': 'C. 传统机 vs HAHA 运营成本与 TCO 对比',
-    's2.secCd': '同屏对比双方月度运维 TCO（人工、货损/卡货、维保、电费与技术费），并清晰区分 HAHA 5 项固定协议费与点位变动估算项。',
-    's2.tcoModeLinkedTitle': 'TCO 已同步计入双方月净利润',
-    's2.tcoModeLinkedDesc': '当前 A 区采用明细成本核算模式，补货人工、卡货/过期损耗、维保与电费均已按同口径计入传统机与 HAHA 的净利润与回本周期。',
-    's2.tcoModeRefTitle': 'TCO 独立参考对比（避免重复扣减）',
-    's2.tcoModeRefDesc': '当前 A 区由客户直接录入净利润或净利率；下方 TCO 对比表直观展示运维差异，不会重复扣减净利润。',
-    's2.tcoSwitchDetailBtn': '切至明细模式并计入净利润 →',
+    's2.secC': 'C. HAHA 运营成本',
+    's2.secCd': '查看 HAHA 月度损益成本构成，清晰区分 5 项标准固定协议费与点位变动估算项。',
+    's2.secTco': 'D. 传统机 vs HAHA 月度运维 TCO 对比',
+    's2.secTcoD': '独立展示双方日常运维效率差异（人工、损耗、维保电费、技术费），不影响上方与下方的净利润及回本测算。',
     's2.tcoKpiLabor': '每月节省补货与运维人工',
     's2.tcoKpiLaborSub': '每年约释放 {hrs} 小时巡检/补货工时',
     's2.tcoKpiMaintElec': '维保与电费净差',
-    's2.tcoKpiLoss': '货损 / 卡货损耗净差',
+    's2.tcoKpiNet': '月度运维 TCO 综合差额',
     's2.tcoKpiPair': '传统机 {old} vs HAHA {haha}',
     's2.tcoTableTitle': '月度运维 TCO 并列对比（不含商品成本与场地分成）',
-    's2.tcoTableSub': '差值为负（绿色）表示 HAHA 每月净节省该项开支',
-    's2.tcoColItem': '运维成本大类',
+    's2.tcoTableSub': '差值为负（绿色）表示 HAHA 每月净节省该项运维开支',
+    's2.tcoColItem': '关键运维成本项',
     's2.tcoColOld': '传统售货机',
     's2.tcoColHaha': 'HAHA 智能柜',
     's2.tcoColDiff': 'HAHA 对比旧机',
     's2.tcoRowLabor': '① 补货人工与跑腿车旅',
     's2.tcoRowLaborSub': '旧机 {oldH} 时/月（补货+清币+维修）vs HAHA {hahaH} 时/月（远程库存直补）',
     's2.tcoRowLoss': '② 货损、卡货退款与过期损耗',
-    's2.tcoRowLossSub': '旧机：弹簧卡货退款 + 过期 · HAHA：开门货损准备 + 过期损耗',
+    's2.tcoRowLossSub': '旧机：弹簧卡货退款 + 过期 · HAHA：开门货损准备（括号内为占各自销售额比例）',
     's2.tcoRowMaintElec': '③ 维保与月度电费',
     's2.tcoRowMaintElecSub': '月均维修备件费 + 制冷 / 机身能耗电费',
     's2.tcoRowTech': '④ 支付手续费与平台 / AI 费',
     's2.tcoRowTechSub': '旧机：刷卡费 + 读卡器/联网费 · HAHA 5 项固定费：刷卡 + AI + SaaS + SIM + POS',
-    's2.tcoRowOther': '⑤ 其他 / 自定义运营开支',
-    's2.tcoRowOtherSub': '额外录入的清洁、保险等杂项月度支出',
     's2.tcoRowTotal': '月度运维 TCO 合计',
+    's2.tcoFootnote': '说明：本模块仅作为双方日常运维差异的独立参考对比，不重复扣减，也不会修改 A / C / F 区的净利润与回本周期。',
     's2.tcoPillFixed': '固定项',
     's2.tcoPillVar': '估算项',
     's2.tcoFixedGroup': 'HAHA 标准固定 / 协议费用（5 项）',
@@ -3912,8 +3884,7 @@ const STR = {
     's2.tcoVarGroupSub': '随点位品类结构、客流与运营习惯浮动的估算成本，可根据客户实际情况调整。',
     's2.tcoVarBadge': '点位估算 · 可调',
     's2.tcoHahaElec': 'HAHA 月度电费 ($/月)',
-    's2.tcoHahaElecHint': '商用玻璃门智能冷柜估算电费（约 $25–$35/月）。',
-    's2.tcoDrawerTitle': '微调 TCO 底层假设（补货人工、清币耗时、卡货/过期率与传统机电费）',
+    's2.tcoDrawerTitle': '微调 TCO 运维参数（补货人工、清币耗时、卡货/过期率与双方电费）',
     's2.tcoDrawerSub': '点击展开 / 按客户实情微调',
     's2.tcoPresetNote': '已按第 01 步所选机型（{code} · {name}）带入默认参数，修改即实时更新对比表。',
     's2.tcoResetBtn': '恢复该机型 TCO 默认值',
@@ -3934,7 +3905,6 @@ const STR = {
     's2.tcoHahaVisits': 'HAHA 补货频次 (次/月)',
     's2.tcoHahaRestockMin': 'HAHA 单次补货 (分钟)',
     's2.tcoHahaServiceCalls': 'HAHA 月均上门 (次/月)',
-    's2.tcoHahaStaleRate': 'HAHA 过期损耗率 (%)',
     's2.autoModel': '恢复自动推荐',
     's2.recBadge': '推荐',
     's2.recReason': '自动推荐：{orders} 单/天 · {venue} → {model}。',
@@ -3967,7 +3937,7 @@ const STR = {
     's2.cashAfter': '扣除月供后的预计月现金',
     's2.selfFund': '按当前假设，HAHA 预计月净利润约为估算月供的 {cov} 倍。扣除月供后的预计月现金为 {cash}；相较现有设备的预计月现金变化为 {vsOld}。若融资协议按约履行，预计在 {term} 个月期满后取得设备所有权。',
 
-    's2.secD': 'D. 机型推荐、投资与分期',
+    's2.secD': 'E. 机型推荐、投资与分期',
     's2.secDd': '查看推荐机型、投资费用及融资条款。',
     's2.cogs': '商品成本率 (COGS %)',
     's2.cogsHint': '若增加鲜食，建议调至 ~50%。',
@@ -3979,11 +3949,11 @@ const STR = {
     's2.sim': 'SIM / 4G 流量 ($/月)',
     's2.pos': 'POS 租赁 ($/月)',
     's2.maint': '维修准备金 ($/月)',
-    's2.other': '其他杂项运营成本 ($/月)',
-    's2.otherHint': '清洁、保险或其他未单独列出的费用（补货人工与电费已在 TCO 参数区建模）。',
+    's2.other': '每月补货人工及其他运营成本 ($/月)',
+    's2.otherHint': '包括补货人工、往返/现场巡检、清洁及其他运营支出；只有确实没有相关费用时才填 0。',
     's2.oldOtherHint': '包括补货人工、交通及其他未单独列出的成本。如已单独填写维修 / 维护费用，请从本项中扣除，避免重复计算；不要重复计算场地费或刷卡手续费。',
 
-    's2.secE': 'E. 现有设备与预计月利润对比',
+    's2.secE': 'F. 现有设备与预计月利润对比',
     's2.kpiGain': '预计月利润增量',
     's2.kpiStandalone': 'HAHA 单机预计回本周期',
     's2.kpiInc': '全款增量回本周期',
@@ -4033,7 +4003,8 @@ const STR = {
     's2.logicModel': '自动推荐依据当前实际日均订单数 = 月订单数 ÷ 30。非冷冻机型：不足 10 单推荐 Mini 360；10 至不足 18 单推荐 Plus 440；18 至不足 35 单推荐 Pro 542；35–55 单推荐 Max 660；若为酒店、医院、交通枢纽、健身房或高端办公室，则该区间推荐 Max 620S；超过 55 单推荐 Ultra 1200。冷冻 / 鲜食设备优先推荐 Freezer 550。手动选择机型后，以手动选择为准。',
     's2.logicInvestment': '净投资额 = 最终成交价 + 已勾选运费 + 安装费 + 拆除费 − 旧机抵扣。MSRP 仅作参考，实际投资计算使用可编辑的最终成交价。',
     's2.logicFinance': '融资适用金额 = 机器设备价格。首付款 = 融资适用金额 × 首付比例。融资本金 = 融资适用金额 − 首付款。非融资金额 = MAX(0, 项目总投资 − 融资适用金额)。签约时现金支出 = 首付款 + 非融资金额 + Documentation Fee。月供按融资本金、年化利率和期数计算。融资总投资成本 = 项目总投资 + 总利息 + Documentation Fee。覆盖融资月供所需月销售额 =（月供 + 固定月成本）÷ 贡献利润率。AI 成本率 = 单笔 AI 费用 ÷ 预计客单价。贡献利润率 = 1 − COGS率 − 场地分成率 − 支付手续费率 − 货损率 − AI 成本率。固定月成本 = HAHA 固定成本 + 固定场地租金。该指标只使用 HAHA 经营利润，不使用旧机利润、首付或一次性前期支出；融资未启用、必要数据不完整或贡献利润率 ≤ 0 时显示 N/A。单机融资回本周期 = 融资总投资成本 ÷ HAHA 月净利润。增量融资回本周期 = 融资总投资成本 ÷ 月利润增量。月利润增量 = HAHA 月净利润 − 现有设备月净利润；该指标只计算 HAHA 相比旧机器增加的利润，旧机器原有利润仅作为对比基准，不计入新增回收金额。两个回本周期均展示保留一位小数，底层使用完整精度；分母 ≤ 0 时显示 N/A。首付款、签约时现金支出和月供均不参与这两个回本指标。利息和 Documentation Fee 各只计一次。',
-    's2.logicCosts': 'HAHA 运营成本清晰区分为 5 项标准固定协议费（银行卡手续费、单笔 AI 识别费、SaaS、SIM/4G、POS 租赁）与点位变动估算项（COGS、货损、维修准备金、电费、其他与自定义项）。当 A 区处于明细核算模式时，双方净利润均按同口径纳入补货人工、货损/卡货、维保与电费；当 A 区由客户直接录入净利润或净利率时，TCO 仅作独立参考对比，避免重复扣减。',
+    's2.logicCosts': 'HAHA 预计月净利润 = 预测销售额 − 商品成本 − 场地费 − 支付手续费 − 货损 − AI 识别费 − 固定月成本。HAHA 运营成本区分为 5 项标准固定协议费（银行卡手续费、单笔 AI 识别费、SaaS、SIM/4G、POS 租赁）与点位变动估算项（商品成本率 COGS、货损、维修准备金、其他运营成本及自定义成本项）；固定场地租金属于场地费，不重复计入固定成本。',
+    's2.logicTco': 'D 区为独立的月度运维 TCO 参考对比模块，依据第 01 步传统机类型预设值，并列展示补货人工与车旅、货损/卡货与过期损耗、维保与电费、支付与平台/AI 费四类运维成本差异。本模块仅用于展示日常运维效率差距，不修改 A、C、F 区的净利润与回本周期。',
     's2.logicReturns': '月利润增量 = HAHA 月净利润 − 旧机月净利润。全款回本周期 = 全款投资 ÷ 月利润增量。单机融资回本周期 = 融资总投资成本 ÷ HAHA 月净利润。增量融资回本周期 = 融资总投资成本 ÷ 月利润增量。两个融资回本周期均展示保留一位小数，底层使用完整精度；分母不为正时显示 N/A。',
     's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售额没有增长。各增长实现情景以当前销售额和订单数为基线，按预计增长增量的 100%、80%、60% 测算；各情景客单价 = 销售额 ÷ 订单数，预计利润再扣除变动成本率、固定月成本和单笔 AI 识别费。',
     's2.logicVerdict': '业务评估综合考虑预计月净利润增量、预计升级投资回收期和当前经营假设。选择融资时，也会考虑扣除月供后的预计现金。请将结果作为讨论参考，并核实底层假设。',
@@ -4155,10 +4126,8 @@ const STR = {
     'rep.costBasisProcessingFixed': '固定项 · 预计销售额 × 刷卡手续费率',
     'rep.costBasisTechFixed': '固定项 · SaaS / SIM / POS + 订单 × AI 识别费',
     'rep.costBasisOther': '估算项 · 货损 + 维护 + 其他费用',
-    'rep.costBasisOtherLinked': '估算项 · 补货人工 + 货损/过期 + 维护 + 电费 + 其他',
     'rep.tcoTitle': '月度运维 TCO 并列对比（传统机 vs HAHA）',
-    'rep.tcoSubLinked': '已按同口径同步计入双方月净利润 · 每年约释放 {hrs} 小时人工工时。',
-    'rep.tcoSubRef': '运维成本独立对比参考（未重复扣减净利润）· 每年约释放 {hrs} 小时人工工时。',
+    'rep.tcoSubRef': '独立运维效率参考对比（不修改上方净利润与回本测算）· 每年约释放 {hrs} 小时人工工时。',
     'rep.costItemTotal': '运营成本合计',
     'rep.costBasisTotal': '各项运营成本相加',
     'rep.costItemProfit': 'HAHA 预计月净利润',
@@ -4410,11 +4379,8 @@ function compute(p) {
     processing: oldSales * clamp(num(b.cashlessShare), 0, 100) / 100 * clamp(num(b.cardFee), 0, 100) / 100,
     reader: Math.max(0, num(b.readerFee)),
     platform: Math.max(0, num(b.platform)),
-    maintenance: oldMaintTco,
-    electricity: oldElecTco,
-    labor: oldLabor,
-    loss: oldLoss,
-    other: Math.max(0, num(b.other))
+    other: Math.max(0, num(b.other)),
+    maintenance: Math.max(0, num(b.maintenance))
   };
 
   let oldProfitCalc = 0;
@@ -4429,13 +4395,13 @@ function compute(p) {
   } else if (b.profitMode === 'detail') {
     const detailInputsComplete = within(b.cogsRate, 0, 100) && within(b.cashlessShare, 0, 100) &&
       within(b.cardFee, 0, 100) && within(b.readerFee, 0, Infinity) && within(b.platform, 0, Infinity) &&
-      within(b.other, 0, Infinity) &&
+      within(b.other, 0, Infinity) && within(b.maintenance, 0, Infinity) &&
       ['share', 'rent', 'combo', 'none'].includes(p.site.deal) &&
       ((p.site.deal !== 'share' && p.site.deal !== 'combo') || within(p.site.share, 0, 100)) &&
       ((p.site.deal !== 'rent' && p.site.deal !== 'combo') || within(p.site.rent, 0, Infinity));
     profitComplete = detailInputsComplete;
     oldCostCalc = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader +
-      oldDetail.platform + oldDetail.maintenance + oldDetail.electricity + oldDetail.labor + oldDetail.loss + oldDetail.other;
+      oldDetail.platform + oldDetail.other + oldDetail.maintenance;
     oldProfitCalc = oldSales - oldCostCalc;
   } else if (b.profitMode === 'margin') {
     profitComplete = within(b.estMarginPct, 0, 100);
@@ -4444,7 +4410,6 @@ function compute(p) {
   } else {
     profitComplete = false;
   }
-  const tcoLinkedToPnl = b.profitMode === 'detail';
   const oldProfit = profitComplete ? oldProfitCalc : null;
   const oldCost = profitComplete ? oldCostCalc : null;
   const oldMargin = profitComplete && oldSales > 0 ? (oldProfitCalc / oldSales) * 100 : null;
@@ -4501,8 +4466,6 @@ function compute(p) {
     (hahaVisits + hahaServiceCalls) * tripCost +
     hahaServiceCalls * (hahaRepairMin / 60) * techWage;
   const hahaLaborHours = hahaVisits * (hahaRestockMin / 60) + hahaServiceCalls * (hahaRepairMin / 60);
-  const hahaStaleRatePct = clamp(num(tcoCfg.hahaStaleRate), 0, 100);
-  const hahaStaleLoss = hahaSales * (hahaStaleRatePct / 100) * (cogsRate / 100);
   const hahaElecTco = Math.max(0, num(tcoCfg.hahaElec));
 
   const hahaCogs = hahaSales * cogsRate / 100;
@@ -4513,61 +4476,57 @@ function compute(p) {
   const hahaShrinkage = hahaSales * shrinkRate / 100;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const extraCostTotal = extraCosts.reduce((sum, item) => sum + Math.max(0, num(item && item.amount)), 0);
-  const hahaTcoExtraFixed = tcoLinkedToPnl ? (hahaLabor + hahaElecTco) : 0;
-  const hahaTcoExtraVarLoss = tcoLinkedToPnl ? hahaStaleLoss : 0;
   const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) +
-    Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal + hahaTcoExtraFixed;
+    Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
   const hahaAi = hahaMonthlyOrders * aiPerOrder;
   // HAHA Standard Fixed / Protocol 5 Fees: Processing + AI + SaaS + SIM + POS
   const hahaSoftware = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + hahaAi;
   const hahaStandardFees = hahaProcessing + hahaSoftware;
-  const hahaOtherCost = hahaShrinkage + hahaTcoExtraVarLoss + Math.max(0, num(h.maintenance)) +
-    Math.max(0, num(h.other)) + extraCostTotal + hahaTcoExtraFixed;
+  const hahaOtherCost = hahaShrinkage + Math.max(0, num(h.maintenance)) +
+    Math.max(0, num(h.other)) + extraCostTotal;
 
-  const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaTcoExtraVarLoss + hahaFixed + hahaAi;
+  const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaFixed + hahaAi;
   const hahaProfit = hahaSales - hahaCost;
   const hahaMargin = hahaSales > 0 ? (hahaProfit / hahaSales) * 100 : 0;
 
-  const staleVarRate = tcoLinkedToPnl ? (hahaStaleRatePct * cogsRate / 100) : 0;
-  const varRateSum = (cogsRate + hahaTerms.share + procRate + shrinkRate + staleVarRate) / 100;
+  const varRateSum = (cogsRate + hahaTerms.share + procRate + shrinkRate) / 100;
   const fixedTotal = hahaFixed + hahaRent;
   const zeroGrowthProfit = oldSales - (oldSales * varRateSum) - fixedTotal - (oldMonthlyOrders * aiPerOrder);
 
-  // Side-by-Side Operational TCO Comparison (always computed cleanly for C section & Report)
+  // Independent Operational TCO Comparison (Section D & Report — does NOT modify A/C/F Net Profit)
   const oldPayTech = oldDetail.processing + oldDetail.reader + oldDetail.platform;
-  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec + oldPayTech + oldDetail.other;
-  const hahaTotalLossTco = hahaShrinkage + hahaStaleLoss;
+  const oldLossPct = oldSales > 0 ? (oldLoss / oldSales) * 100 : 0;
+  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec + oldPayTech;
+  const hahaTotalLossTco = hahaShrinkage;
+  const hahaLossPct = hahaSales > 0 ? (hahaTotalLossTco / hahaSales) * 100 : shrinkRate;
   const hahaMaintElecTco = Math.max(0, num(h.maintenance)) + hahaElecTco;
-  const hahaOtherTco = Math.max(0, num(h.other)) + extraCostTotal;
-  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco + hahaStandardFees + hahaOtherTco;
+  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco + hahaStandardFees;
   const tcoSummary = {
-    linkedToPnl: tcoLinkedToPnl,
     old: {
       labor: oldLabor,
       laborHours: oldLaborHours,
       loss: oldLoss,
+      lossPct: oldLossPct,
       jamLoss: oldJamLoss,
       staleLoss: oldStaleLoss,
       maint: oldMaintTco,
       elec: oldElecTco,
       maintElec: oldMaintElec,
       payTech: oldPayTech,
-      other: oldDetail.other,
       totalOpex: oldTotalOpexTco
     },
     haha: {
       labor: hahaLabor,
       laborHours: hahaLaborHours,
       loss: hahaTotalLossTco,
+      lossPct: hahaLossPct,
       shrinkage: hahaShrinkage,
-      staleLoss: hahaStaleLoss,
       maint: Math.max(0, num(h.maintenance)),
       elec: hahaElecTco,
       maintElec: hahaMaintElecTco,
       standardFees: hahaStandardFees,
       processing: hahaProcessing,
       software: hahaSoftware,
-      other: hahaOtherTco,
       totalOpex: hahaTotalOpexTco
     },
     laborSavingsMo: oldLabor - hahaLabor,
@@ -4776,7 +4735,6 @@ function syncTcoBase(p, force) {
   const base = getTypeTcoBase(typeId);
   if (!p.tco || force || p.tco._baseType !== typeId) {
     p.tco = Object.assign({ _baseType: typeId, custom: false }, base);
-    p.baseline.maintenance = base.oldMaint;
     return true;
   }
   return false;
@@ -5169,11 +5127,6 @@ function normalizeProject(raw) {
   const tcoBase = getTypeTcoBase(p.machine.type);
   p.tco = Object.assign({ _baseType: p.machine.type, custom: false }, tcoBase, raw.tco);
   p.tco._baseType = p.tco._baseType || p.machine.type;
-  if (!raw.tco && raw.baseline && raw.baseline.maintenance !== undefined && raw.baseline.maintenance !== '') {
-    p.tco.oldMaint = Math.max(0, num(raw.baseline.maintenance));
-  } else {
-    p.baseline.maintenance = Math.max(0, num(p.tco.oldMaint));
-  }
   p.invest = Object.assign({}, base.invest, raw.invest);
   p.invest.finalPrice = p.invest.finalPrice === '' || p.invest.finalPrice === null || p.invest.finalPrice === undefined ? '' : Math.max(0, num(p.invest.finalPrice));
   p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';
@@ -5962,9 +5915,8 @@ function renderStep2(p) {
               <div class="field"><label>${esc(t('s2.dOther'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" step="1" data-bind="baseline.other" value="${esc(b.other)}"></div><span class="field-hint">${esc(t('s2.oldOtherHint'))}</span></div>
               <div class="field"><label>${esc(t('s2.dMaintenance'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="baseline.maintenance" value="${esc(b.maintenance)}"></div></div>
             </div>
-            <div style="margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px">
-              <span>${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong></span>
-              <span>${esc(t('s2.dTcoAuto'))}: <strong style="color:#111" data-out="oldTcoLinkedTotal">$0</strong></span>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted)">
+              ${esc(t('s2.dSiteAuto'))}: <strong style="color:#111" data-out="oldSiteFee">$0</strong>
             </div>
           </div>
           ${calcLogic('s2.logicProfit')}
@@ -6051,30 +6003,13 @@ function renderStep2(p) {
           ${calcLogic('s2.logicGrowth')}
         </div>
 
-        <!-- CARD C: Traditional vs. HAHA Operating Costs & TCO -->
+        <!-- CARD C: HAHA Operating Costs (Fixed vs. Variable P&L) -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secC'))}</h3><p>${esc(t('s2.secCd'))}</p></div>
             <span class="step-tag">C</span>
           </div>
           <div>
-            <!-- Accounting Parity Banner -->
-            <div data-out-html="tcoModeBanner"></div>
-
-            <!-- 3-KPI TCO Highlight Strip -->
-            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
-
-            <!-- Side-by-Side Operational TCO Comparison Table -->
-            <div class="tco-compare-wrap">
-              <div class="tco-compare-head">
-                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
-                <span>${esc(t('s2.tcoTableSub'))}</span>
-              </div>
-              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
-            </div>
-
-            <div class="divider"></div>
-
             <!-- HAHA Monthly P&L Cost Summary -->
             <div class="profit-breakdown" data-out-html="costBreakdown"></div>
 
@@ -6107,11 +6042,10 @@ function renderStep2(p) {
                 </div>
                 <span class="cost-group-badge var">${esc(t('s2.tcoVarBadge'))}</span>
               </div>
-              <div class="form-grid-3">
+              <div class="form-grid">
                 <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
                 <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
                 <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
-                <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(tc.hahaElec)}"></div><span class="field-hint">${esc(t('s2.tcoHahaElecHint'))}</span></div>
                 <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
               </div>
               <div class="extra-costs-wrap">
@@ -6126,7 +6060,32 @@ function renderStep2(p) {
               </div>
             </div>
 
-            <!-- Collapsible TCO Labor / Loss / Traditional Assumptions Drawer -->
+            ${calcLogic('s2.logicCosts')}
+          </div>
+        </div>
+
+        <!-- CARD D: Independent Monthly Operational TCO Comparison -->
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
+            <span class="step-tag">D</span>
+          </div>
+          <div>
+            <!-- 3-KPI Operational TCO Highlight Strip -->
+            <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
+
+            <!-- 4-Row Side-by-Side Operational TCO Comparison Table -->
+            <div class="tco-compare-wrap">
+              <div class="tco-compare-head">
+                <strong>${esc(t('s2.tcoTableTitle'))}</strong>
+                <span>${esc(t('s2.tcoTableSub'))}</span>
+              </div>
+              <div class="table-wrap" data-out-html="tcoCompareTable"></div>
+            </div>
+
+            <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
+
+            <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
             <details class="tco-drawer">
               <summary class="tco-drawer-summary">
                 <span>${esc(t('s2.tcoDrawerTitle'))}</span>
@@ -6162,22 +6121,22 @@ function renderStep2(p) {
                   <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
                   <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
                   <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaStaleRate'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="tco.hahaStaleRate" value="${esc(tc.hahaStaleRate)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(tc.hahaElec)}"></div></div>
                 </div>
               </div>
             </details>
 
-            ${calcLogic('s2.logicCosts')}
+            ${calcLogic('s2.logicTco')}
           </div>
         </div>
 
-        <!-- CARD D: Machine Recommendation, Investment & Financing -->
+        <!-- CARD E: Machine Recommendation, Investment & Financing -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secD'))}${infoTip(t('s2.secD'), 's2.investmentPaybackHelp')}</h3><p>${esc(t('s2.secDd'))}</p></div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" class="button button-ghost button-small" data-action="autoModel">${esc(t('s2.autoModel'))}</button>
-              <span class="step-tag">D</span>
+              <span class="step-tag">E</span>
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
@@ -6269,11 +6228,11 @@ function renderStep2(p) {
           ${calcLogic('s2.logicFinance')}
         </div>
 
-        <!-- CARD E: Before vs After, 36-Month Cash Flow & Stress Test -->
+        <!-- CARD F: Before vs After, 36-Month Cash Flow & Stress Test -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secE'))}</h3></div>
-            <span class="step-tag">E</span>
+            <span class="step-tag">F</span>
           </div>
 
           <div class="kpi-row-3 profit-focus">
@@ -6460,7 +6419,7 @@ function reportDocumentHtml(p, m) {
               <tr><td>${esc(t('rep.costItemLocation'))}</td><td class="rep-basis">${esc(t('rep.costBasisLocation'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.siteFee,0) : '—'}</td></tr>
               <tr><td>${esc(t('rep.costItemProcessing'))}</td><td class="rep-basis">${esc(t('rep.costBasisProcessingFixed'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.processing,0) : '—'}</td></tr>
               <tr><td>${esc(t('rep.costItemTech'))}</td><td class="rep-basis">${esc(t('rep.costBasisTechFixed'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.software,0) : '—'}</td></tr>
-              <tr><td>${esc(t('rep.costItemOther'))}</td><td class="rep-basis">${esc(t(m.tco.linkedToPnl ? 'rep.costBasisOtherLinked' : 'rep.costBasisOther'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.otherCost,0) : '—'}</td></tr>
+              <tr><td>${esc(t('rep.costItemOther'))}</td><td class="rep-basis">${esc(t('rep.costBasisOther'))}</td><td class="r">${m.hasData ? '−' + money(m.haha.otherCost,0) : '—'}</td></tr>
               <tr class="total rep-emphasis"><td>${esc(t('rep.costItemTotal'))}</td><td class="rep-basis">${esc(t('rep.costBasisTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost,0) : '—'}</td></tr>
               <tr class="rep-emphasis"><td>${esc(t('rep.costItemProfit'))}</td><td class="rep-basis">${esc(t('rep.costBasisProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr>
             </tbody>
@@ -6469,7 +6428,7 @@ function reportDocumentHtml(p, m) {
 
         <section class="rep-table-block">
           <h4 class="rep-table-title">${esc(t('rep.tcoTitle'))}</h4>
-          <div class="rep-table-sub">${esc(t(m.tco.linkedToPnl ? 'rep.tcoSubLinked' : 'rep.tcoSubRef', { hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
+          <div class="rep-table-sub">${esc(t('rep.tcoSubRef', { hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
           <table class="table rep-table">
             <thead>
               <tr>
@@ -6481,10 +6440,9 @@ function reportDocumentHtml(p, m) {
             </thead>
             <tbody>
               <tr><td>${esc(t('s2.tcoRowLabor'))} (${nf(m.tco.old.laborHours, 1)}h → ${nf(m.tco.haha.laborHours, 1)}h)</td><td class="r">${money(m.tco.old.labor, 0)}</td><td class="r">${money(m.tco.haha.labor, 0)}</td><td class="r">${signedMoney(m.tco.haha.labor - m.tco.old.labor, 0)}</td></tr>
-              <tr><td>${esc(t('s2.tcoRowLoss'))}</td><td class="r">${m.hasData ? money(m.tco.old.loss, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.loss, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.lossDeltaMo, 0) : '—'}</td></tr>
+              <tr><td>${esc(t('s2.tcoRowLoss'))}</td><td class="r">${m.hasData ? `${money(m.tco.old.loss, 0)} (${nf(m.tco.old.lossPct, 1)}%)` : '—'}</td><td class="r">${m.hasData ? `${money(m.tco.haha.loss, 0)} (${nf(m.tco.haha.lossPct, 1)}%)` : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.lossDeltaMo, 0) : '—'}</td></tr>
               <tr><td>${esc(t('s2.tcoRowMaintElec'))}</td><td class="r">${money(m.tco.old.maintElec, 0)}</td><td class="r">${money(m.tco.haha.maintElec, 0)}</td><td class="r">${signedMoney(m.tco.haha.maintElec - m.tco.old.maintElec, 0)}</td></tr>
               <tr><td>${esc(t('s2.tcoRowTech'))}</td><td class="r">${m.hasData ? money(m.tco.old.payTech, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.standardFees, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.haha.standardFees - m.tco.old.payTech, 0) : '—'}</td></tr>
-              <tr><td>${esc(t('s2.tcoRowOther'))}</td><td class="r">${money(m.tco.old.other, 0)}</td><td class="r">${money(m.tco.haha.other, 0)}</td><td class="r">${signedMoney(m.tco.haha.other - m.tco.old.other, 0)}</td></tr>
               <tr class="total rep-emphasis"><td>${esc(t('s2.tcoRowTotal'))}</td><td class="r">${m.hasData ? money(m.tco.old.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.opexDeltaMo, 0) : '—'}</td></tr>
             </tbody>
           </table>
@@ -6679,7 +6637,6 @@ function syncOutputs() {
           model: m.invest.recModelName
         }),
       oldSiteFee: money(m.old.siteFee, 2) + t('common.perMonth'),
-      oldTcoLinkedTotal: money(m.tco.old.labor + m.tco.old.loss + m.tco.old.elec, 0) + t('common.perMonth'),
       tcoPresetNote: t('s2.tcoPresetNote', { code: tr.type.code, name: locText(tr.type.name, lang) }),
       siteFormulaCur: t('s2.formulaCur', {
         sales: money(m.old.sales, 0),
@@ -6749,10 +6706,6 @@ function syncOutputs() {
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
     if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
-    const oldMaintA = $('[data-bind="baseline.maintenance"]');
-    if (oldMaintA && document.activeElement !== oldMaintA) oldMaintA.value = m.tco.old.maint;
-    const oldMaintC = $('[data-bind="tco.oldMaint"]');
-    if (oldMaintC && document.activeElement !== oldMaintC) oldMaintC.value = m.tco.old.maint;
 
     /* Mutually exclusive visibility flags */
     const flags = {
@@ -6787,22 +6740,29 @@ function syncOutputs() {
       if (rec) rec.classList.toggle('hidden', id !== m.invest.recModelId);
     });
 
-    /* Section C: Accounting Parity Banner, TCO Highlights & Side-by-Side TCO Table */
-    const tco = m.tco;
-    const tcoBannerHost = $('[data-out-html="tcoModeBanner"]');
-    if (tcoBannerHost) {
-      if (tco.linkedToPnl) {
-        tcoBannerHost.innerHTML = `<div class="tco-banner linked"><div><strong>${esc(t('s2.tcoModeLinkedTitle'))}</strong><span>${esc(t('s2.tcoModeLinkedDesc'))}</span></div></div>`;
-      } else {
-        tcoBannerHost.innerHTML = `<div class="tco-banner ref"><div><strong>${esc(t('s2.tcoModeRefTitle'))}</strong><span>${esc(t('s2.tcoModeRefDesc'))}</span></div><button type="button" class="button button-outline button-small" data-action="switchToTcoDetail">${esc(t('s2.tcoSwitchDetailBtn'))}</button></div>`;
-      }
+    /* Section C: HAHA Monthly P&L Cost Summary */
+    const costHost = $('[data-out-html="costBreakdown"]');
+    if (costHost) {
+      const fixedPill = `<span class="tco-inline-pill fixed">${esc(t('s2.tcoPillFixed'))}</span>`;
+      const varPill = `<span class="tco-inline-pill var">${esc(t('s2.tcoPillVar'))}</span>`;
+      const rows = [
+        [esc(t('s2.costProjectedSales')), m.haha.sales, true],
+        [esc(t('s2.costProduct')) + ' ' + varPill, m.haha.cogs, false],
+        [esc(t('s2.costLocation')), m.haha.siteFee, false],
+        [esc(t('s2.costProcessing')) + ' ' + fixedPill, m.haha.processing, false],
+        [esc(t('s2.costSoftware')) + ' ' + fixedPill, m.haha.software, false],
+        [esc(t('s2.costOther')) + ' ' + varPill, m.haha.otherCost, false]
+      ];
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([labelHtml, value, isRev]) => `<tr><td>${labelHtml}</td><td class="r">${isRev ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
+    /* Section D: Independent Operational TCO Comparison (Does NOT modify Net Profit) */
+    const tco = m.tco;
     const tcoKpiHost = $('[data-out-html="tcoHighlights"]');
     if (tcoKpiHost) {
       const laborSav = tco.laborSavingsMo;
       const maintElecSav = tco.maintElecSavingsMo;
-      const lossDiff = tco.lossDeltaMo;
+      const opexSav = -tco.opexDeltaMo;
       tcoKpiHost.innerHTML = `
         <div class="tco-kpi-card dark">
           <span>${esc(t('s2.tcoKpiLabor'))}</span>
@@ -6815,9 +6775,9 @@ function syncOutputs() {
           <small>${esc(t('s2.tcoKpiPair', { old: money(tco.old.maintElec, 0), haha: money(tco.haha.maintElec, 0) }))}</small>
         </div>
         <div class="tco-kpi-card">
-          <span>${esc(t('s2.tcoKpiLoss'))}</span>
-          <strong class="${lossDiff <= 0 ? 'pos' : ''}">${signedMoney(lossDiff, 0)}${esc(t('common.perMonth'))}</strong>
-          <small>${esc(t('s2.tcoKpiPair', { old: money(tco.old.loss, 0), haha: money(tco.haha.loss, 0) }))}</small>
+          <span>${esc(t('s2.tcoKpiNet'))}</span>
+          <strong class="${m.hasData ? (opexSav >= 0 ? 'pos' : 'neg') : ''}">${m.hasData ? signedMoney(tco.opexDeltaMo, 0) + esc(t('common.perMonth')) : '—'}</strong>
+          <small>${m.hasData ? esc(t('s2.tcoKpiPair', { old: money(tco.old.totalOpex, 0), haha: money(tco.haha.totalOpex, 0) })) : '—'}</small>
         </div>
       `;
     }
@@ -6832,7 +6792,6 @@ function syncOutputs() {
       const lossDelta = tco.haha.loss - tco.old.loss;
       const meDelta = tco.haha.maintElec - tco.old.maintElec;
       const techDelta = tco.haha.standardFees - tco.old.payTech;
-      const otherDelta = tco.haha.other - tco.old.other;
       tcoTblHost.innerHTML = `
         <table class="table tco-table">
           <thead>
@@ -6852,8 +6811,8 @@ function syncOutputs() {
             </tr>
             <tr>
               <td><strong>${esc(t('s2.tcoRowLoss'))}</strong><small class="tco-row-sub">${esc(t('s2.tcoRowLossSub'))}</small></td>
-              <td class="r">${m.hasData ? money(tco.old.loss, 0) : '—'}</td>
-              <td class="r">${m.hasData ? money(tco.haha.loss, 0) : '—'}</td>
+              <td class="r">${m.hasData ? `${money(tco.old.loss, 0)} <span class="tco-pct">(${nf(tco.old.lossPct, 1)}%)</span>` : '—'}</td>
+              <td class="r">${m.hasData ? `${money(tco.haha.loss, 0)} <span class="tco-pct">(${nf(tco.haha.lossPct, 1)}%)</span>` : '—'}</td>
               ${m.hasData ? deltaCell(lossDelta) : '<td class="r">—</td>'}
             </tr>
             <tr>
@@ -6868,12 +6827,6 @@ function syncOutputs() {
               <td class="r">${m.hasData ? money(tco.haha.standardFees, 0) : '—'}</td>
               ${m.hasData ? deltaCell(techDelta) : '<td class="r">—</td>'}
             </tr>
-            <tr>
-              <td><strong>${esc(t('s2.tcoRowOther'))}</strong><small class="tco-row-sub">${esc(t('s2.tcoRowOtherSub'))}</small></td>
-              <td class="r">${money(tco.old.other, 0)}</td>
-              <td class="r">${money(tco.haha.other, 0)}</td>
-              ${deltaCell(otherDelta)}
-            </tr>
             <tr class="total">
               <td>${esc(t('s2.tcoRowTotal'))}</td>
               <td class="r">${m.hasData ? money(tco.old.totalOpex, 0) : '—'}</td>
@@ -6883,22 +6836,6 @@ function syncOutputs() {
           </tbody>
         </table>
       `;
-    }
-
-    const costHost = $('[data-out-html="costBreakdown"]');
-    if (costHost) {
-      const fixedPill = `<span class="tco-inline-pill fixed">${esc(t('s2.tcoPillFixed'))}</span>`;
-      const varPill = `<span class="tco-inline-pill var">${esc(t('s2.tcoPillVar'))}</span>`;
-      const otherLabel = tco.linkedToPnl ? t('s2.costOtherLinked') : t('s2.costOther');
-      const rows = [
-        [esc(t('s2.costProjectedSales')), m.haha.sales, true],
-        [esc(t('s2.costProduct')) + ' ' + varPill, m.haha.cogs, false],
-        [esc(t('s2.costLocation')), m.haha.siteFee, false],
-        [esc(t('s2.costProcessing')) + ' ' + fixedPill, m.haha.processing, false],
-        [esc(t('s2.costSoftware')) + ' ' + fixedPill, m.haha.software, false],
-        [esc(otherLabel) + ' ' + varPill, m.haha.otherCost, false]
-      ];
-      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([labelHtml, value, isRev]) => `<tr><td>${labelHtml}</td><td class="r">${isRev ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
     /* Comparison table */
@@ -7197,14 +7134,6 @@ document.addEventListener('click', e => {
       saveState();
       mountView();
     }
-  } else if (a === 'switchToTcoDetail') {
-    const p = getActiveProject();
-    if (p) {
-      p.baseline.profitMode = 'detail';
-      p.updatedAt = new Date().toISOString();
-      saveState();
-      mountView();
-    }
   } else if (a === 'addExtraCost') {
     const p = getActiveProject();
     if (p) {
@@ -7294,11 +7223,6 @@ document.addEventListener('input', e => {
     p.uplift[path.split('.')[1]].custom = true;
   }
   if (/^tco\./.test(path) && p.tco) {
-    p.tco.custom = true;
-    if (path === 'tco.oldMaint') p.baseline.maintenance = num(val);
-  }
-  if (path === 'baseline.maintenance' && p.tco) {
-    p.tco.oldMaint = num(val);
     p.tco.custom = true;
   }
 

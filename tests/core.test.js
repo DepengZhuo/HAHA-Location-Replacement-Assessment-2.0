@@ -214,7 +214,7 @@ test('clearing AOV or orders stays incomplete instead of inventing a value', () 
   assert.ok(ctx.validateStep2(q).missing.includes('monthlyOrders'));
 });
 
-test('8 Inputs uses complete editable defaults and TCO-linked accounting parity', () => {
+test('8 Inputs uses complete editable defaults and the $1,200 validation case', () => {
   const ctx = calcContext();
   const p = ctx.createBlankProject('8 Inputs');
   assert.equal(p.baseline.cogsRate, 45);
@@ -223,7 +223,7 @@ test('8 Inputs uses complete editable defaults and TCO-linked accounting parity'
   assert.equal(p.baseline.readerFee, 9.95);
   assert.equal(p.baseline.platform, 15);
   assert.equal(p.baseline.other, 50);
-  assert.equal(p.baseline.maintenance, 75);
+  assert.equal(p.baseline.maintenance, 50);
 
   p.baseline.monthlySales = 1200;
   p.baseline.profitMode = 'detail';
@@ -231,20 +231,16 @@ test('8 Inputs uses complete editable defaults and TCO-linked accounting parity'
   ctx.syncBaselineAov(p, 'sales');
   let m = ctx.compute(p);
   assert.equal(p.baseline.monthlyOrders, 764);
-  assert.equal(m.tco.linkedToPnl, true);
   assert.equal(m.old.detail.cogs, 540);
   assert.equal(m.old.detail.commission, 120);
   closeTo(m.old.detail.processing, 49.98, 1e-9);
   assert.equal(m.old.detail.reader, 9.95);
   assert.equal(m.old.detail.platform, 15);
   assert.equal(m.old.detail.other, 50);
-  assert.equal(m.old.detail.maintenance, 75);
-  assert.equal(m.old.detail.electricity, 5);
-  assert.ok(m.old.detail.labor > 0);
-  assert.ok(m.old.detail.loss > 0);
-  const expectedOldCost = 540 + 120 + 49.98 + 9.95 + 15 + 50 + 75 + 5 + m.old.detail.labor + m.old.detail.loss;
-  closeTo(m.old.cost, expectedOldCost, 1e-9);
-  closeTo(m.old.profit, 1200 - expectedOldCost, 1e-9);
+  assert.equal(m.old.detail.maintenance, 50);
+  closeTo(m.old.cost, 834.93, 1e-9);
+  closeTo(m.old.profit, 365.07, 1e-9);
+  closeTo(m.old.margin, 30.4225, 1e-9);
 
   // Site fee and cashless processing stay synchronized with their inputs.
   p.site.share = 20;
@@ -272,7 +268,7 @@ test('sample has complete 8-input defaults and the expected site fee', () => {
   assert.equal(p.baseline.readerFee, 9.95);
   assert.equal(p.baseline.platform, 15);
   assert.equal(p.baseline.other, 50);
-  assert.equal(p.baseline.maintenance, 75);
+  assert.equal(p.baseline.maintenance, 50);
 
   p.baseline.profitMode = 'detail';
   const m = ctx.compute(p);
@@ -282,31 +278,34 @@ test('sample has complete 8-input defaults and the expected site fee', () => {
   closeTo(m.old.detail.processing, 62.475, 1e-9);
 });
 
-test('TCO side-by-side comparison tracks 5 fixed HAHA fees and maintains actual vs detail parity', () => {
+test('Section D operational TCO comparison stays completely independent of A/C/F Net Profit', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
-  const mActual = ctx.compute(p);
-  assert.equal(mActual.tco.linkedToPnl, false);
-  closeTo(mActual.tco.haha.standardFees, mActual.haha.processing + mActual.haha.software, 1e-9);
-  assert.ok(mActual.tco.laborSavingsMo > 0);
-  assert.ok(mActual.tco.laborHoursSavedYr > 0);
+  const base = ctx.compute(p);
+  closeTo(base.tco.haha.standardFees, base.haha.processing + base.haha.software, 1e-9);
+  closeTo(base.tco.haha.loss, base.haha.shrinkage, 1e-9);
+  closeTo(base.tco.haha.lossPct, 1.5, 1e-9);
+  assert.ok(base.tco.old.lossPct > base.tco.haha.lossPct);
+  assert.ok(base.tco.laborSavingsMo > 0);
+  assert.ok(base.tco.laborHoursSavedYr > 0);
 
-  p.baseline.profitMode = 'detail';
-  const mDetail = ctx.compute(p);
-  assert.equal(mDetail.tco.linkedToPnl, true);
-  closeTo(
-    mDetail.haha.cost - mActual.haha.cost,
-    mDetail.tco.haha.labor + mDetail.tco.haha.elec + mDetail.tco.haha.staleLoss,
-    1e-9
-  );
+  // Editing Section D TCO assumptions must NEVER alter A/C/F Net Profit or Payback.
+  p.tco.oldVisits = 12;
+  p.tco.oldMaint = 200;
+  p.tco.hahaElec = 50;
+  const afterTcoEdit = ctx.compute(p);
+  assert.equal(afterTcoEdit.old.profit, base.old.profit);
+  assert.equal(afterTcoEdit.haha.profit, base.haha.profit);
+  assert.equal(afterTcoEdit.invest.delta, base.invest.delta);
+  assert.equal(afterTcoEdit.finance.incrementalPayback, base.finance.incrementalPayback);
+  assert.ok(afterTcoEdit.tco.laborSavingsMo > base.tco.laborSavingsMo);
 
-  // Switching from T1 to T4 (2-Machine Bank) increases traditional TCO defaults.
+  // Switching from T1 to T4 (2-Machine Bank) updates Section D TCO defaults without touching Section A maintenance.
   p.machine.type = 'T4';
   ctx.syncTcoBase(p, true);
-  assert.equal(p.tco.oldMaint, 110);
-  assert.equal(p.baseline.maintenance, 110);
-  assert.equal(p.tco.oldElec, 45);
-  assert.equal(p.tco.oldVisits, 9);
+  assert.equal(p.tco.oldMaint, 115);
+  assert.equal(p.baseline.maintenance, 50);
+  assert.equal(p.tco.oldElec, 50);
 });
 
 test('wheel-style order steps stay integer and recalculate Actual AOV', () => {
@@ -615,14 +614,15 @@ test('Step 2 renders four direct percentage cards without 3-state toggles and sh
   assert.match(page, /data-bind="baseline\.readerFee"[^>]*value="9.95"/);
   assert.match(page, /data-bind="baseline\.platform"[^>]*value="15"/);
   assert.match(page, /data-bind="baseline\.other"[^>]*value="50"/);
-  assert.match(page, /data-bind="baseline\.maintenance"[^>]*value="75"/);
-  assert.match(page, /data-out-html="tcoModeBanner"/);
+  assert.match(page, /data-bind="baseline\.maintenance"[^>]*value="50"/);
+  assert.doesNotMatch(page, /tcoModeBanner|switchToTcoDetail/);
   assert.match(page, /data-out-html="tcoHighlights"/);
   assert.match(page, /data-out-html="tcoCompareTable"/);
   assert.match(page, /haha-cost-group fixed-group/);
   assert.match(page, /haha-cost-group var-group/);
   assert.match(page, /data-bind="tco\.hahaElec"/);
   assert.match(page, /class="tco-drawer"/);
+  assert.match(page, /<span class="step-tag">F<\/span>/);
 });
 
 test('report uses T1 percentage growth and finance investment payback labels', () => {

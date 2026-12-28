@@ -73,7 +73,6 @@ function syncOutputs() {
           model: m.invest.recModelName
         }),
       oldSiteFee: money(m.old.siteFee, 2) + t('common.perMonth'),
-      oldTcoLinkedTotal: money(m.tco.old.labor + m.tco.old.loss + m.tco.old.elec, 0) + t('common.perMonth'),
       tcoPresetNote: t('s2.tcoPresetNote', { code: tr.type.code, name: locText(tr.type.name, lang) }),
       siteFormulaCur: t('s2.formulaCur', {
         sales: money(m.old.sales, 0),
@@ -143,10 +142,6 @@ function syncOutputs() {
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
     if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
-    const oldMaintA = $('[data-bind="baseline.maintenance"]');
-    if (oldMaintA && document.activeElement !== oldMaintA) oldMaintA.value = m.tco.old.maint;
-    const oldMaintC = $('[data-bind="tco.oldMaint"]');
-    if (oldMaintC && document.activeElement !== oldMaintC) oldMaintC.value = m.tco.old.maint;
 
     /* Mutually exclusive visibility flags */
     const flags = {
@@ -181,22 +176,29 @@ function syncOutputs() {
       if (rec) rec.classList.toggle('hidden', id !== m.invest.recModelId);
     });
 
-    /* Section C: Accounting Parity Banner, TCO Highlights & Side-by-Side TCO Table */
-    const tco = m.tco;
-    const tcoBannerHost = $('[data-out-html="tcoModeBanner"]');
-    if (tcoBannerHost) {
-      if (tco.linkedToPnl) {
-        tcoBannerHost.innerHTML = `<div class="tco-banner linked"><div><strong>${esc(t('s2.tcoModeLinkedTitle'))}</strong><span>${esc(t('s2.tcoModeLinkedDesc'))}</span></div></div>`;
-      } else {
-        tcoBannerHost.innerHTML = `<div class="tco-banner ref"><div><strong>${esc(t('s2.tcoModeRefTitle'))}</strong><span>${esc(t('s2.tcoModeRefDesc'))}</span></div><button type="button" class="button button-outline button-small" data-action="switchToTcoDetail">${esc(t('s2.tcoSwitchDetailBtn'))}</button></div>`;
-      }
+    /* Section C: HAHA Monthly P&L Cost Summary */
+    const costHost = $('[data-out-html="costBreakdown"]');
+    if (costHost) {
+      const fixedPill = `<span class="tco-inline-pill fixed">${esc(t('s2.tcoPillFixed'))}</span>`;
+      const varPill = `<span class="tco-inline-pill var">${esc(t('s2.tcoPillVar'))}</span>`;
+      const rows = [
+        [esc(t('s2.costProjectedSales')), m.haha.sales, true],
+        [esc(t('s2.costProduct')) + ' ' + varPill, m.haha.cogs, false],
+        [esc(t('s2.costLocation')), m.haha.siteFee, false],
+        [esc(t('s2.costProcessing')) + ' ' + fixedPill, m.haha.processing, false],
+        [esc(t('s2.costSoftware')) + ' ' + fixedPill, m.haha.software, false],
+        [esc(t('s2.costOther')) + ' ' + varPill, m.haha.otherCost, false]
+      ];
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([labelHtml, value, isRev]) => `<tr><td>${labelHtml}</td><td class="r">${isRev ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
+    /* Section D: Independent Operational TCO Comparison (Does NOT modify Net Profit) */
+    const tco = m.tco;
     const tcoKpiHost = $('[data-out-html="tcoHighlights"]');
     if (tcoKpiHost) {
       const laborSav = tco.laborSavingsMo;
       const maintElecSav = tco.maintElecSavingsMo;
-      const lossDiff = tco.lossDeltaMo;
+      const opexSav = -tco.opexDeltaMo;
       tcoKpiHost.innerHTML = `
         <div class="tco-kpi-card dark">
           <span>${esc(t('s2.tcoKpiLabor'))}</span>
@@ -209,9 +211,9 @@ function syncOutputs() {
           <small>${esc(t('s2.tcoKpiPair', { old: money(tco.old.maintElec, 0), haha: money(tco.haha.maintElec, 0) }))}</small>
         </div>
         <div class="tco-kpi-card">
-          <span>${esc(t('s2.tcoKpiLoss'))}</span>
-          <strong class="${lossDiff <= 0 ? 'pos' : ''}">${signedMoney(lossDiff, 0)}${esc(t('common.perMonth'))}</strong>
-          <small>${esc(t('s2.tcoKpiPair', { old: money(tco.old.loss, 0), haha: money(tco.haha.loss, 0) }))}</small>
+          <span>${esc(t('s2.tcoKpiNet'))}</span>
+          <strong class="${m.hasData ? (opexSav >= 0 ? 'pos' : 'neg') : ''}">${m.hasData ? signedMoney(tco.opexDeltaMo, 0) + esc(t('common.perMonth')) : '—'}</strong>
+          <small>${m.hasData ? esc(t('s2.tcoKpiPair', { old: money(tco.old.totalOpex, 0), haha: money(tco.haha.totalOpex, 0) })) : '—'}</small>
         </div>
       `;
     }
@@ -226,7 +228,6 @@ function syncOutputs() {
       const lossDelta = tco.haha.loss - tco.old.loss;
       const meDelta = tco.haha.maintElec - tco.old.maintElec;
       const techDelta = tco.haha.standardFees - tco.old.payTech;
-      const otherDelta = tco.haha.other - tco.old.other;
       tcoTblHost.innerHTML = `
         <table class="table tco-table">
           <thead>
@@ -246,8 +247,8 @@ function syncOutputs() {
             </tr>
             <tr>
               <td><strong>${esc(t('s2.tcoRowLoss'))}</strong><small class="tco-row-sub">${esc(t('s2.tcoRowLossSub'))}</small></td>
-              <td class="r">${m.hasData ? money(tco.old.loss, 0) : '—'}</td>
-              <td class="r">${m.hasData ? money(tco.haha.loss, 0) : '—'}</td>
+              <td class="r">${m.hasData ? `${money(tco.old.loss, 0)} <span class="tco-pct">(${nf(tco.old.lossPct, 1)}%)</span>` : '—'}</td>
+              <td class="r">${m.hasData ? `${money(tco.haha.loss, 0)} <span class="tco-pct">(${nf(tco.haha.lossPct, 1)}%)</span>` : '—'}</td>
               ${m.hasData ? deltaCell(lossDelta) : '<td class="r">—</td>'}
             </tr>
             <tr>
@@ -262,12 +263,6 @@ function syncOutputs() {
               <td class="r">${m.hasData ? money(tco.haha.standardFees, 0) : '—'}</td>
               ${m.hasData ? deltaCell(techDelta) : '<td class="r">—</td>'}
             </tr>
-            <tr>
-              <td><strong>${esc(t('s2.tcoRowOther'))}</strong><small class="tco-row-sub">${esc(t('s2.tcoRowOtherSub'))}</small></td>
-              <td class="r">${money(tco.old.other, 0)}</td>
-              <td class="r">${money(tco.haha.other, 0)}</td>
-              ${deltaCell(otherDelta)}
-            </tr>
             <tr class="total">
               <td>${esc(t('s2.tcoRowTotal'))}</td>
               <td class="r">${m.hasData ? money(tco.old.totalOpex, 0) : '—'}</td>
@@ -277,22 +272,6 @@ function syncOutputs() {
           </tbody>
         </table>
       `;
-    }
-
-    const costHost = $('[data-out-html="costBreakdown"]');
-    if (costHost) {
-      const fixedPill = `<span class="tco-inline-pill fixed">${esc(t('s2.tcoPillFixed'))}</span>`;
-      const varPill = `<span class="tco-inline-pill var">${esc(t('s2.tcoPillVar'))}</span>`;
-      const otherLabel = tco.linkedToPnl ? t('s2.costOtherLinked') : t('s2.costOther');
-      const rows = [
-        [esc(t('s2.costProjectedSales')), m.haha.sales, true],
-        [esc(t('s2.costProduct')) + ' ' + varPill, m.haha.cogs, false],
-        [esc(t('s2.costLocation')), m.haha.siteFee, false],
-        [esc(t('s2.costProcessing')) + ' ' + fixedPill, m.haha.processing, false],
-        [esc(t('s2.costSoftware')) + ' ' + fixedPill, m.haha.software, false],
-        [esc(otherLabel) + ' ' + varPill, m.haha.otherCost, false]
-      ];
-      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([labelHtml, value, isRev]) => `<tr><td>${labelHtml}</td><td class="r">${isRev ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
     /* Comparison table */

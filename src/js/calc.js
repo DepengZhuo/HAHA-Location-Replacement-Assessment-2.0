@@ -177,11 +177,8 @@ function compute(p) {
     processing: oldSales * clamp(num(b.cashlessShare), 0, 100) / 100 * clamp(num(b.cardFee), 0, 100) / 100,
     reader: Math.max(0, num(b.readerFee)),
     platform: Math.max(0, num(b.platform)),
-    maintenance: oldMaintTco,
-    electricity: oldElecTco,
-    labor: oldLabor,
-    loss: oldLoss,
-    other: Math.max(0, num(b.other))
+    other: Math.max(0, num(b.other)),
+    maintenance: Math.max(0, num(b.maintenance))
   };
 
   let oldProfitCalc = 0;
@@ -196,13 +193,13 @@ function compute(p) {
   } else if (b.profitMode === 'detail') {
     const detailInputsComplete = within(b.cogsRate, 0, 100) && within(b.cashlessShare, 0, 100) &&
       within(b.cardFee, 0, 100) && within(b.readerFee, 0, Infinity) && within(b.platform, 0, Infinity) &&
-      within(b.other, 0, Infinity) &&
+      within(b.other, 0, Infinity) && within(b.maintenance, 0, Infinity) &&
       ['share', 'rent', 'combo', 'none'].includes(p.site.deal) &&
       ((p.site.deal !== 'share' && p.site.deal !== 'combo') || within(p.site.share, 0, 100)) &&
       ((p.site.deal !== 'rent' && p.site.deal !== 'combo') || within(p.site.rent, 0, Infinity));
     profitComplete = detailInputsComplete;
     oldCostCalc = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader +
-      oldDetail.platform + oldDetail.maintenance + oldDetail.electricity + oldDetail.labor + oldDetail.loss + oldDetail.other;
+      oldDetail.platform + oldDetail.other + oldDetail.maintenance;
     oldProfitCalc = oldSales - oldCostCalc;
   } else if (b.profitMode === 'margin') {
     profitComplete = within(b.estMarginPct, 0, 100);
@@ -211,7 +208,6 @@ function compute(p) {
   } else {
     profitComplete = false;
   }
-  const tcoLinkedToPnl = b.profitMode === 'detail';
   const oldProfit = profitComplete ? oldProfitCalc : null;
   const oldCost = profitComplete ? oldCostCalc : null;
   const oldMargin = profitComplete && oldSales > 0 ? (oldProfitCalc / oldSales) * 100 : null;
@@ -268,8 +264,6 @@ function compute(p) {
     (hahaVisits + hahaServiceCalls) * tripCost +
     hahaServiceCalls * (hahaRepairMin / 60) * techWage;
   const hahaLaborHours = hahaVisits * (hahaRestockMin / 60) + hahaServiceCalls * (hahaRepairMin / 60);
-  const hahaStaleRatePct = clamp(num(tcoCfg.hahaStaleRate), 0, 100);
-  const hahaStaleLoss = hahaSales * (hahaStaleRatePct / 100) * (cogsRate / 100);
   const hahaElecTco = Math.max(0, num(tcoCfg.hahaElec));
 
   const hahaCogs = hahaSales * cogsRate / 100;
@@ -280,61 +274,57 @@ function compute(p) {
   const hahaShrinkage = hahaSales * shrinkRate / 100;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const extraCostTotal = extraCosts.reduce((sum, item) => sum + Math.max(0, num(item && item.amount)), 0);
-  const hahaTcoExtraFixed = tcoLinkedToPnl ? (hahaLabor + hahaElecTco) : 0;
-  const hahaTcoExtraVarLoss = tcoLinkedToPnl ? hahaStaleLoss : 0;
   const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) +
-    Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal + hahaTcoExtraFixed;
+    Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
   const hahaAi = hahaMonthlyOrders * aiPerOrder;
   // HAHA Standard Fixed / Protocol 5 Fees: Processing + AI + SaaS + SIM + POS
   const hahaSoftware = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + hahaAi;
   const hahaStandardFees = hahaProcessing + hahaSoftware;
-  const hahaOtherCost = hahaShrinkage + hahaTcoExtraVarLoss + Math.max(0, num(h.maintenance)) +
-    Math.max(0, num(h.other)) + extraCostTotal + hahaTcoExtraFixed;
+  const hahaOtherCost = hahaShrinkage + Math.max(0, num(h.maintenance)) +
+    Math.max(0, num(h.other)) + extraCostTotal;
 
-  const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaTcoExtraVarLoss + hahaFixed + hahaAi;
+  const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaFixed + hahaAi;
   const hahaProfit = hahaSales - hahaCost;
   const hahaMargin = hahaSales > 0 ? (hahaProfit / hahaSales) * 100 : 0;
 
-  const staleVarRate = tcoLinkedToPnl ? (hahaStaleRatePct * cogsRate / 100) : 0;
-  const varRateSum = (cogsRate + hahaTerms.share + procRate + shrinkRate + staleVarRate) / 100;
+  const varRateSum = (cogsRate + hahaTerms.share + procRate + shrinkRate) / 100;
   const fixedTotal = hahaFixed + hahaRent;
   const zeroGrowthProfit = oldSales - (oldSales * varRateSum) - fixedTotal - (oldMonthlyOrders * aiPerOrder);
 
-  // Side-by-Side Operational TCO Comparison (always computed cleanly for C section & Report)
+  // Independent Operational TCO Comparison (Section D & Report — does NOT modify A/C/F Net Profit)
   const oldPayTech = oldDetail.processing + oldDetail.reader + oldDetail.platform;
-  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec + oldPayTech + oldDetail.other;
-  const hahaTotalLossTco = hahaShrinkage + hahaStaleLoss;
+  const oldLossPct = oldSales > 0 ? (oldLoss / oldSales) * 100 : 0;
+  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec + oldPayTech;
+  const hahaTotalLossTco = hahaShrinkage;
+  const hahaLossPct = hahaSales > 0 ? (hahaTotalLossTco / hahaSales) * 100 : shrinkRate;
   const hahaMaintElecTco = Math.max(0, num(h.maintenance)) + hahaElecTco;
-  const hahaOtherTco = Math.max(0, num(h.other)) + extraCostTotal;
-  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco + hahaStandardFees + hahaOtherTco;
+  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco + hahaStandardFees;
   const tcoSummary = {
-    linkedToPnl: tcoLinkedToPnl,
     old: {
       labor: oldLabor,
       laborHours: oldLaborHours,
       loss: oldLoss,
+      lossPct: oldLossPct,
       jamLoss: oldJamLoss,
       staleLoss: oldStaleLoss,
       maint: oldMaintTco,
       elec: oldElecTco,
       maintElec: oldMaintElec,
       payTech: oldPayTech,
-      other: oldDetail.other,
       totalOpex: oldTotalOpexTco
     },
     haha: {
       labor: hahaLabor,
       laborHours: hahaLaborHours,
       loss: hahaTotalLossTco,
+      lossPct: hahaLossPct,
       shrinkage: hahaShrinkage,
-      staleLoss: hahaStaleLoss,
       maint: Math.max(0, num(h.maintenance)),
       elec: hahaElecTco,
       maintElec: hahaMaintElecTco,
       standardFees: hahaStandardFees,
       processing: hahaProcessing,
       software: hahaSoftware,
-      other: hahaOtherTco,
       totalOpex: hahaTotalOpexTco
     },
     laborSavingsMo: oldLabor - hahaLabor,
@@ -543,7 +533,6 @@ function syncTcoBase(p, force) {
   const base = getTypeTcoBase(typeId);
   if (!p.tco || force || p.tco._baseType !== typeId) {
     p.tco = Object.assign({ _baseType: typeId, custom: false }, base);
-    p.baseline.maintenance = base.oldMaint;
     return true;
   }
   return false;
