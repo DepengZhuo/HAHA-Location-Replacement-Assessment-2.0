@@ -1108,6 +1108,18 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   color: var(--muted-2);
   font-weight: 600;
 }
+.tco-fml-list {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tco-fml-line {
+  font-size: 11px;
+  color: var(--muted-2);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
 .tco-kpi-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

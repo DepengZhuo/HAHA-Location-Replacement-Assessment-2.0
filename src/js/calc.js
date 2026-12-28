@@ -331,7 +331,34 @@ function compute(p) {
     laborHoursSavedYr: Math.max(0, (oldLaborHours - hahaLaborHours) * 12),
     maintElecSavingsMo: oldMaintElec - hahaMaintElecTco,
     lossDeltaMo: hahaTotalLossTco - oldLoss,
-    opexDeltaMo: hahaTotalOpexTco - oldTotalOpexTco
+    opexDeltaMo: hahaTotalOpexTco - oldTotalOpexTco,
+    inputs: {
+      routeWage,
+      techWage,
+      tripCost,
+      oldVisits,
+      oldRestockMin,
+      oldCashMin,
+      oldServiceCalls,
+      oldRepairMin,
+      oldJamRate: clamp(num(tcoCfg.oldJamRate), 0, 100),
+      oldStaleRate: clamp(num(tcoCfg.oldStaleRate), 0, 100),
+      oldCogsRate: clamp(num(b.cogsRate), 0, 100),
+      oldCashlessShare: clamp(num(b.cashlessShare), 0, 100),
+      oldCardFee: clamp(num(b.cardFee), 0, 100),
+      oldReaderFee: Math.max(0, num(b.readerFee)),
+      oldPlatformFee: Math.max(0, num(b.platform)),
+      hahaVisits,
+      hahaRestockMin,
+      hahaServiceCalls,
+      hahaRepairMin,
+      hahaShrinkRate: shrinkRate,
+      hahaProcRate: procRate,
+      hahaAiPerOrder: aiPerOrder,
+      hahaSaas: Math.max(0, num(h.saas)),
+      hahaSim: Math.max(0, num(h.sim)),
+      hahaPos: Math.max(0, num(h.pos))
+    }
   };
 
   /* 6. Model Recommendation (Daily Orders + Frozen Machine Type) & Net Investment */
