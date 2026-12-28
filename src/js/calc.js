@@ -159,10 +159,11 @@ function compute(p) {
   const oldCashMin = hasCash ? Math.max(0, num(tcoCfg.oldCashMin)) : 0;
   const oldServiceCalls = Math.max(0, num(tcoCfg.oldServiceCalls));
   const oldRepairMin = Math.max(0, num(tcoCfg.oldRepairMin));
-  const oldLabor = oldVisits * (oldRestockMin / 60) * routeWage +
-    oldVisits * (oldCashMin / 60) * routeWage +
-    (oldVisits + oldServiceCalls) * tripCost +
-    oldServiceCalls * (oldRepairMin / 60) * techWage;
+  const oldRestockCost = oldVisits * (oldRestockMin / 60) * routeWage;
+  const oldCashCost = oldVisits * (oldCashMin / 60) * routeWage;
+  const oldTripCost = (oldVisits + oldServiceCalls) * tripCost;
+  const oldRepairCost = oldServiceCalls * (oldRepairMin / 60) * techWage;
+  const oldLabor = oldRestockCost + oldCashCost + oldTripCost + oldRepairCost;
   const oldLaborHours = oldVisits * ((oldRestockMin + oldCashMin) / 60) + oldServiceCalls * (oldRepairMin / 60);
   const oldJamLoss = oldSales * clamp(num(tcoCfg.oldJamRate), 0, 100) / 100;
   const oldStaleLoss = oldSales * clamp(num(tcoCfg.oldStaleRate), 0, 100) / 100 * clamp(num(b.cogsRate), 0, 100) / 100;
@@ -260,9 +261,10 @@ function compute(p) {
   const hahaRestockMin = Math.max(0, num(tcoCfg.hahaRestockMin));
   const hahaServiceCalls = Math.max(0, num(tcoCfg.hahaServiceCalls));
   const hahaRepairMin = Math.max(0, num(tcoCfg.hahaRepairMin));
-  const hahaLabor = hahaVisits * (hahaRestockMin / 60) * routeWage +
-    (hahaVisits + hahaServiceCalls) * tripCost +
-    hahaServiceCalls * (hahaRepairMin / 60) * techWage;
+  const hahaRestockCost = hahaVisits * (hahaRestockMin / 60) * routeWage;
+  const hahaTripCost = (hahaVisits + hahaServiceCalls) * tripCost;
+  const hahaRepairCost = hahaServiceCalls * (hahaRepairMin / 60) * techWage;
+  const hahaLabor = hahaRestockCost + hahaTripCost + hahaRepairCost;
   const hahaLaborHours = hahaVisits * (hahaRestockMin / 60) + hahaServiceCalls * (hahaRepairMin / 60);
   const hahaElecTco = Math.max(0, num(tcoCfg.hahaElec));
 
@@ -291,18 +293,24 @@ function compute(p) {
   const fixedTotal = hahaFixed + hahaRent;
   const zeroGrowthProfit = oldSales - (oldSales * varRateSum) - fixedTotal - (oldMonthlyOrders * aiPerOrder);
 
-  // Independent Operational TCO Comparison (Section D & Report — does NOT modify A/C/F Net Profit)
-  const oldPayTech = oldDetail.processing + oldDetail.reader + oldDetail.platform;
+  // Independent Field Operational TCO Comparison — Plan A (3 pure field-opex buckets:
+  // ① Restocking & Repair Labor, ② Shrinkage/Jam/Spoilage, ③ Maintenance & Electricity).
+  // Does NOT double-count Section C's 5 Fixed Protocol Fees and does NOT modify A/C/F Net Profit.
   const oldLossPct = oldSales > 0 ? (oldLoss / oldSales) * 100 : 0;
-  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec + oldPayTech;
+  const oldTotalOpexTco = oldLabor + oldLoss + oldMaintElec;
   const hahaTotalLossTco = hahaShrinkage;
   const hahaLossPct = hahaSales > 0 ? (hahaTotalLossTco / hahaSales) * 100 : shrinkRate;
   const hahaMaintElecTco = Math.max(0, num(h.maintenance)) + hahaElecTco;
-  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco + hahaStandardFees;
+  const hahaTotalOpexTco = hahaLabor + hahaTotalLossTco + hahaMaintElecTco;
+  const opexSavingsMo = oldTotalOpexTco - hahaTotalOpexTco;
   const tcoSummary = {
     old: {
       labor: oldLabor,
       laborHours: oldLaborHours,
+      restockCost: oldRestockCost,
+      cashCost: oldCashCost,
+      tripCost: oldTripCost,
+      repairCost: oldRepairCost,
       loss: oldLoss,
       lossPct: oldLossPct,
       jamLoss: oldJamLoss,
@@ -310,12 +318,14 @@ function compute(p) {
       maint: oldMaintTco,
       elec: oldElecTco,
       maintElec: oldMaintElec,
-      payTech: oldPayTech,
       totalOpex: oldTotalOpexTco
     },
     haha: {
       labor: hahaLabor,
       laborHours: hahaLaborHours,
+      restockCost: hahaRestockCost,
+      tripCost: hahaTripCost,
+      repairCost: hahaRepairCost,
       loss: hahaTotalLossTco,
       lossPct: hahaLossPct,
       shrinkage: hahaShrinkage,
@@ -332,6 +342,8 @@ function compute(p) {
     maintElecSavingsMo: oldMaintElec - hahaMaintElecTco,
     lossDeltaMo: hahaTotalLossTco - oldLoss,
     opexDeltaMo: hahaTotalOpexTco - oldTotalOpexTco,
+    opexSavingsMo,
+    annualOpexSavings: opexSavingsMo * 12,
     inputs: {
       routeWage,
       techWage,
@@ -344,20 +356,11 @@ function compute(p) {
       oldJamRate: clamp(num(tcoCfg.oldJamRate), 0, 100),
       oldStaleRate: clamp(num(tcoCfg.oldStaleRate), 0, 100),
       oldCogsRate: clamp(num(b.cogsRate), 0, 100),
-      oldCashlessShare: clamp(num(b.cashlessShare), 0, 100),
-      oldCardFee: clamp(num(b.cardFee), 0, 100),
-      oldReaderFee: Math.max(0, num(b.readerFee)),
-      oldPlatformFee: Math.max(0, num(b.platform)),
       hahaVisits,
       hahaRestockMin,
       hahaServiceCalls,
       hahaRepairMin,
-      hahaShrinkRate: shrinkRate,
-      hahaProcRate: procRate,
-      hahaAiPerOrder: aiPerOrder,
-      hahaSaas: Math.max(0, num(h.saas)),
-      hahaSim: Math.max(0, num(h.sim)),
-      hahaPos: Math.max(0, num(h.pos))
+      hahaShrinkRate: shrinkRate
     }
   };
 

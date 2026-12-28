@@ -218,6 +218,7 @@ const app = {
   projects: loadSavedProjects(),
   activeId: safeStorage.get(ACTIVE_KEY) || null,
   search: '',
+  openPanels: {},
   storageError: !storageStatus.available
 };
 

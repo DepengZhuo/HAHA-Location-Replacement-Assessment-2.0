@@ -173,6 +173,7 @@ document.addEventListener('click', e => {
     const p = getActiveProject();
     if (p) {
       syncTcoBase(p, true);
+      if (app.openPanels) app.openPanels.tcoDrawer = true;
       p.updatedAt = new Date().toISOString();
       saveState();
       mountView();
@@ -182,6 +183,7 @@ document.addEventListener('click', e => {
     if (p) {
       if (!Array.isArray(p.haha.extraCosts)) p.haha.extraCosts = [];
       p.haha.extraCosts.push({ name: '', amount: 0 });
+      if (app.openPanels) app.openPanels.hahaVar = true;
       p.updatedAt = new Date().toISOString();
       saveState();
       mountView();
@@ -191,6 +193,7 @@ document.addEventListener('click', e => {
     const index = Number(act.dataset.index);
     if (p && Array.isArray(p.haha.extraCosts) && Number.isInteger(index) && index >= 0 && index < p.haha.extraCosts.length) {
       p.haha.extraCosts.splice(index, 1);
+      if (app.openPanels) app.openPanels.hahaVar = true;
       p.updatedAt = new Date().toISOString();
       saveState();
       mountView();
@@ -379,6 +382,14 @@ document.addEventListener('wheel', e => {
   saveState();
   syncOutputs();
 }, { passive: false });
+
+/* Track collapsible <details data-panel-id> open state across view refreshes */
+document.addEventListener('toggle', e => {
+  const el = e.target;
+  if (el && el.tagName === 'DETAILS' && el.dataset && el.dataset.panelId && app.openPanels) {
+    app.openPanels[el.dataset.panelId] = !!el.open;
+  }
+}, true);
 
 /* Escape key closes modal */
 document.addEventListener('keydown', e => {

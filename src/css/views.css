@@ -1217,8 +1217,8 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 .haha-cost-group {
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 15px 16px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
 }
 .haha-cost-group.fixed-group {
   background: #fafaf8;
@@ -1230,10 +1230,25 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 .cost-group-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background .14s ease;
+}
+.cost-group-head::-webkit-details-marker,
+.tco-drawer-summary::-webkit-details-marker {
+  display: none;
+}
+.cost-group-head:hover {
+  background: rgba(0, 0, 0, .025);
+}
+.cost-group-title {
+  min-width: 0;
+  flex: 1 1 220px;
 }
 .cost-group-head strong {
   display: block;
@@ -1245,6 +1260,42 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   margin: 2px 0 0;
   font-size: 12px;
   color: var(--muted);
+}
+.cost-group-right,
+.tco-drawer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cost-group-subtotal {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+}
+.cost-group-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+}
+.collapse-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: #ffffff;
+  color: var(--black);
+  transition: transform .18s ease, background .14s ease;
+}
+details[open] > summary .collapse-chevron {
+  transform: rotate(180deg);
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
 }
 .cost-group-badge {
   display: inline-flex;
@@ -1283,6 +1334,10 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   font-size: 13px;
   font-weight: 800;
   color: var(--black);
+  user-select: none;
+}
+.tco-drawer-summary:hover {
+  background: rgba(0, 0, 0, .025);
 }
 .tco-drawer-summary small {
   font-size: 11.5px;

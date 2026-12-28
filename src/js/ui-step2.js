@@ -218,56 +218,68 @@ function renderStep2(p) {
 
             <div class="divider"></div>
 
-            <!-- Group 1: HAHA Fixed / Standard Protocol Fees (5 Items) -->
-            <div class="haha-cost-group fixed-group">
-              <div class="cost-group-head">
-                <div>
+            <!-- Group 1: HAHA Fixed / Standard Protocol Fees (5 Items) — Collapsible -->
+            <details class="haha-cost-group fixed-group" data-panel-id="hahaFixed"${(app.openPanels && app.openPanels.hahaFixed) ? ' open' : ''}>
+              <summary class="cost-group-head">
+                <div class="cost-group-title">
                   <strong>${esc(t('s2.tcoFixedGroup'))}</strong>
                   <p>${esc(t('s2.tcoFixedGroupSub'))}</p>
                 </div>
-                <span class="cost-group-badge fixed">${esc(t('s2.tcoFixedBadge'))}</span>
+                <div class="cost-group-right">
+                  <span class="cost-group-subtotal" data-out="hahaFixedSubtotal">—</span>
+                  <span class="cost-group-badge fixed">${esc(t('s2.tcoFixedBadge'))}</span>
+                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+                </div>
+              </summary>
+              <div class="cost-group-body">
+                <div class="form-grid-3">
+                  <div class="field"><label>${esc(t('s2.proc'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.05" data-bind="haha.processing" value="${esc(h.processing)}"><span class="unit">%</span></div></div>
+                  <div class="field"><label>${esc(t('s2.aiFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="haha.aiPerOrder" value="${esc(h.aiPerOrder)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.saas'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.saas" value="${esc(h.saas)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.sim'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.sim" value="${esc(h.sim)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.pos'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.pos" value="${esc(h.pos)}"></div></div>
+                </div>
               </div>
-              <div class="form-grid-3">
-                <div class="field"><label>${esc(t('s2.proc'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.05" data-bind="haha.processing" value="${esc(h.processing)}"><span class="unit">%</span></div></div>
-                <div class="field"><label>${esc(t('s2.aiFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="haha.aiPerOrder" value="${esc(h.aiPerOrder)}"></div></div>
-                <div class="field"><label>${esc(t('s2.saas'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.saas" value="${esc(h.saas)}"></div></div>
-                <div class="field"><label>${esc(t('s2.sim'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.sim" value="${esc(h.sim)}"></div></div>
-                <div class="field"><label>${esc(t('s2.pos'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.pos" value="${esc(h.pos)}"></div></div>
-              </div>
-            </div>
+            </details>
 
-            <!-- Group 2: Variable / Site-Dependent Estimates -->
-            <div class="haha-cost-group var-group">
-              <div class="cost-group-head">
-                <div>
+            <!-- Group 2: Variable / Site-Dependent Estimates — Collapsible -->
+            <details class="haha-cost-group var-group" data-panel-id="hahaVar"${(app.openPanels && app.openPanels.hahaVar) ? ' open' : ''}>
+              <summary class="cost-group-head">
+                <div class="cost-group-title">
                   <strong>${esc(t('s2.tcoVarGroup'))}</strong>
                   <p>${esc(t('s2.tcoVarGroupSub'))}</p>
                 </div>
-                <span class="cost-group-badge var">${esc(t('s2.tcoVarBadge'))}</span>
+                <div class="cost-group-right">
+                  <span class="cost-group-subtotal" data-out="hahaVarSubtotal">—</span>
+                  <span class="cost-group-badge var">${esc(t('s2.tcoVarBadge'))}</span>
+                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+                </div>
+              </summary>
+              <div class="cost-group-body">
+                <div class="form-grid">
+                  <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
+                  <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
+                  <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
+                </div>
+                <div class="extra-costs-wrap">
+                  <div class="extra-costs-head"><strong>${esc(t('s2.additionalCosts'))}</strong><button type="button" class="button button-outline button-small" data-action="addExtraCost">${esc(t('s2.addCost'))}</button></div>
+                  ${extraCosts.map((item, index) => `
+                    <div class="extra-cost-row">
+                      <div class="field"><label>${esc(t('s2.costName'))}</label><input type="text" data-bind="haha.extraCosts.${index}.name" value="${esc(item.name)}" placeholder="${esc(t('s2.costNamePlaceholder'))}"></div>
+                      <div class="field"><label>${esc(t('s2.monthlyAmount'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.extraCosts.${index}.amount" value="${esc(item.amount)}"></div></div>
+                      <button type="button" class="button button-danger button-small" data-action="removeExtraCost" data-index="${index}">${esc(t('s2.removeCost'))}</button>
+                    </div>
+                  `).join('')}
+                </div>
               </div>
-              <div class="form-grid">
-                <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
-                <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
-                <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
-                <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
-              </div>
-              <div class="extra-costs-wrap">
-                <div class="extra-costs-head"><strong>${esc(t('s2.additionalCosts'))}</strong><button type="button" class="button button-outline button-small" data-action="addExtraCost">${esc(t('s2.addCost'))}</button></div>
-                ${extraCosts.map((item, index) => `
-                  <div class="extra-cost-row">
-                    <div class="field"><label>${esc(t('s2.costName'))}</label><input type="text" data-bind="haha.extraCosts.${index}.name" value="${esc(item.name)}" placeholder="${esc(t('s2.costNamePlaceholder'))}"></div>
-                    <div class="field"><label>${esc(t('s2.monthlyAmount'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.extraCosts.${index}.amount" value="${esc(item.amount)}"></div></div>
-                    <button type="button" class="button button-danger button-small" data-action="removeExtraCost" data-index="${index}">${esc(t('s2.removeCost'))}</button>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
+            </details>
 
             ${calcLogic('s2.logicCosts')}
           </div>
         </div>
 
-        <!-- CARD D: Independent Monthly Operational TCO Comparison -->
+        <!-- CARD D: Independent Monthly Field Operational TCO Comparison (Plan A) -->
         <div class="panel">
           <div class="panel-head">
             <div><h3>${esc(t('s2.secTco'))}</h3><p>${esc(t('s2.secTcoD'))}</p></div>
@@ -277,7 +289,7 @@ function renderStep2(p) {
             <!-- 3-KPI Operational TCO Highlight Strip -->
             <div class="tco-kpi-strip" data-out-html="tcoHighlights"></div>
 
-            <!-- 4-Row Side-by-Side Operational TCO Comparison Table -->
+            <!-- 3-Row Side-by-Side Field Operational TCO Comparison Table -->
             <div class="tco-compare-wrap">
               <div class="tco-compare-head">
                 <strong>${esc(t('s2.tcoTableTitle'))}</strong>
@@ -289,10 +301,13 @@ function renderStep2(p) {
             <div class="tco-footnote">${esc(t('s2.tcoFootnote'))}</div>
 
             <!-- Collapsible TCO Labor / Loss / Power Assumptions Drawer -->
-            <details class="tco-drawer">
+            <details class="tco-drawer" data-panel-id="tcoDrawer"${(app.openPanels && app.openPanels.tcoDrawer) ? ' open' : ''}>
               <summary class="tco-drawer-summary">
                 <span>${esc(t('s2.tcoDrawerTitle'))}</span>
-                <small>${esc(t('s2.tcoDrawerSub'))}</small>
+                <span class="tco-drawer-right">
+                  <small>${esc(t('s2.tcoDrawerSub'))}</small>
+                  <span class="collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+                </span>
               </summary>
               <div class="tco-drawer-body">
                 <div class="tco-drawer-bar">

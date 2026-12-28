@@ -278,7 +278,7 @@ test('sample has complete 8-input defaults and the expected site fee', () => {
   closeTo(m.old.detail.processing, 62.475, 1e-9);
 });
 
-test('Section D operational TCO comparison stays completely independent of A/C/F Net Profit', () => {
+test('Section D field operational TCO (Plan A: 3 buckets) stays independent of A/C/F Net Profit', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const base = ctx.compute(p);
@@ -287,6 +287,8 @@ test('Section D operational TCO comparison stays completely independent of A/C/F
   closeTo(base.tco.haha.lossPct, 1.5, 1e-9);
   assert.ok(base.tco.old.lossPct > base.tco.haha.lossPct);
   assert.ok(base.tco.laborSavingsMo > 0);
+  assert.ok(base.tco.opexSavingsMo > 100);
+  closeTo(base.tco.annualOpexSavings, base.tco.opexSavingsMo * 12, 1e-9);
   assert.ok(base.tco.laborHoursSavedYr > 0);
 
   // Editing Section D TCO assumptions must NEVER alter A/C/F Net Profit or Payback.
@@ -618,8 +620,9 @@ test('Step 2 renders four direct percentage cards without 3-state toggles and sh
   assert.doesNotMatch(page, /tcoModeBanner|switchToTcoDetail/);
   assert.match(page, /data-out-html="tcoHighlights"/);
   assert.match(page, /data-out-html="tcoCompareTable"/);
-  assert.match(page, /haha-cost-group fixed-group/);
-  assert.match(page, /haha-cost-group var-group/);
+  assert.match(page, /<details class="haha-cost-group fixed-group"/);
+  assert.match(page, /<details class="haha-cost-group var-group"/);
+  assert.match(page, /class="collapse-chevron"/);
   assert.match(page, /data-bind="tco\.hahaElec"/);
   assert.match(page, /class="tco-drawer"/);
   assert.match(page, /<span class="step-tag">F<\/span>/);
@@ -669,7 +672,7 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.equal(count(/Total Estimated Sales Growth/g), 1);
   assert.match(report, /Estimated Growth Drivers/);
   assert.match(report, /Estimated Monthly Operating Costs/);
-  assert.match(report, /Operational TCO Comparison \(Traditional vs\. HAHA\)/);
+  assert.match(report, /Field Operational TCO Comparison \(Traditional vs\. HAHA\)/);
   assert.match(report, /Current vs\. Estimated Performance/);
   assert.match(report, /Estimated Performance Under Growth Scenarios/);
   assert.match(report, /Preset Source/);

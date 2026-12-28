@@ -135,7 +135,7 @@ function reportDocumentHtml(p, m) {
 
         <section class="rep-table-block">
           <h4 class="rep-table-title">${esc(t('rep.tcoTitle'))}</h4>
-          <div class="rep-table-sub">${esc(t('rep.tcoSubRef', { hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
+          <div class="rep-table-sub">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
           <table class="table rep-table">
             <thead>
               <tr>
@@ -149,7 +149,6 @@ function reportDocumentHtml(p, m) {
               <tr><td>${esc(t('s2.tcoRowLabor'))} (${nf(m.tco.old.laborHours, 1)}h → ${nf(m.tco.haha.laborHours, 1)}h)</td><td class="r">${money(m.tco.old.labor, 0)}</td><td class="r">${money(m.tco.haha.labor, 0)}</td><td class="r">${signedMoney(m.tco.haha.labor - m.tco.old.labor, 0)}</td></tr>
               <tr><td>${esc(t('s2.tcoRowLoss'))}</td><td class="r">${m.hasData ? `${money(m.tco.old.loss, 0)} (${nf(m.tco.old.lossPct, 1)}%)` : '—'}</td><td class="r">${m.hasData ? `${money(m.tco.haha.loss, 0)} (${nf(m.tco.haha.lossPct, 1)}%)` : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.lossDeltaMo, 0) : '—'}</td></tr>
               <tr><td>${esc(t('s2.tcoRowMaintElec'))}</td><td class="r">${money(m.tco.old.maintElec, 0)}</td><td class="r">${money(m.tco.haha.maintElec, 0)}</td><td class="r">${signedMoney(m.tco.haha.maintElec - m.tco.old.maintElec, 0)}</td></tr>
-              <tr><td>${esc(t('s2.tcoRowTech'))}</td><td class="r">${m.hasData ? money(m.tco.old.payTech, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.standardFees, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.haha.standardFees - m.tco.old.payTech, 0) : '—'}</td></tr>
               <tr class="total rep-emphasis"><td>${esc(t('s2.tcoRowTotal'))}</td><td class="r">${m.hasData ? money(m.tco.old.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.tco.opexDeltaMo, 0) : '—'}</td></tr>
             </tbody>
           </table>

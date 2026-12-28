@@ -73,6 +73,8 @@ function syncOutputs() {
           model: m.invest.recModelName
         }),
       oldSiteFee: money(m.old.siteFee, 2) + t('common.perMonth'),
+      hahaFixedSubtotal: m.hasData ? money(m.haha.standardFees, 0) + t('common.perMonth') : '—',
+      hahaVarSubtotal: m.hasData ? money(m.haha.cogs + m.haha.otherCost, 0) + t('common.perMonth') : '—',
       tcoPresetNote: t('s2.tcoPresetNote', { code: tr.type.code, name: locText(tr.type.name, lang) }),
       siteFormulaCur: t('s2.formulaCur', {
         sales: money(m.old.sales, 0),
@@ -192,15 +194,21 @@ function syncOutputs() {
       costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([labelHtml, value, isRev]) => `<tr><td>${labelHtml}</td><td class="r">${isRev ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
-    /* Section D: Independent Operational TCO Comparison (Does NOT modify Net Profit) */
+    /* Section D: Independent Field Operational TCO Comparison — Plan A (3 buckets) */
     const tco = m.tco;
     const tcoKpiHost = $('[data-out-html="tcoHighlights"]');
     if (tcoKpiHost) {
+      const totalSav = tco.opexSavingsMo;
+      const annualSav = tco.annualOpexSavings;
       const laborSav = tco.laborSavingsMo;
       const maintElecSav = tco.maintElecSavingsMo;
-      const opexSav = -tco.opexDeltaMo;
       tcoKpiHost.innerHTML = `
         <div class="tco-kpi-card dark">
+          <span>${esc(t('s2.tcoKpiTotalSave'))}</span>
+          <strong class="${m.hasData ? (totalSav >= 0 ? 'pos' : 'neg') : ''}">${m.hasData ? signedMoney(totalSav, 0) + esc(t('common.perMonth')) : '—'}</strong>
+          <small>${m.hasData ? esc(t('s2.tcoKpiAnnualSub', { yr: money(Math.max(0, annualSav), 0) })) : '—'}</small>
+        </div>
+        <div class="tco-kpi-card">
           <span>${esc(t('s2.tcoKpiLabor'))}</span>
           <strong class="${laborSav >= 0 ? 'pos' : 'neg'}">${signedMoney(laborSav, 0)}${esc(t('common.perMonth'))}</strong>
           <small>${esc(t('s2.tcoKpiLaborSub', { hrs: nf(tco.laborHoursSavedYr, 0) }))}</small>
@@ -209,11 +217,6 @@ function syncOutputs() {
           <span>${esc(t('s2.tcoKpiMaintElec'))}</span>
           <strong class="${maintElecSav >= 0 ? 'pos' : 'neg'}">${signedMoney(maintElecSav, 0)}${esc(t('common.perMonth'))}</strong>
           <small>${esc(t('s2.tcoKpiPair', { old: money(tco.old.maintElec, 0), haha: money(tco.haha.maintElec, 0) }))}</small>
-        </div>
-        <div class="tco-kpi-card">
-          <span>${esc(t('s2.tcoKpiNet'))}</span>
-          <strong class="${m.hasData ? (opexSav >= 0 ? 'pos' : 'neg') : ''}">${m.hasData ? signedMoney(tco.opexDeltaMo, 0) + esc(t('common.perMonth')) : '—'}</strong>
-          <small>${m.hasData ? esc(t('s2.tcoKpiPair', { old: money(tco.old.totalOpex, 0), haha: money(tco.haha.totalOpex, 0) })) : '—'}</small>
         </div>
       `;
     }
@@ -228,38 +231,34 @@ function syncOutputs() {
       const laborDelta = tco.haha.labor - tco.old.labor;
       const lossDelta = tco.haha.loss - tco.old.loss;
       const meDelta = tco.haha.maintElec - tco.old.maintElec;
-      const techDelta = tco.haha.standardFees - tco.old.payTech;
 
-      const f1Old = t('s2.tcoFml1Old', {
-        v: nf(inp.oldVisits, 1), rm: nf(inp.oldRestockMin, 0), cm: nf(inp.oldCashMin, 0),
-        rw: money(inp.routeWage, 0), trips: nf(inp.oldVisits + inp.oldServiceCalls, 1),
-        tc: money(inp.tripCost, 0), sc: nf(inp.oldServiceCalls, 1), repm: nf(inp.oldRepairMin, 0),
-        tw: money(inp.techWage, 0), hrs: nf(tco.old.laborHours, 1)
+      const f1Old = t(tco.old.cashCost > 0.01 ? 's2.tcoPlain1OldCash' : 's2.tcoPlain1OldNoCash', {
+        hrs: nf(tco.old.laborHours, 1),
+        restock: money(tco.old.restockCost, 0),
+        visits: nf(inp.oldVisits, 0),
+        cash: money(tco.old.cashCost, 0),
+        trip: money(tco.old.tripCost, 0),
+        repair: money(tco.old.repairCost, 0)
       });
-      const f1Haha = t('s2.tcoFml1Haha', {
-        v: nf(inp.hahaVisits, 1), rm: nf(inp.hahaRestockMin, 0),
-        rw: money(inp.routeWage, 0), trips: nf(inp.hahaVisits + inp.hahaServiceCalls, 1),
-        tc: money(inp.tripCost, 0), sc: nf(inp.hahaServiceCalls, 1), repm: nf(inp.hahaRepairMin, 0),
-        tw: money(inp.techWage, 0), hrs: nf(tco.haha.laborHours, 1)
+      const f1Haha = t('s2.tcoPlain1Haha', {
+        hrs: nf(tco.haha.laborHours, 1),
+        restock: money(tco.haha.restockCost, 0),
+        visits: nf(inp.hahaVisits, 0),
+        trip: money(tco.haha.tripCost, 0),
+        repair: money(tco.haha.repairCost, 0)
       });
-      const f2Old = t('s2.tcoFml2Old', {
-        sales: money(m.old.sales, 0), jam: nf(inp.oldJamRate, 1),
-        stale: nf(inp.oldStaleRate, 1), cogs: nf(inp.oldCogsRate, 0)
+      const f2Old = t('s2.tcoPlain2Old', {
+        jamAmt: m.hasData ? money(tco.old.jamLoss, 0) : '—',
+        jamPct: nf(inp.oldJamRate, 1),
+        staleAmt: m.hasData ? money(tco.old.staleLoss, 0) : '—',
+        stalePct: nf(inp.oldStaleRate, 1)
       });
-      const f2Haha = t('s2.tcoFml2Haha', {
-        sales: money(m.haha.sales, 0), shrink: nf(inp.hahaShrinkRate, 1)
+      const f2Haha = t('s2.tcoPlain2Haha', {
+        shrinkAmt: m.hasData ? money(tco.haha.loss, 0) : '—',
+        shrinkPct: nf(inp.hahaShrinkRate, 1)
       });
-      const f3Old = t('s2.tcoFml3Old', { maint: money(tco.old.maint, 0), elec: money(tco.old.elec, 0) });
-      const f3Haha = t('s2.tcoFml3Haha', { maint: money(tco.haha.maint, 0), elec: money(tco.haha.elec, 0) });
-      const f4Old = t('s2.tcoFml4Old', {
-        sales: money(m.old.sales, 0), cashless: nf(inp.oldCashlessShare, 0),
-        fee: nf(inp.oldCardFee, 2), reader: money(inp.oldReaderFee, 2), plat: money(inp.oldPlatformFee, 0)
-      });
-      const f4Haha = t('s2.tcoFml4Haha', {
-        sales: money(m.haha.sales, 0), fee: nf(inp.hahaProcRate, 2),
-        orders: nf(m.haha.monthlyOrders, 0), ai: money(inp.hahaAiPerOrder, 2),
-        fixed: money(inp.hahaSaas + inp.hahaSim + inp.hahaPos, 0)
-      });
+      const f3Old = t('s2.tcoPlain3Old', { maint: money(tco.old.maint, 0), elec: money(tco.old.elec, 0) });
+      const f3Haha = t('s2.tcoPlain3Haha', { maint: money(tco.haha.maint, 0), elec: money(tco.haha.elec, 0) });
 
       tcoTblHost.innerHTML = `
         <table class="table tco-table">
@@ -307,18 +306,6 @@ function syncOutputs() {
               <td class="r">${money(tco.old.maintElec, 0)}</td>
               <td class="r">${money(tco.haha.maintElec, 0)}</td>
               ${deltaCell(meDelta)}
-            </tr>
-            <tr>
-              <td>
-                <strong>${esc(t('s2.tcoRowTech'))}</strong> <span class="tco-inline-pill fixed">${esc(t('s2.tcoPillFixed'))}</span>
-                <div class="tco-fml-list">
-                  <div class="tco-fml-line">${esc(f4Old)}</div>
-                  <div class="tco-fml-line">${esc(f4Haha)}</div>
-                </div>
-              </td>
-              <td class="r">${m.hasData ? money(tco.old.payTech, 0) : '—'}</td>
-              <td class="r">${m.hasData ? money(tco.haha.standardFees, 0) : '—'}</td>
-              ${m.hasData ? deltaCell(techDelta) : '<td class="r">—</td>'}
             </tr>
             <tr class="total">
               <td>${esc(t('s2.tcoRowTotal'))}</td>
