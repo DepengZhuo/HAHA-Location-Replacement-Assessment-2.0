@@ -1370,6 +1370,16 @@ details[open] > summary .collapse-chevron {
 .tco-subhead:first-of-type {
   margin-top: 4px;
 }
+.tco-drawer-basis {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--soft);
+  border: 1px dashed var(--line-2);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
 @media (max-width: 760px) {
   .tco-kpi-strip {
     grid-template-columns: 1fr;

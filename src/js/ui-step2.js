@@ -259,7 +259,7 @@ function renderStep2(p) {
                 <div class="form-grid">
                   <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
                   <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
-                  <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div><span class="field-hint">${esc(t('s2.maintHint'))}</span></div>
                   <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
                 </div>
                 <div class="extra-costs-wrap">
@@ -339,8 +339,9 @@ function renderStep2(p) {
                   <div class="field"><label>${esc(t('s2.tcoHahaVisits'))}</label><input type="number" min="0" step="0.5" data-bind="tco.hahaVisits" value="${esc(tc.hahaVisits)}"></div>
                   <div class="field"><label>${esc(t('s2.tcoHahaRestockMin'))}</label><input type="number" min="0" step="1" data-bind="tco.hahaRestockMin" value="${esc(tc.hahaRestockMin)}"></div>
                   <div class="field"><label>${esc(t('s2.tcoHahaServiceCalls'))}</label><input type="number" min="0" step="0.1" data-bind="tco.hahaServiceCalls" value="${esc(tc.hahaServiceCalls)}"></div>
-                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(tc.hahaElec)}"></div></div>
+                  <div class="field"><label>${esc(t('s2.tcoHahaElec'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="tco.hahaElec" value="${esc(currentCalc.tco.haha.elec)}"></div></div>
                 </div>
+                <div class="tco-drawer-basis">${esc(t('s2.tcoDrawerBasis'))}</div>
               </div>
             </details>
 

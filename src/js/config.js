@@ -33,7 +33,16 @@ function getTypeGrowthBase(typeId) {
   return Object.assign({}, mt.baseUplift);
 }
 
-function getTypeTcoBase(typeId) {
+// Theoretical monthly electricity by HAHA model at U.S. EIA commercial avg ($0.14/kWh × 30 days):
+// Single-door coolers (~3.0–4.0 kWh/24h real load; Pro 542 spec 2.65 kWh/24h) ≈ $15/mo
+// Dual-door Ultra 1200 (6.2–8.75 kWh/24h spec) ≈ $30/mo; Freezer 550 (~7.5 kWh/24h) ≈ $32/mo
+function getHahaModelElec(modelId) {
+  if (modelId === 'ultra1200') return 30;
+  if (modelId === 'freezer550') return 32;
+  return 15;
+}
+
+function getTypeTcoBase(typeId, modelId) {
   const mt = getTraditionalType(typeId);
   const d = mt.tcoDefaults || {};
   return {
@@ -47,13 +56,14 @@ function getTypeTcoBase(typeId) {
     oldRepairMin: 45,
     oldJamRate: d.jamRate !== undefined ? d.jamRate : 1.5,
     oldStaleRate: d.staleRate !== undefined ? d.staleRate : 1.0,
-    oldMaint: d.maint !== undefined ? d.maint : 75,
-    oldElec: d.elec !== undefined ? d.elec : 5,
+    oldMaint: d.maint !== undefined ? d.maint : 40,
+    oldElec: d.elec !== undefined ? d.elec : 6,
     hahaVisits: 4,
     hahaRestockMin: 15,
     hahaServiceCalls: 0.1,
     hahaRepairMin: 30,
-    hahaElec: 30
+    hahaElec: getHahaModelElec(modelId || (mt.isFrozen ? 'freezer550' : 'pro542')),
+    hahaElecCustom: false
   };
 }
 

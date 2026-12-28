@@ -292,10 +292,21 @@ test('Section D field operational TCO (Plan A: 3 buckets) stays independent of A
   assert.ok(base.tco.laborHoursSavedYr > 0);
 
   // Editing Section D TCO assumptions must NEVER alter A/C/F Net Profit or Payback.
+  assert.equal(base.tco.haha.elec, 15);
+  p.invest.modelManual = true;
+  p.invest.modelId = 'ultra1200';
+  assert.equal(ctx.compute(p).tco.haha.elec, 30);
+  p.invest.modelId = 'freezer550';
+  assert.equal(ctx.compute(p).tco.haha.elec, 32);
+  p.invest.modelManual = false;
+  p.invest.modelId = 'pro542';
+
   p.tco.oldVisits = 12;
   p.tco.oldMaint = 200;
-  p.tco.hahaElec = 50;
+  p.tco.hahaElec = 0;
+  p.tco.hahaElecCustom = true;
   const afterTcoEdit = ctx.compute(p);
+  assert.equal(afterTcoEdit.tco.haha.elec, 0);
   assert.equal(afterTcoEdit.old.profit, base.old.profit);
   assert.equal(afterTcoEdit.haha.profit, base.haha.profit);
   assert.equal(afterTcoEdit.invest.delta, base.invest.delta);
@@ -305,9 +316,10 @@ test('Section D field operational TCO (Plan A: 3 buckets) stays independent of A
   // Switching from T1 to T4 (2-Machine Bank) updates Section D TCO defaults without touching Section A maintenance.
   p.machine.type = 'T4';
   ctx.syncTcoBase(p, true);
-  assert.equal(p.tco.oldMaint, 115);
+  assert.equal(p.tco.oldMaint, 85);
   assert.equal(p.baseline.maintenance, 50);
-  assert.equal(p.tco.oldElec, 50);
+  assert.equal(p.tco.oldElec, 42);
+  assert.equal(p.tco.hahaElecCustom, false);
 });
 
 test('wheel-style order steps stay integer and recalculate Actual AOV', () => {

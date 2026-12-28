@@ -266,7 +266,17 @@ function compute(p) {
   const hahaRepairCost = hahaServiceCalls * (hahaRepairMin / 60) * techWage;
   const hahaLabor = hahaRestockCost + hahaTripCost + hahaRepairCost;
   const hahaLaborHours = hahaVisits * (hahaRestockMin / 60) + hahaServiceCalls * (hahaRepairMin / 60);
-  const hahaElecTco = Math.max(0, num(tcoCfg.hahaElec));
+
+  // Determine effective HAHA model upfront so Section D electricity auto-matches the active model
+  const basisDailyOrders = oldDailyOrders;
+  const recModelId = recommendedModel(basisDailyOrders, p.machine.type, p.meta.venue);
+  const forecastModelId = recommendedModel(hahaDailyOrders, p.machine.type, p.meta.venue);
+  const forecastDailyOrders = hahaDailyOrders;
+  const effectiveModelId = p.invest.modelManual ? p.invest.modelId : recModelId;
+  const activeModel = MODELS.find(m => m.id === effectiveModelId) || MODELS[2];
+  const recModel = MODELS.find(m => m.id === recModelId) || MODELS[2];
+  const hahaElecAuto = getHahaModelElec(effectiveModelId);
+  const hahaElecTco = tcoCfg.hahaElecCustom ? Math.max(0, num(tcoCfg.hahaElec)) : hahaElecAuto;
 
   const hahaCogs = hahaSales * cogsRate / 100;
   const hahaShareCost = hahaSales * hahaTerms.share / 100;
@@ -365,15 +375,7 @@ function compute(p) {
   };
 
   /* 6. Model Recommendation (Daily Orders + Frozen Machine Type) & Net Investment */
-  // The automatically recommended model is sized from observed current demand.
-  // Forecast growth is a capacity-risk signal, not a reason to upsell by default.
-  const basisDailyOrders = oldDailyOrders;
-  const recModelId = recommendedModel(basisDailyOrders, p.machine.type, p.meta.venue);
-  const forecastModelId = recommendedModel(hahaDailyOrders, p.machine.type, p.meta.venue);
-  const forecastDailyOrders = hahaDailyOrders;
-  const effectiveModelId = p.invest.modelManual ? p.invest.modelId : recModelId;
-  const activeModel = MODELS.find(m => m.id === effectiveModelId) || MODELS[2];
-  const recModel = MODELS.find(m => m.id === recModelId) || MODELS[2];
+  // effectiveModelId / activeModel / recModel resolved above so Section D electricity stays synced.
   const recFrozen = !!tradType.isFrozen;
   const recLowVolume = recFrozen && basisDailyOrders < 15;
 

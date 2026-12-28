@@ -188,6 +188,10 @@ function normalizeProject(raw) {
   const tcoBase = getTypeTcoBase(p.machine.type);
   p.tco = Object.assign({ _baseType: p.machine.type, custom: false }, tcoBase, raw.tco);
   p.tco._baseType = p.tco._baseType || p.machine.type;
+  if (!raw.tco || raw.tco.hahaElecCustom === undefined) {
+    // Refresh legacy unedited $30 default to auto-match HAHA model electricity
+    p.tco.hahaElecCustom = !!(raw.tco && raw.tco.custom && raw.tco.hahaElec !== 30);
+  }
   p.invest = Object.assign({}, base.invest, raw.invest);
   p.invest.finalPrice = p.invest.finalPrice === '' || p.invest.finalPrice === null || p.invest.finalPrice === undefined ? '' : Math.max(0, num(p.invest.finalPrice));
   p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';

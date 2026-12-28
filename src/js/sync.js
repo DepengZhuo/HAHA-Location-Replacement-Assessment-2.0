@@ -144,6 +144,8 @@ function syncOutputs() {
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
     if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
+    const hahaElecInput = $('[data-bind="tco.hahaElec"]');
+    if (hahaElecInput && document.activeElement !== hahaElecInput) hahaElecInput.value = m.tco.haha.elec;
 
     /* Mutually exclusive visibility flags */
     const flags = {

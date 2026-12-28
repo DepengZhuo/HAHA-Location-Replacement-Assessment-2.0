@@ -270,6 +270,7 @@ document.addEventListener('input', e => {
   }
   if (/^tco\./.test(path) && p.tco) {
     p.tco.custom = true;
+    if (path === 'tco.hahaElec') p.tco.hahaElecCustom = true;
   }
 
   // Clear a model-specific deal price when automatic recommendation changes.

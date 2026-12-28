@@ -31,7 +31,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 14, basket: 14, stock: 6, payment: 8 },
     defaultTradeIn: 900,
     defaultNewTradPrice: 5500,
-    tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.6, jamRate: 1.5, staleRate: 1.0, maint: 75, elec: 5, machineCount: 1, hahaStale: 0.5 }
+    tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.6, jamRate: 1.5, staleRate: 1.0, maint: 40, elec: 6, machineCount: 1 }
   },
   {
     id: 'T2',
@@ -59,7 +59,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 15, basket: 12, stock: 10, payment: 6 },
     defaultTradeIn: 1100,
     defaultNewTradPrice: 8500,
-    tcoDefaults: { visits: 7, restockMin: 40, cashMin: 10, serviceCalls: 0.7, jamRate: 0.8, staleRate: 6.0, maint: 90, elec: 45, machineCount: 1, hahaStale: 2.5 }
+    tcoDefaults: { visits: 7, restockMin: 40, cashMin: 10, serviceCalls: 0.7, jamRate: 0.8, staleRate: 6.0, maint: 65, elec: 38, machineCount: 1 }
   },
   {
     id: 'T3',
@@ -87,7 +87,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 10, basket: 14, stock: 9, payment: 6 },
     defaultTradeIn: 2500,
     defaultNewTradPrice: 7500,
-    tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.5, maint: 65, elec: 40, machineCount: 1, hahaStale: 0.8 }
+    tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.5, maint: 50, elec: 34, machineCount: 1 }
   },
   {
     id: 'T4',
@@ -115,7 +115,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 8, basket: 12, stock: 4, payment: 6 },
     defaultTradeIn: 1800,
     defaultNewTradPrice: 10500,
-    tcoDefaults: { visits: 6, restockMin: 55, cashMin: 16, serviceCalls: 0.9, jamRate: 1.0, staleRate: 1.2, maint: 115, elec: 50, machineCount: 2, hahaStale: 0.5 }
+    tcoDefaults: { visits: 6, restockMin: 55, cashMin: 16, serviceCalls: 0.9, jamRate: 1.0, staleRate: 1.2, maint: 85, elec: 42, machineCount: 2 }
   },
   {
     id: 'T5',
@@ -143,7 +143,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 12, basket: 8, stock: 2, payment: 6 },
     defaultTradeIn: 1000,
     defaultNewTradPrice: 4800,
-    tcoDefaults: { visits: 4.5, restockMin: 25, cashMin: 10, serviceCalls: 0.3, jamRate: 0.3, staleRate: 0.5, maint: 50, elec: 40, machineCount: 1, hahaStale: 0.5 }
+    tcoDefaults: { visits: 4.5, restockMin: 25, cashMin: 10, serviceCalls: 0.3, jamRate: 0.3, staleRate: 0.5, maint: 35, elec: 32, machineCount: 1 }
   },
   {
     id: 'T6',
@@ -171,7 +171,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 5, basket: 8, stock: 3, payment: 2 },
     defaultTradeIn: 4500,
     defaultNewTradPrice: 10000,
-    tcoDefaults: { visits: 5, restockMin: 30, cashMin: 8, serviceCalls: 0.6, jamRate: 0.8, staleRate: 0.8, maint: 95, elec: 45, machineCount: 1, hahaStale: 0.5 }
+    tcoDefaults: { visits: 5, restockMin: 30, cashMin: 8, serviceCalls: 0.6, jamRate: 0.8, staleRate: 0.8, maint: 55, elec: 20, machineCount: 1 }
   },
   {
     id: 'T7',
@@ -199,7 +199,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 12, basket: 10, stock: 5, payment: 6 },
     defaultTradeIn: 2000,
     defaultNewTradPrice: 12000,
-    tcoDefaults: { visits: 4.5, restockMin: 30, cashMin: 8, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.0, maint: 85, elec: 55, machineCount: 1, hahaStale: 0.5 }
+    tcoDefaults: { visits: 4.5, restockMin: 30, cashMin: 8, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.0, maint: 65, elec: 45, machineCount: 1 }
   },
   {
     id: 'X',
@@ -227,7 +227,7 @@ const TRADITIONAL_TYPES = [
     baseUplift: { variety: 0, basket: 0, stock: 0, payment: 0 },
     defaultTradeIn: 5200,
     defaultNewTradPrice: 8800,
-    tcoDefaults: { visits: 4, restockMin: 30, cashMin: 10, serviceCalls: 0.4, jamRate: 0.5, staleRate: 1.0, maint: 60, elec: 45, machineCount: 1, hahaStale: 1.5 }
+    tcoDefaults: { visits: 4, restockMin: 30, cashMin: 10, serviceCalls: 0.4, jamRate: 0.5, staleRate: 1.0, maint: 55, elec: 35, machineCount: 1 }
   }
 ];
 
