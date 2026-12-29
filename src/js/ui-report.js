@@ -63,7 +63,7 @@ function reportDocumentHtml(p, m) {
     investRows.push(`<tr><td>${esc(t('rep.removal'))}</td><td class="r">${money(m.invest.removal, 0)}</td></tr>`);
   }
   if (m.invest.tradeIn > 0) {
-    investRows.push(`<tr><td>${esc(t('s2.tradeIn'))}</td><td class="r rep-pos">−${money(m.invest.tradeIn, 0)}</td></tr>`);
+    investRows.push(`<tr><td>${esc(t('rep.tradeIn'))}</td><td class="r rep-pos">−${money(m.invest.tradeIn, 0)}</td></tr>`);
   }
 
   let signingSub = t('rep.signingDownOnly');
@@ -90,7 +90,7 @@ function reportDocumentHtml(p, m) {
     (m.finance.totalInterest > 0 || m.finance.apr > 0)
       ? `<tr><td>${esc(t('s2.totalInterest'))}</td><td class="r">${money(m.finance.totalInterest, 2)}</td></tr>` : '',
     m.finance.docFee > 0
-      ? `<tr><td>${esc(t('s2.docFee'))}</td><td class="r">${money(m.finance.docFee, 2)}</td></tr>` : '',
+      ? `<tr><td>${esc(t('rep.docFee'))}</td><td class="r">${money(m.finance.docFee, 2)}</td></tr>` : '',
     `<tr class="total"><td>${esc(t('s2.financeTotalInvestment'))}</td><td class="r">${money(m.finance.totalInvestment, 2)}</td></tr>`
   ].filter(Boolean).join('') : '';
 

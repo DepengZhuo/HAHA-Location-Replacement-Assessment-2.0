@@ -3995,6 +3995,8 @@ const STR = {
     'rep.finCardCashFlow': 'Financing & Cash Flow',
     'rep.finCardCashOnly': 'Project Investment · Cash Purchase',
     'rep.equipPriceRow': 'Equipment Price',
+    'rep.tradeIn': 'Trade-In Credit',
+    'rep.docFee': 'Documentation Fee',
     'rep.msrpTag': 'MSRP {msrp}',
     'rep.downPaymentPct': 'Down Payment ({pct}%)',
     'rep.signingIncl': 'Down + {nonFin} project costs + {doc} doc fee',
@@ -4695,6 +4697,8 @@ const STR = {
     'rep.finCardCashFlow': '融资结构与现金流',
     'rep.finCardCashOnly': '项目投资构成 · 全款采购',
     'rep.equipPriceRow': '设备成交价',
+    'rep.tradeIn': '旧机残值抵扣',
+    'rep.docFee': '签约手续费',
     'rep.msrpTag': '建议零售价 {msrp}',
     'rep.downPaymentPct': '首付款 ({pct}%)',
     'rep.signingIncl': '含首付 + 非融资费用 {nonFin} + 手续费 {doc}',
@@ -7043,7 +7047,7 @@ function reportDocumentHtml(p, m) {
     investRows.push(`<tr><td>${esc(t('rep.removal'))}</td><td class="r">${money(m.invest.removal, 0)}</td></tr>`);
   }
   if (m.invest.tradeIn > 0) {
-    investRows.push(`<tr><td>${esc(t('s2.tradeIn'))}</td><td class="r rep-pos">−${money(m.invest.tradeIn, 0)}</td></tr>`);
+    investRows.push(`<tr><td>${esc(t('rep.tradeIn'))}</td><td class="r rep-pos">−${money(m.invest.tradeIn, 0)}</td></tr>`);
   }
 
   let signingSub = t('rep.signingDownOnly');
@@ -7070,7 +7074,7 @@ function reportDocumentHtml(p, m) {
     (m.finance.totalInterest > 0 || m.finance.apr > 0)
       ? `<tr><td>${esc(t('s2.totalInterest'))}</td><td class="r">${money(m.finance.totalInterest, 2)}</td></tr>` : '',
     m.finance.docFee > 0
-      ? `<tr><td>${esc(t('s2.docFee'))}</td><td class="r">${money(m.finance.docFee, 2)}</td></tr>` : '',
+      ? `<tr><td>${esc(t('rep.docFee'))}</td><td class="r">${money(m.finance.docFee, 2)}</td></tr>` : '',
     `<tr class="total"><td>${esc(t('s2.financeTotalInvestment'))}</td><td class="r">${money(m.finance.totalInvestment, 2)}</td></tr>`
   ].filter(Boolean).join('') : '';
 
