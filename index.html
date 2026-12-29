@@ -1786,20 +1786,21 @@ details[open] > summary .collapse-chevron {
   line-height: 1.55;
 }
 .opt-notes-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
 }
 .opt-note-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--soft);
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--ink);
   transition: border-color .14s ease, background .14s ease;
@@ -1814,13 +1815,8 @@ details[open] > summary .collapse-chevron {
   font-weight: 700;
 }
 .opt-note-card input[type="checkbox"] {
-  margin-top: 2px;
+  margin: 0;
   flex: 0 0 auto;
-}
-@media (max-width: 760px) {
-  .opt-notes-grid {
-    grid-template-columns: 1fr;
-  }
 }
 .rail-cal-note {
   margin-top: 6px;
