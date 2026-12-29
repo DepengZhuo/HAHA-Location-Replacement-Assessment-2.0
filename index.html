@@ -1789,30 +1789,24 @@ details[open] > summary .collapse-chevron {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 560px;
 }
 .opt-note-card {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--soft);
+  gap: 9px;
+  padding: 2px 0;
   cursor: pointer;
   font-size: 13px;
   line-height: 1.45;
   color: var(--ink);
-  transition: border-color .14s ease, background .14s ease;
+  width: fit-content;
 }
 .opt-note-card:hover {
-  border-color: #111111;
-  background: #ffffff;
+  color: var(--black);
 }
 .opt-note-card.on {
-  border-color: #111111;
-  background: #ffffff;
-  font-weight: 700;
+  color: var(--black);
+  font-weight: 600;
 }
 .opt-note-card input[type="checkbox"] {
   margin: 0;
