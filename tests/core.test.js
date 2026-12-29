@@ -712,7 +712,7 @@ test('report uses T1 percentage growth and finance investment payback labels', (
   assert.match(report, /National Vendors 157/);
   assert.match(report, /Required Monthly Sales to Cover Financing/);
   assert.match(report, /Finance Eligible Amount/);
-  assert.match(report, /Down Payment/);
+  assert.match(report, /Down Payment \(10%\)/);
   assert.match(report, /Non-financed Project Costs/);
   assert.match(report, /\$4,049\.10/);
   assert.match(report, /\$749\.90/);
@@ -723,7 +723,7 @@ test('report uses T1 percentage growth and finance investment payback labels', (
   assert.doesNotMatch(report, /\$2\.45|\$2\.20|Cantaloupe/);
 });
 
-test('report groups investment, financing, cash flow and return with inline formulas', () => {
+test('report renders streamlined executive layout for financed and cash modes', () => {
   const ctx = loadContext(['machines-db.js', 'config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
   ctx.project = ctx.createSampleProject();
   ctx.model = ctx.compute(ctx.project);
@@ -732,8 +732,8 @@ test('report groups investment, financing, cash flow and return with inline form
 
   assert.match(report, /01 · Executive Summary/);
   assert.match(report, /02 · Site &amp; Existing Equipment Overview/);
-  assert.match(report, /03 · Estimated Growth Opportunity/);
-  assert.match(report, /04 · Investment &amp; Financial Outlook/);
+  assert.match(report, /03 · Financial &amp; Operational Comparison/);
+  assert.match(report, /04 · Investment &amp; Financing Summary/);
   assert.match(report, /05 · Next Steps &amp; Assessment Notes/);
   assert.match(report, /rep-sec-head/);
   assert.match(report, /rep-status-tag positive/);
@@ -743,81 +743,83 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.equal(count(/Stockout Recovery/g), 1);
   assert.equal(count(/Payment Convenience/g), 1);
   assert.equal(count(/Total Estimated Sales Growth/g), 1);
-  assert.match(report, /Estimated Growth Drivers/);
-  assert.match(report, /Estimated Monthly Operating Costs/);
-  assert.match(report, /Field Operational TCO Comparison \(Traditional vs\. HAHA\)/);
-  assert.match(report, /3-Year Total Value Comparison/);
-  assert.match(report, /Current vs\. Estimated Performance/);
-  assert.match(report, /Estimated Performance Under Growth Scenarios/);
-  assert.match(report, /Preset Source/);
-  assert.match(report, /Estimated Monthly Sales Increase/);
-  assert.match(report, /Calculation Basis/);
-  assert.match(report, /Estimated Monthly Amount/);
-  assert.match(report, /Growth Realization/);
-  assert.equal(count(/Monthly Incremental Cash Flow/g), 0);
+
+  // Section 03 logical order: P&L first -> Growth & Costs side-by-side -> TCO -> 3-Year & Scenarios side-by-side.
+  const sec3Order = [
+    'Current vs. Estimated Performance',
+    'Estimated Growth Drivers',
+    'HAHA Monthly Cost Breakdown',
+    'Field Operational TCO Comparison (Traditional vs. HAHA)',
+    '3-Year Total Value Comparison',
+    'Growth Realization Scenarios'
+  ].map(s => report.indexOf(s));
+  assert.ok(sec3Order.every(i => i >= 0), 'all Section 03 executive blocks render');
+  assert.deepEqual(sec3Order.slice().sort((a, b) => a - b), sec3Order);
+
+  // Consolidated HAHA 5 Fixed Fees row and paired executive grids.
+  assert.match(report, /HAHA 5 Fixed Fees/);
+  assert.match(report, /Card \+ AI \+ SaaS \/ SIM \/ POS/);
+  assert.match(report, /Variable &amp; Est\. Costs/);
+  assert.match(report, /rep-pair-grid/);
+  assert.match(report, /rep-pair-grid wide-left/);
   assert.match(report, /rep-stress-table/);
   assert.match(report, /rep-base-row/);
   assert.match(report, /45\.92%/);
-  assert.match(report, /rep-final-sec/);
+  assert.equal(count(/Monthly Incremental Cash Flow/g), 0);
   assert.equal(ctx.t('s3.print'), 'Print / Save as PDF');
   assert.equal(ctx.t('s3.download'), 'Download HTML Report');
-  assert.doesNotMatch(report, /Growth Type/);
-  assert.doesNotMatch(report, /Estimated Impact/);
-  assert.doesNotMatch(report, /Growth Rate:/);
-  assert.doesNotMatch(report, /Estimated Sales Increase:/);
-  assert.doesNotMatch(report, /Default growth assumptions/);
-  assert.doesNotMatch(report, /Projected/);
+  assert.doesNotMatch(report, /Growth Type|Default growth assumptions|Projected|rep-final-sec/);
 
-  const order = [
-    '<strong>Project Investment</strong>',
-    '<strong>Financing Structure</strong>',
-    '<strong>Financing Costs</strong>',
-    '<strong>Cash Flow</strong>',
-    '<strong>Investment Return</strong>'
-  ].map(s => report.indexOf(s));
-  assert.ok(order.every(i => i >= 0), 'all financial groups render');
-  assert.deepEqual(order.slice().sort((a, b) => a - b), order);
+  // Section 04 financed mode: two side-by-side cards, $0 optional rows automatically hidden.
+  assert.match(report, /<strong>Project Investment<\/strong>/);
+  assert.match(report, /<strong>Financing &amp; Cash Flow<\/strong>/);
+  assert.match(report, /12 months · 0\.00% APR/);
+  assert.match(report, /Equipment Price · Pro 542/);
+  assert.match(report, /Freight/);
+  assert.match(report, /Finance Principal/);
+  assert.match(report, /Cash Due at Signing/);
+  assert.match(report, /Finance Total Investment/);
+  assert.doesNotMatch(report, />Installation</);
+  assert.doesNotMatch(report, />Removal</);
+  assert.doesNotMatch(report, />Trade-In Credit</);
+  assert.doesNotMatch(report, />Total Interest</);
 
-  assert.match(report, /Equipment MSRP − Discount/);
-  assert.match(report, /Equipment Price \+ Freight \+ Installation \+ Removal − Trade-in/);
-  assert.match(report, /Finance Eligible Amount × Down Payment %/);
-  assert.match(report, /MAX\(0, Total Project Investment − Finance Eligible Amount\)/);
-  assert.match(report, /Amortized from Finance Principal, APR, and term/);
-  assert.match(report, /Total Project Investment \+ Total Interest \+ Documentation Fee/);
-  assert.match(report, /Down Payment \+ Non-financed Project Costs \+ Documentation Fee/);
-  assert.match(report, /Estimated Sales − Total Operating Costs/);
-  assert.match(report, /3-Year Estimated Net Gain/);
-  assert.match(report, /Incremental Monthly Profit × 36 − Total Project Investment − Financing Cost Within 36 Months/);
-  assert.doesNotMatch(report, /\(Monthly Payment \+ Fixed Monthly Costs\) ÷ Contribution Margin/);
-  assert.match(report, /Finance Total Investment ÷ Estimated Net Profit/);
-  assert.match(report, /Finance Total Investment ÷ Incremental Monthly Profit/);
-  assert.doesNotMatch(report, /Calculation Methodology/);
+  // Non-zero optional items (Install, Trade-In, Interest) appear when entered.
+  ctx.project.invest.install = 150;
+  ctx.project.invest.tradeIn = 500;
+  ctx.project.invest.finance.apr = 8;
+  ctx.model = ctx.compute(ctx.project);
+  const fullFin = vm.runInContext('reportDocumentHtml(project, model)', ctx);
+  assert.match(fullFin, />Installation</);
+  assert.match(fullFin, />Trade-In Credit</);
+  assert.match(fullFin, />Total Interest</);
 
+  // Cash purchase mode renders single compact card with payback footer.
   ctx.project.invest.finance.enabled = false;
   ctx.model = ctx.compute(ctx.project);
   const cash = vm.runInContext('reportDocumentHtml(project, model)', ctx);
+  assert.match(cash, /Project Investment · Cash Purchase/);
+  assert.match(cash, /Total Cash Investment/);
   assert.match(cash, /Standalone Payback/);
   assert.match(cash, /Incremental Payback/);
-  assert.match(cash, /Total Project Investment ÷ Estimated Net Profit/);
-  assert.match(cash, /Total Project Investment ÷ Incremental Monthly Profit/);
   assert.doesNotMatch(cash, /Finance Eligible Amount/);
-  assert.doesNotMatch(cash, /Amount Financed/);
+  assert.doesNotMatch(cash, /Finance Principal/);
   assert.doesNotMatch(cash, /Required Monthly Sales/);
   assert.doesNotMatch(cash, /Cash Due at Signing/);
-  assert.doesNotMatch(cash, /rep-final-sec/);
 });
 
-test('print CSS protects table headers, groups and the final section', () => {
+test('print CSS protects table headers, paired grids and financial cards', () => {
   const fs = require('fs');
   const printCss = fs.readFileSync('src/css/print.css', 'utf8');
   const reportCss = fs.readFileSync('src/css/report.css', 'utf8');
   assert.match(printCss, /@page \{ size: A4 portrait; margin: 0; \}/);
-  assert.match(printCss, /padding: 14mm 12mm !important/);
+  assert.match(printCss, /padding: 13mm 12mm !important/);
   assert.match(printCss, /box-decoration-break: clone/);
   assert.doesNotMatch(printCss, /\.rep-sec \{ break-inside: avoid/);
+  assert.doesNotMatch(printCss, /rep-final-sec/);
   assert.match(printCss, /\.rep-table thead \{ display: table-header-group; \}/);
-  assert.match(printCss, /\.rep-fin-group \{ break-inside: avoid; page-break-inside: avoid; \}/);
-  assert.match(printCss, /\.rep-final-sec \{ break-before: page; page-break-before: always; \}/);
+  assert.match(printCss, /\.rep-pair-grid \{[^}]*break-inside: avoid; page-break-inside: avoid; \}/);
+  assert.match(printCss, /\.rep-fin-card \{ break-inside: avoid; page-break-inside: avoid; \}/);
   assert.match(reportCss, /\.rep-table thead th \{[^}]*background: #111;[^}]*color: #fff;/);
 });
 
