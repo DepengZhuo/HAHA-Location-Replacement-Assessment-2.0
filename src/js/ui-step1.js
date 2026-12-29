@@ -196,14 +196,22 @@ function renderStep1(p) {
           </div>
         </div>
 
-        <!-- 04 · Optional Site Context Notes (Expanded Chips, Non-Blocking) -->
+        <!-- 04 · Optional Site Context Notes (Expanded Checkboxes, Non-Blocking) -->
         <div class="panel opt-context-panel">
           <div class="panel-head" style="margin-bottom:12px">
             <div><h3>${esc(t('s1.optNotesTitle'))}</h3><p>${esc(t('s1.optNotesSub'))}</p></div>
             <span class="step-tag">04</span>
           </div>
-          <div class="chips opt-notes-chips">
-            ${noteKeys.map((k, idx) => `<button type="button" class="chip ${selectedNotes.includes(idx) ? 'on' : ''}" data-toggle="machine.notes" data-value="${idx}">${esc(t(k))}</button>`).join('')}
+          <div class="opt-notes-grid">
+            ${noteKeys.map((k, idx) => {
+              const checked = selectedNotes.includes(idx);
+              return `
+                <label class="opt-note-card ${checked ? 'on' : ''}">
+                  <input type="checkbox" data-note-idx="${idx}" ${checked ? 'checked' : ''}>
+                  <span>${esc(t(k))}</span>
+                </label>
+              `;
+            }).join('')}
           </div>
         </div>
 

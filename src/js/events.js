@@ -317,6 +317,8 @@ document.addEventListener('change', e => {
     } else {
       p.machine.notes = p.machine.notes.filter(x => x !== idx);
     }
+    const card = noteCb.closest('.opt-note-card');
+    if (card) card.classList.toggle('on', !!noteCb.checked);
     p.updatedAt = new Date().toISOString();
     saveState();
     syncOutputs();
