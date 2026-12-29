@@ -746,12 +746,12 @@ test('report renders streamlined executive layout for financed and cash modes', 
 
   // Section 03 logical order: P&L first -> Growth & Costs side-by-side -> TCO -> 3-Year & Scenarios side-by-side.
   const sec3Order = [
-    'Current vs. Estimated Performance',
-    'Estimated Growth Drivers',
-    'HAHA Monthly Cost Breakdown',
-    'Field Operational TCO Comparison (Traditional vs. HAHA)',
-    '3-Year Total Value Comparison',
-    'Growth Realization Scenarios'
+    '>Current vs. Estimated Performance</h4>',
+    '>Estimated Growth Drivers</h4>',
+    '>HAHA Monthly Cost Breakdown</h4>',
+    '>Field Operational TCO Comparison (Traditional vs. HAHA)</h4>',
+    '>3-Year Total Value Comparison</h4>',
+    '>Growth Realization Scenarios</h4>'
   ].map(s => report.indexOf(s));
   assert.ok(sec3Order.every(i => i >= 0), 'all Section 03 executive blocks render');
   assert.deepEqual(sec3Order.slice().sort((a, b) => a - b), sec3Order);
