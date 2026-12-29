@@ -2002,7 +2002,7 @@ details[open] > summary .collapse-chevron {
   margin: 8px 0 10px;
   background: #f7f7f5;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 12px;
   color: #333;
 }
@@ -2069,10 +2069,16 @@ details[open] > summary .collapse-chevron {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fff;
   overflow: hidden;
   min-width: 0;
+}
+.rep-full-card {
+  margin-top: 14px;
+}
+.rep-sec > .rep-full-card:first-of-type {
+  margin-top: 0;
 }
 .rep-pair-head {
   display: flex;
@@ -2149,7 +2155,7 @@ details[open] > summary .collapse-chevron {
 }
 .rep-equip-card {
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fafaf8;
   overflow: hidden;
 }
@@ -2204,7 +2210,7 @@ details[open] > summary .collapse-chevron {
   margin-top: 10px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #ffffff;
 }
 .rep-drivers-title {
@@ -2270,7 +2276,7 @@ details[open] > summary .collapse-chevron {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fff;
   overflow: hidden;
   break-inside: avoid;
@@ -2311,12 +2317,12 @@ details[open] > summary .collapse-chevron {
   line-height: 1.45;
 }
 .rep-deploy-bar {
-  margin-top: 9px;
+  margin-top: 10px;
   padding: 8px 12px;
   background: var(--soft);
   border: 1px solid var(--line);
   border-left: 3px solid #111;
-  border-radius: 0 7px 7px 0;
+  border-radius: 8px;
   font-size: 11.8px;
   color: #222;
 }
@@ -2325,7 +2331,7 @@ details[open] > summary .collapse-chevron {
   padding: 9px 12px;
   background: #fafaf8;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 10.8px;
   color: #666;
   line-height: 1.5;
@@ -2334,7 +2340,9 @@ details[open] > summary .collapse-chevron {
   margin-top: 9px;
   padding: 9px 12px;
   background: var(--amber-soft);
+  border: 1px solid #f0d58c;
   border-left: 3px solid var(--amber);
+  border-radius: 8px;
   font-size: 11.8px;
   color: #6b4600;
   line-height: 1.5;
@@ -2486,6 +2494,8 @@ details[open] > summary .collapse-chevron {
   .rep-pair-grid.wide-left { grid-template-columns: 1.38fr 1fr !important; }
   .rep-pair-grid > .rep-table-block { margin-top: 0 !important; }
   .rep-pair-card { break-inside: avoid; page-break-inside: avoid; }
+  .rep-full-card { margin-top: 10px !important; }
+  .rep-sec > .rep-full-card:first-of-type { margin-top: 0 !important; }
   .rep-pair-head { padding: 6px 8px !important; }
   .rep-pair-title { font-size: 8.4pt !important; }
   .rep-pair-pill { font-size: 7pt !important; padding: 1.5px 6px !important; }
@@ -7291,9 +7301,12 @@ function reportDocumentHtml(p, m) {
         <h3>${esc(t('s3.sec2'))}</h3>
 
         <!-- 3.1 Core Before vs After P&L (put first for instant clarity) -->
-        <section class="rep-table-block">
-          <h4 class="rep-table-title">${esc(t('rep.currentVsEstimated'))}</h4>
-          <table class="table rep-table">
+        <section class="rep-pair-card rep-full-card">
+          <div class="rep-pair-head">
+            <h4 class="rep-pair-title">${esc(t('rep.currentVsEstimated'))}</h4>
+            <span class="rep-pair-pill">${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</span>
+          </div>
+          <table class="table rep-table rep-card-table">
             <thead><tr><th>${esc(t('s2.metric'))}</th><th class="r">${esc(t('s2.cur'))}</th><th class="r">${esc(t('s2.haha'))}</th><th class="r">${esc(t('s2.chg'))}</th></tr></thead>
             <tbody>
               <tr><td>${esc(t('s2.rOrders'))}</td><td class="r">${m.hasData ? nf(m.old.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? nf(m.haha.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? `+${nf(m.haha.monthlyOrders - m.old.monthlyOrders, 0)}` : '—'}</td></tr>
@@ -7367,10 +7380,12 @@ function reportDocumentHtml(p, m) {
         </div>
 
         <!-- 3.3 Independent Field Operational TCO Reference -->
-        <section class="rep-table-block">
-          <h4 class="rep-table-title">${esc(t('rep.tcoTitle'))}</h4>
-          <div class="rep-table-sub">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
-          <table class="table rep-table">
+        <section class="rep-pair-card rep-full-card">
+          <div class="rep-pair-head">
+            <h4 class="rep-pair-title">${esc(t('rep.tcoTitle'))}</h4>
+            <span class="rep-pair-pill">${m.hasData ? '~' + money(Math.max(0, m.tco.annualOpexSavings), 0) + t('rep.perYear') : '—'}</span>
+          </div>
+          <table class="table rep-table rep-card-table">
             <thead>
               <tr>
                 <th>${esc(t('s2.tcoColItem'))}</th>
@@ -7386,6 +7401,7 @@ function reportDocumentHtml(p, m) {
               <tr class="total rep-emphasis"><td>${esc(t('s2.tcoRowTotal'))}</td><td class="r">${m.hasData ? money(m.tco.old.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.totalOpex, 0) : '—'}</td><td class="r${tcoDiffCls(m.tco.opexDeltaMo)}">${m.hasData ? signedMoney(m.tco.opexDeltaMo, 0) : '—'}</td></tr>
             </tbody>
           </table>
+          <div class="rep-pair-foot">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
         </section>
 
         <!-- 3.4 Side-by-side: 3-Year Total Value | Growth Realization Scenarios -->

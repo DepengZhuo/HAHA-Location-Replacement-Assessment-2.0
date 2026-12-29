@@ -42,6 +42,8 @@
   .rep-pair-grid.wide-left { grid-template-columns: 1.38fr 1fr !important; }
   .rep-pair-grid > .rep-table-block { margin-top: 0 !important; }
   .rep-pair-card { break-inside: avoid; page-break-inside: avoid; }
+  .rep-full-card { margin-top: 10px !important; }
+  .rep-sec > .rep-full-card:first-of-type { margin-top: 0 !important; }
   .rep-pair-head { padding: 6px 8px !important; }
   .rep-pair-title { font-size: 8.4pt !important; }
   .rep-pair-pill { font-size: 7pt !important; padding: 1.5px 6px !important; }

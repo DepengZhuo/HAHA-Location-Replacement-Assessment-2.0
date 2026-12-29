@@ -187,9 +187,12 @@ function reportDocumentHtml(p, m) {
         <h3>${esc(t('s3.sec2'))}</h3>
 
         <!-- 3.1 Core Before vs After P&L (put first for instant clarity) -->
-        <section class="rep-table-block">
-          <h4 class="rep-table-title">${esc(t('rep.currentVsEstimated'))}</h4>
-          <table class="table rep-table">
+        <section class="rep-pair-card rep-full-card">
+          <div class="rep-pair-head">
+            <h4 class="rep-pair-title">${esc(t('rep.currentVsEstimated'))}</h4>
+            <span class="rep-pair-pill">${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</span>
+          </div>
+          <table class="table rep-table rep-card-table">
             <thead><tr><th>${esc(t('s2.metric'))}</th><th class="r">${esc(t('s2.cur'))}</th><th class="r">${esc(t('s2.haha'))}</th><th class="r">${esc(t('s2.chg'))}</th></tr></thead>
             <tbody>
               <tr><td>${esc(t('s2.rOrders'))}</td><td class="r">${m.hasData ? nf(m.old.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? nf(m.haha.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? `+${nf(m.haha.monthlyOrders - m.old.monthlyOrders, 0)}` : '—'}</td></tr>
@@ -263,10 +266,12 @@ function reportDocumentHtml(p, m) {
         </div>
 
         <!-- 3.3 Independent Field Operational TCO Reference -->
-        <section class="rep-table-block">
-          <h4 class="rep-table-title">${esc(t('rep.tcoTitle'))}</h4>
-          <div class="rep-table-sub">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
-          <table class="table rep-table">
+        <section class="rep-pair-card rep-full-card">
+          <div class="rep-pair-head">
+            <h4 class="rep-pair-title">${esc(t('rep.tcoTitle'))}</h4>
+            <span class="rep-pair-pill">${m.hasData ? '~' + money(Math.max(0, m.tco.annualOpexSavings), 0) + t('rep.perYear') : '—'}</span>
+          </div>
+          <table class="table rep-table rep-card-table">
             <thead>
               <tr>
                 <th>${esc(t('s2.tcoColItem'))}</th>
@@ -282,6 +287,7 @@ function reportDocumentHtml(p, m) {
               <tr class="total rep-emphasis"><td>${esc(t('s2.tcoRowTotal'))}</td><td class="r">${m.hasData ? money(m.tco.old.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.totalOpex, 0) : '—'}</td><td class="r${tcoDiffCls(m.tco.opexDeltaMo)}">${m.hasData ? signedMoney(m.tco.opexDeltaMo, 0) : '—'}</td></tr>
             </tbody>
           </table>
+          <div class="rep-pair-foot">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
         </section>
 
         <!-- 3.4 Side-by-side: 3-Year Total Value | Growth Realization Scenarios -->

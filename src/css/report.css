@@ -69,7 +69,7 @@
   margin: 8px 0 10px;
   background: #f7f7f5;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 12px;
   color: #333;
 }
@@ -136,10 +136,16 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fff;
   overflow: hidden;
   min-width: 0;
+}
+.rep-full-card {
+  margin-top: 14px;
+}
+.rep-sec > .rep-full-card:first-of-type {
+  margin-top: 0;
 }
 .rep-pair-head {
   display: flex;
@@ -216,7 +222,7 @@
 }
 .rep-equip-card {
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fafaf8;
   overflow: hidden;
 }
@@ -271,7 +277,7 @@
   margin-top: 10px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #ffffff;
 }
 .rep-drivers-title {
@@ -337,7 +343,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fff;
   overflow: hidden;
   break-inside: avoid;
@@ -378,12 +384,12 @@
   line-height: 1.45;
 }
 .rep-deploy-bar {
-  margin-top: 9px;
+  margin-top: 10px;
   padding: 8px 12px;
   background: var(--soft);
   border: 1px solid var(--line);
   border-left: 3px solid #111;
-  border-radius: 0 7px 7px 0;
+  border-radius: 8px;
   font-size: 11.8px;
   color: #222;
 }
@@ -392,7 +398,7 @@
   padding: 9px 12px;
   background: #fafaf8;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 10.8px;
   color: #666;
   line-height: 1.5;
@@ -401,7 +407,9 @@
   margin-top: 9px;
   padding: 9px 12px;
   background: var(--amber-soft);
+  border: 1px solid #f0d58c;
   border-left: 3px solid var(--amber);
+  border-radius: 8px;
   font-size: 11.8px;
   color: #6b4600;
   line-height: 1.5;
