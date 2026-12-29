@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -493,9 +493,13 @@ function compute(p) {
     ? (payment + fixedTotal) / contributionMargin
     : null;
   const relGain = oldProfitCalc > 0 ? delta / oldProfitCalc : (delta >= 200 ? 1 : 0);
+  const unusualBaseline = oldSales > 10000 || oldDailyOrders > 150;
+  const extremeBaseline = oldSales > 20000 || oldDailyOrders > 300;
+  const unusuallyFastPayback = hasData && delta > 0 && Number.isFinite(payback) && payback < 2;
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
+    if (extremeBaseline) verdict = 'conditional';
+    else if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
     else if (payback <= 36) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
   }
@@ -504,6 +508,8 @@ function compute(p) {
   /* 11. Warnings */
   const warnings = [];
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
+  if (hasData && unusualBaseline) warnings.push({ level: 'warn', code: 'unusualBaseline' });
+  if (unusuallyFastPayback) warnings.push({ level: 'warn', code: 'unusuallyFastPayback' });
   if (isOutdoorWarn) warnings.push({ level: 'warn', code: 'outdoorNotRecommended' });
   if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });

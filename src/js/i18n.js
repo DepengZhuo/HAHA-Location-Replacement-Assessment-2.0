@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -82,11 +82,13 @@ const STR = {
     'dash.q2': 'Financial Analysis',
     'dash.q2d': 'Single-source baseline, growth consensus, model sizing & financing.',
     'dash.q3': 'Assessment Report',
-    'dash.q3d': 'Compact 2–3 page print/PDF or standalone HTML report.',
+    'dash.q3d': 'Print-ready PDF or standalone offline HTML report.',
 
     'proj.title': 'My Projects',
     'proj.desc': 'Manage all location replacement assessments saved in this browser.',
     'proj.search': 'Search locations or cities...',
+    'proj.lastBackup': 'Last backup: {time}',
+    'proj.noBackupYet': 'Not backed up yet — export JSON periodically to safeguard local browser data.',
     'proj.delTitle': 'Delete Project',
     'proj.delMsg': 'Are you sure you want to delete "{name}"? This cannot be undone.',
 
@@ -535,11 +537,13 @@ const STR = {
 
     'warn.highGrowthAssumption': 'One or more growth assumptions are unusually high. Confirm them with the operator before relying on this projection.',
     'warn.noSales': 'Enter Monthly Sales and Monthly Orders in Section A to compute full ROI.',
+    'warn.unusualBaseline': 'Entered monthly sales (>$10,000) or daily orders (>150/day) exceed typical single-machine volume. Please check for an extra zero or confirm multi-unit data.',
+    'warn.unusuallyFastPayback': 'Estimated payback is under 2 months. Please double-check monthly sales, net profit, and equipment price inputs before presenting.',
     'warn.outdoorNotRecommended': 'Outdoor or vandal-resistant sites are not recommended for indoor open-door Smart Coolers.',
     'warn.cashBelowOld': 'Estimated cash after the monthly financing payment is below current-machine profit.',
     'warn.financeCashAfterNegative': 'HAHA monthly net profit does not cover the estimated loan payment; financing creates negative monthly cash after payment.',
     'warn.profitExceedsSales': 'Entered old-machine net profit exceeds monthly sales. Confirm that both figures use the same monthly period and accounting basis.',
-    'warn.forecastCapacity': 'At an estimated {orders} orders/day, capacity needs may move from {current} to {forecast}. The current model sizing uses observed demand; review peak volume when comparing options.',
+    'warn.forecastCapacity': 'Capacity tip: {current} matches current observed volume. If post-upgrade demand reaches the estimated {orders} orders/day, {forecast} is also worth considering to reduce restocking frequency.',
     'warn.negativeOldProfit': 'The entered old-machine net profit is negative. Confirm this reflects the current operating period.',
     'warn.longPayback': 'Estimated payback relative to the current machine is {months} months.',
     'warn.frozenLowVolume': 'The frozen / fresh location has {orders} orders/day, below the 15/day reference point; review the payback estimate using verified operating inputs.',
@@ -750,11 +754,13 @@ const STR = {
     'dash.q2': '经营数据分析',
     'dash.q2d': '唯一销售基准、增长共识、按日单量推荐机型与分期测算。',
     'dash.q3': '评估报告',
-    'dash.q3d': '紧凑版 2–3 页 PDF 打印或独立 HTML 报告。',
+    'dash.q3d': '支持直接打印 PDF 或导出独立离线 HTML 报告。',
 
     'proj.title': '我的项目',
     'proj.desc': '本地管理所有已保存的点位替换评估项目。',
     'proj.search': '搜索点位名称或城市...',
+    'proj.lastBackup': '上次备份时间：{time}',
+    'proj.noBackupYet': '尚未备份 — 建议定期导出 JSON，避免清理浏览器缓存导致数据丢失。',
     'proj.delTitle': '删除项目',
     'proj.delMsg': '确定要删除「{name}」吗？此操作无法撤销。',
 
@@ -1203,11 +1209,13 @@ const STR = {
 
     'warn.highGrowthAssumption': '有一项或多项增长假设明显偏高，请先与运营商核实后再参考预测结果。',
     'warn.noSales': '请在 A 区输入月销售额和月订单数，以生成完整 ROI 测算。',
+    'warn.unusualBaseline': '录入的月销售额（>$10,000）或日均订单（>150 单/天）高于常规单台售货机区间，请检查是否多输入了 0，或确认是否为多台汇总数据。',
+    'warn.unusuallyFastPayback': '预计回本周期短于 2 个月，对外展示前请复核月销售额、月净利润及设备价格是否录入准确。',
     'warn.outdoorNotRecommended': '露天 / 防暴户外环境不适配室内开放门 Smart Cooler，建议评估室内点位。',
     'warn.cashBelowOld': '扣除月供后的预计现金低于现有设备月利润。',
     'warn.financeCashAfterNegative': 'HAHA 月净利润不足以覆盖预计月供；融资后的月现金流为负。',
     'warn.profitExceedsSales': '录入的旧机月净利润高于月销售额，请确认两个数字的统计周期和口径一致。',
-    'warn.forecastCapacity': '按预计日均 {orders} 单测算，容量需求可能从 {current} 提升至 {forecast}。当前机型匹配依据为已观察到的需求；比较方案时可核实高峰订单量。',
+    'warn.forecastCapacity': '容量规划参考：{current} 精准匹配当前实际单量；若升级后日均达到预计的 {orders} 单/天，也可考虑更大容量的 {forecast} 以减少补货频次。',
     'warn.negativeOldProfit': '录入的旧机月净利润为负数，请确认这是否反映当前经营周期的实际情况。',
     'warn.longPayback': '相较现有设备的预计回本周期为 {months} 个月。',
     'warn.frozenLowVolume': '冷冻 / 鲜食点位日均订单为 {orders} 单，低于 15 单参考值；建议根据经核实的经营数据复核回本估算。',

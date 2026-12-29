@@ -3,9 +3,10 @@
    ===================================================================== */
 'use strict';
 
-const STORAGE_KEY = 'haha_replace_v20_projects';
-const ACTIVE_KEY  = 'haha_replace_v20_active';
-const LANG_KEY    = 'haha_replace_v20_lang';
+const STORAGE_KEY     = 'haha_replace_v20_projects';
+const ACTIVE_KEY      = 'haha_replace_v20_active';
+const LANG_KEY        = 'haha_replace_v20_lang';
+const LAST_BACKUP_KEY = 'haha_replace_v20_last_backup';
 
 const MODELS = [
   { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact' },
@@ -120,7 +121,6 @@ function createBlankProject(locationName) {
       payments: [],
       notes: []
     },
-    diag: { q1: null, q2: null, q3: null, q4: null, q5: null, q6: null },
     baseline: {
       monthlySales: '',
       monthlyOrders: '',

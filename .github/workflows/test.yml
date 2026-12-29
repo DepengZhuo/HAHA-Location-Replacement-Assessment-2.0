@@ -1,0 +1,44 @@
+name: CI Tests & i18n Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unit tests
+        run: node --test tests/core.test.js
+
+      - name: Verify i18n EN/ZH parity and clean build
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          src = pathlib.Path('src/js/i18n.js').read_text(encoding='utf-8')
+          en_part, zh_part = src.split('  zh: {', 1)
+          en_keys = set(re.findall(r"'([a-zA-Z0-9_.]+)':", en_part))
+          zh_keys = set(re.findall(r"'([a-zA-Z0-9_.]+)':", zh_part))
+          en_only, zh_only = sorted(en_keys - zh_keys), sorted(zh_keys - en_keys)
+          if en_only or zh_only:
+              print('i18n mismatch:', en_only, zh_only)
+              sys.exit(1)
+          print(f'i18n parity OK: {len(en_keys)} EN/ZH keys matched')
+          PY
+          python3 build.py
+          git diff --ignore-cr-at-eol --exit-code index.html

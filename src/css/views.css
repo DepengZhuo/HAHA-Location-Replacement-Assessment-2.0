@@ -1486,6 +1486,11 @@ details[open] > summary .collapse-chevron {
   font-weight: 800;
   color: var(--green);
 }
+.backup-status-line {
+  margin: -6px 0 14px;
+  font-size: 12px;
+  color: var(--muted-2);
+}
 @media (max-width: 760px) {
   .tco-kpi-strip {
     grid-template-columns: 1fr;

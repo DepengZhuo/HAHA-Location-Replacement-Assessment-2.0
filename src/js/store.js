@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -110,12 +110,6 @@ function normalizeProject(raw) {
     ? p.machine.notes.filter(x => Number.isInteger(x) && x >= 0 && x < 4)
     : [];
 
-  p.diag = Object.assign({}, base.diag, raw.diag);
-  ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].forEach(k => {
-    const v = p.diag[k];
-    p.diag[k] = (v === 0 || v === 5 || v === 10) ? Number(v) : null;
-  });
-
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
   const rawBaseline = raw.baseline || {};
   // Legacy estimate-mode metadata is retained for backup compatibility only.
@@ -224,8 +218,23 @@ const app = {
   activeId: safeStorage.get(ACTIVE_KEY) || null,
   search: '',
   openPanels: {},
+  lastBackupAt: (typeof LAST_BACKUP_KEY !== 'undefined' ? safeStorage.get(LAST_BACKUP_KEY) : '') || '',
   storageError: !storageStatus.available
 };
+
+function recordBackupTimestamp() {
+  const now = new Date().toISOString();
+  app.lastBackupAt = now;
+  if (typeof LAST_BACKUP_KEY !== 'undefined') safeStorage.set(LAST_BACKUP_KEY, now);
+}
+
+function formatBackupTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (!isFinite(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 function saveState() {
   const projectsOk = safeStorage.set(STORAGE_KEY, JSON.stringify(app.projects));
@@ -269,12 +278,16 @@ function safeFilePart(value) {
 function backupProjectFile(p) {
   if (!p) return false;
   const name = 'HAHA-' + safeFilePart(p.meta.locationName) + '-' + todayStr() + '.json';
-  return downloadFile(name, JSON.stringify(backupProjectPayload(p), null, 2), 'application/json');
+  const ok = downloadFile(name, JSON.stringify(backupProjectPayload(p), null, 2), 'application/json');
+  if (ok) recordBackupTimestamp();
+  return ok;
 }
 
 function exportAllFile() {
   const name = 'HAHA-All-Projects-' + todayStr() + '.json';
-  return downloadFile(name, JSON.stringify(exportAllPayload(), null, 2), 'application/json');
+  const ok = downloadFile(name, JSON.stringify(exportAllPayload(), null, 2), 'application/json');
+  if (ok) recordBackupTimestamp();
+  return ok;
 }
 
 function parseImportPayload(text) {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 

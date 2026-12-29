@@ -6,12 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HAHA · Location Replacement Assessment 2.0</title>
 <meta name="description" content="HAHA Vending Location Replacement Assessment 2.0 — Traditional Machine Assessment, Financial Analysis, and Client-Ready Executive Report.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='36' font-weight='900'%3EH%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style data-src="css/base.css">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment 2.0
    Design System: High-contrast Black / White / Soft Grey
    Aligned with HAHA Location Pitch Builder visual specifications
    ===================================================================== */
@@ -1891,6 +1892,11 @@ details[open] > summary .collapse-chevron {
   font-weight: 800;
   color: var(--green);
 }
+.backup-status-line {
+  margin: -6px 0 14px;
+  font-size: 12px;
+  color: var(--muted-2);
+}
 @media (max-width: 760px) {
   .tco-kpi-strip {
     grid-template-columns: 1fr;
@@ -2779,9 +2785,10 @@ function locText(obj, lang) {
    ===================================================================== */
 'use strict';
 
-const STORAGE_KEY = 'haha_replace_v20_projects';
-const ACTIVE_KEY  = 'haha_replace_v20_active';
-const LANG_KEY    = 'haha_replace_v20_lang';
+const STORAGE_KEY     = 'haha_replace_v20_projects';
+const ACTIVE_KEY      = 'haha_replace_v20_active';
+const LANG_KEY        = 'haha_replace_v20_lang';
+const LAST_BACKUP_KEY = 'haha_replace_v20_last_backup';
 
 const MODELS = [
   { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact' },
@@ -2896,7 +2903,6 @@ function createBlankProject(locationName) {
       payments: [],
       notes: []
     },
-    diag: { q1: null, q2: null, q3: null, q4: null, q5: null, q6: null },
     baseline: {
       monthlySales: '',
       monthlyOrders: '',
@@ -3044,7 +3050,7 @@ function recommendedModel(dailyOrders, machineType, venue) {
 </script>
 <script data-src="js/utils.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -3136,7 +3142,7 @@ function collectAppCss() {
 </script>
 <script data-src="js/i18n.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -3219,11 +3225,13 @@ const STR = {
     'dash.q2': 'Financial Analysis',
     'dash.q2d': 'Single-source baseline, growth consensus, model sizing & financing.',
     'dash.q3': 'Assessment Report',
-    'dash.q3d': 'Compact 2–3 page print/PDF or standalone HTML report.',
+    'dash.q3d': 'Print-ready PDF or standalone offline HTML report.',
 
     'proj.title': 'My Projects',
     'proj.desc': 'Manage all location replacement assessments saved in this browser.',
     'proj.search': 'Search locations or cities...',
+    'proj.lastBackup': 'Last backup: {time}',
+    'proj.noBackupYet': 'Not backed up yet — export JSON periodically to safeguard local browser data.',
     'proj.delTitle': 'Delete Project',
     'proj.delMsg': 'Are you sure you want to delete "{name}"? This cannot be undone.',
 
@@ -3672,11 +3680,13 @@ const STR = {
 
     'warn.highGrowthAssumption': 'One or more growth assumptions are unusually high. Confirm them with the operator before relying on this projection.',
     'warn.noSales': 'Enter Monthly Sales and Monthly Orders in Section A to compute full ROI.',
+    'warn.unusualBaseline': 'Entered monthly sales (>$10,000) or daily orders (>150/day) exceed typical single-machine volume. Please check for an extra zero or confirm multi-unit data.',
+    'warn.unusuallyFastPayback': 'Estimated payback is under 2 months. Please double-check monthly sales, net profit, and equipment price inputs before presenting.',
     'warn.outdoorNotRecommended': 'Outdoor or vandal-resistant sites are not recommended for indoor open-door Smart Coolers.',
     'warn.cashBelowOld': 'Estimated cash after the monthly financing payment is below current-machine profit.',
     'warn.financeCashAfterNegative': 'HAHA monthly net profit does not cover the estimated loan payment; financing creates negative monthly cash after payment.',
     'warn.profitExceedsSales': 'Entered old-machine net profit exceeds monthly sales. Confirm that both figures use the same monthly period and accounting basis.',
-    'warn.forecastCapacity': 'At an estimated {orders} orders/day, capacity needs may move from {current} to {forecast}. The current model sizing uses observed demand; review peak volume when comparing options.',
+    'warn.forecastCapacity': 'Capacity tip: {current} matches current observed volume. If post-upgrade demand reaches the estimated {orders} orders/day, {forecast} is also worth considering to reduce restocking frequency.',
     'warn.negativeOldProfit': 'The entered old-machine net profit is negative. Confirm this reflects the current operating period.',
     'warn.longPayback': 'Estimated payback relative to the current machine is {months} months.',
     'warn.frozenLowVolume': 'The frozen / fresh location has {orders} orders/day, below the 15/day reference point; review the payback estimate using verified operating inputs.',
@@ -3887,11 +3897,13 @@ const STR = {
     'dash.q2': '经营数据分析',
     'dash.q2d': '唯一销售基准、增长共识、按日单量推荐机型与分期测算。',
     'dash.q3': '评估报告',
-    'dash.q3d': '紧凑版 2–3 页 PDF 打印或独立 HTML 报告。',
+    'dash.q3d': '支持直接打印 PDF 或导出独立离线 HTML 报告。',
 
     'proj.title': '我的项目',
     'proj.desc': '本地管理所有已保存的点位替换评估项目。',
     'proj.search': '搜索点位名称或城市...',
+    'proj.lastBackup': '上次备份时间：{time}',
+    'proj.noBackupYet': '尚未备份 — 建议定期导出 JSON，避免清理浏览器缓存导致数据丢失。',
     'proj.delTitle': '删除项目',
     'proj.delMsg': '确定要删除「{name}」吗？此操作无法撤销。',
 
@@ -4340,11 +4352,13 @@ const STR = {
 
     'warn.highGrowthAssumption': '有一项或多项增长假设明显偏高，请先与运营商核实后再参考预测结果。',
     'warn.noSales': '请在 A 区输入月销售额和月订单数，以生成完整 ROI 测算。',
+    'warn.unusualBaseline': '录入的月销售额（>$10,000）或日均订单（>150 单/天）高于常规单台售货机区间，请检查是否多输入了 0，或确认是否为多台汇总数据。',
+    'warn.unusuallyFastPayback': '预计回本周期短于 2 个月，对外展示前请复核月销售额、月净利润及设备价格是否录入准确。',
     'warn.outdoorNotRecommended': '露天 / 防暴户外环境不适配室内开放门 Smart Cooler，建议评估室内点位。',
     'warn.cashBelowOld': '扣除月供后的预计现金低于现有设备月利润。',
     'warn.financeCashAfterNegative': 'HAHA 月净利润不足以覆盖预计月供；融资后的月现金流为负。',
     'warn.profitExceedsSales': '录入的旧机月净利润高于月销售额，请确认两个数字的统计周期和口径一致。',
-    'warn.forecastCapacity': '按预计日均 {orders} 单测算，容量需求可能从 {current} 提升至 {forecast}。当前机型匹配依据为已观察到的需求；比较方案时可核实高峰订单量。',
+    'warn.forecastCapacity': '容量规划参考：{current} 精准匹配当前实际单量；若升级后日均达到预计的 {orders} 单/天，也可考虑更大容量的 {forecast} 以减少补货频次。',
     'warn.negativeOldProfit': '录入的旧机月净利润为负数，请确认这是否反映当前经营周期的实际情况。',
     'warn.longPayback': '相较现有设备的预计回本周期为 {months} 个月。',
     'warn.frozenLowVolume': '冷冻 / 鲜食点位日均订单为 {orders} 单，低于 15 单参考值；建议根据经核实的经营数据复核回本估算。',
@@ -4488,7 +4502,7 @@ function t(key, vars) {
 </script>
 <script data-src="js/calc.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -4982,9 +4996,13 @@ function compute(p) {
     ? (payment + fixedTotal) / contributionMargin
     : null;
   const relGain = oldProfitCalc > 0 ? delta / oldProfitCalc : (delta >= 200 ? 1 : 0);
+  const unusualBaseline = oldSales > 10000 || oldDailyOrders > 150;
+  const extremeBaseline = oldSales > 20000 || oldDailyOrders > 300;
+  const unusuallyFastPayback = hasData && delta > 0 && Number.isFinite(payback) && payback < 2;
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
+    if (extremeBaseline) verdict = 'conditional';
+    else if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
     else if (payback <= 36) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
   }
@@ -4993,6 +5011,8 @@ function compute(p) {
   /* 11. Warnings */
   const warnings = [];
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
+  if (hasData && unusualBaseline) warnings.push({ level: 'warn', code: 'unusualBaseline' });
+  if (unusuallyFastPayback) warnings.push({ level: 'warn', code: 'unusuallyFastPayback' });
   if (isOutdoorWarn) warnings.push({ level: 'warn', code: 'outdoorNotRecommended' });
   if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });
@@ -5283,7 +5303,7 @@ function buildConsultativeNextSteps(m) {
 </script>
 <script data-src="js/store.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -5394,12 +5414,6 @@ function normalizeProject(raw) {
     ? p.machine.notes.filter(x => Number.isInteger(x) && x >= 0 && x < 4)
     : [];
 
-  p.diag = Object.assign({}, base.diag, raw.diag);
-  ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].forEach(k => {
-    const v = p.diag[k];
-    p.diag[k] = (v === 0 || v === 5 || v === 10) ? Number(v) : null;
-  });
-
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
   const rawBaseline = raw.baseline || {};
   // Legacy estimate-mode metadata is retained for backup compatibility only.
@@ -5508,8 +5522,23 @@ const app = {
   activeId: safeStorage.get(ACTIVE_KEY) || null,
   search: '',
   openPanels: {},
+  lastBackupAt: (typeof LAST_BACKUP_KEY !== 'undefined' ? safeStorage.get(LAST_BACKUP_KEY) : '') || '',
   storageError: !storageStatus.available
 };
+
+function recordBackupTimestamp() {
+  const now = new Date().toISOString();
+  app.lastBackupAt = now;
+  if (typeof LAST_BACKUP_KEY !== 'undefined') safeStorage.set(LAST_BACKUP_KEY, now);
+}
+
+function formatBackupTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (!isFinite(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 function saveState() {
   const projectsOk = safeStorage.set(STORAGE_KEY, JSON.stringify(app.projects));
@@ -5553,12 +5582,16 @@ function safeFilePart(value) {
 function backupProjectFile(p) {
   if (!p) return false;
   const name = 'HAHA-' + safeFilePart(p.meta.locationName) + '-' + todayStr() + '.json';
-  return downloadFile(name, JSON.stringify(backupProjectPayload(p), null, 2), 'application/json');
+  const ok = downloadFile(name, JSON.stringify(backupProjectPayload(p), null, 2), 'application/json');
+  if (ok) recordBackupTimestamp();
+  return ok;
 }
 
 function exportAllFile() {
   const name = 'HAHA-All-Projects-' + todayStr() + '.json';
-  return downloadFile(name, JSON.stringify(exportAllPayload(), null, 2), 'application/json');
+  const ok = downloadFile(name, JSON.stringify(exportAllPayload(), null, 2), 'application/json');
+  if (ok) recordBackupTimestamp();
+  return ok;
 }
 
 function parseImportPayload(text) {
@@ -5595,7 +5628,7 @@ function importProjects(items) {
 </script>
 <script data-src="js/ui-shell.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -5757,7 +5790,7 @@ function askDeleteModal(id) {
 </script>
 <script data-src="js/ui-pages.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -5889,6 +5922,8 @@ function projectCardsHtml() {
 }
 
 function renderProjects() {
+  const backupStr = (typeof formatBackupTime === 'function' && app.lastBackupAt) ? formatBackupTime(app.lastBackupAt) : '';
+  const backupLabel = backupStr ? t('proj.lastBackup', { time: backupStr }) : t('proj.noBackupYet');
   return `
     <div class="page-heading">
       <div>
@@ -5907,6 +5942,7 @@ function renderProjects() {
         <button type="button" class="button button-ghost button-small" data-action="exportAll">${esc(t('common.backupAll'))}</button>
       </div>
     </div>
+    <div class="backup-status-line">${esc(backupLabel)}</div>
     <div id="projCardsHost">${projectCardsHtml()}</div>
   `;
 }
@@ -6150,7 +6186,7 @@ function renderStep1(p) {
 </script>
 <script data-src="js/ui-step2.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -6664,7 +6700,7 @@ function renderStep2(p) {
 </script>
 <script data-src="js/ui-report.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -6959,7 +6995,7 @@ function renderStep3(p, m) {
 </script>
 <script data-src="js/sync.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -7450,7 +7486,7 @@ function syncStepGates(p) {
 </script>
 <script data-src="js/events.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -7668,11 +7704,15 @@ document.addEventListener('click', e => {
     }
   } else if (a === 'backupProject') {
     const p = app.projects.find(x => x.id === act.dataset.id) || getActiveProject();
-    if (p && backupProjectFile(p)) toast(t('common.backedUp'));
-    else toast(t('common.backupFailed'));
+    if (p && backupProjectFile(p)) {
+      if (app.view === 'projects') mountView();
+      toast(t('common.backedUp'));
+    } else toast(t('common.backupFailed'));
   } else if (a === 'exportAll') {
-    if (exportAllFile()) toast(t('common.exportedAll'));
-    else toast(t('common.backupFailed'));
+    if (exportAllFile()) {
+      if (app.view === 'projects') mountView();
+      toast(t('common.exportedAll'));
+    } else toast(t('common.backupFailed'));
   } else if (a === 'importProjects') {
     const imp = $('#importFile');
     if (imp) imp.click();
@@ -7900,7 +7940,7 @@ if (impInput) {
 </script>
 <script data-src="js/boot.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 

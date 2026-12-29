@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -131,6 +131,8 @@ function projectCardsHtml() {
 }
 
 function renderProjects() {
+  const backupStr = (typeof formatBackupTime === 'function' && app.lastBackupAt) ? formatBackupTime(app.lastBackupAt) : '';
+  const backupLabel = backupStr ? t('proj.lastBackup', { time: backupStr }) : t('proj.noBackupYet');
   return `
     <div class="page-heading">
       <div>
@@ -149,6 +151,7 @@ function renderProjects() {
         <button type="button" class="button button-ghost button-small" data-action="exportAll">${esc(t('common.backupAll'))}</button>
       </div>
     </div>
+    <div class="backup-status-line">${esc(backupLabel)}</div>
     <div id="projCardsHost">${projectCardsHtml()}</div>
   `;
 }

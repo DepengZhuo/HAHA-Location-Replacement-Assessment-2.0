@@ -65,7 +65,7 @@ test('T1 preset produces 28% order growth, 14% AOV growth and 45.92% compounded 
 
   assert.equal(m.growth.orderPct, 28);
   assert.equal(m.growth.aovPct, 14);
-  assert.equal(m.growth.projectedAov, p.baseline.actualAov * 1.14);
+  closeTo(m.growth.projectedAov, p.baseline.actualAov * 1.14, 1e-12);
   closeTo(m.haha.monthlyOrders, p.baseline.monthlyOrders * 1.28, 1e-9);
   closeTo(m.haha.sales, m.haha.monthlyOrders * m.growth.projectedAov, 1e-9);
   closeTo(m.growth.totalRevenueGrowthPct, 45.92, 1e-9);
@@ -75,6 +75,8 @@ test('T1 preset produces 28% order growth, 14% AOV growth and 45.92% compounded 
 test('switching traditional machine type updates Step 02 B growth defaults and residual reference', () => {
   const ctx = calcContext();
   const p = validProject(ctx);
+  p.machine.monitoring = 'no';
+  p.machine.payments = ['coin', 'bill'];
   const expectedByType = {
     T1: [14, 14, 6, 8],
     T2: [15, 12, 10, 6],
@@ -905,7 +907,10 @@ test('finance tooltips and Calculation Logic match the implemented formulas', ()
   assert.match(ctx.t('s2.logicFinance'), /AI Cost Rate = AI Fee per Order ÷ Projected AOV/);
   assert.match(ctx.t('s2.logicFinance'), /displayed to one decimal/);
   assert.doesNotMatch(ctx.t('s2.logicFinance'), /rounded up/);
-  assert.match(ctx.t('s2.logicGrowth'), /traditional machine type \(T1–T7, X\)/);
+  assert.match(ctx.t('s2.logicGrowth'), /machine type \(T1–T7, X\)/);
+  assert.match(ctx.t('s2.logicSectionA'), /30-Day Basis/);
+  assert.match(ctx.t('s2.logicSectionD'), /Finance Paybacks/);
+  assert.match(ctx.t('s2.logicSectionF'), /3-Year 3-Way Comparison/);
   assert.match(ctx.t('s2.logicBaseline'), /whole units/);
   assert.match(ctx.t('s2.logicProfit'), /Incomplete/);
   assert.doesNotMatch(ctx.t('s2.logicCosts'), /Fixed costs include fixed site rent/);
@@ -984,4 +989,32 @@ test('existing model recommendation, validation and export behavior remains inta
   assert.equal(exportCtx.round2(payload.projects[0].baseline.actualAov), 1.57);
   assert.equal(payload.projects[0].baseline.monthlyOrders, 955);
   assert.equal(payload.appVersion, '2.0');
+});
+
+test('input anomaly guardrails flag unrealistic single-machine volume and sub-2-month payback', () => {
+  const ctx = calcContext();
+
+  // Normal strong site ($1,500/mo) triggers neither warning
+  const sample = ctx.createSampleProject();
+  const mSample = ctx.compute(sample);
+  assert.equal(mSample.warnings.some(w => w.code === 'unusualBaseline'), false);
+  assert.equal(mSample.warnings.some(w => w.code === 'unusuallyFastPayback'), false);
+
+  // One extra zero ($15,000/mo) triggers unusualBaseline and unusuallyFastPayback warnings
+  const extraZero = ctx.createSampleProject();
+  extraZero.baseline.monthlySales = 15000;
+  ctx.syncBaselineAov(extraZero, 'sales');
+  const mExtra = ctx.compute(extraZero);
+  assert.ok(mExtra.warnings.some(w => w.code === 'unusualBaseline'));
+  assert.ok(mExtra.warnings.some(w => w.code === 'unusuallyFastPayback'));
+
+  // Extreme typo ($150,000/mo) must never produce Strong or Positive verdict
+  const typo = ctx.createSampleProject();
+  typo.baseline.monthlySales = 150000;
+  ctx.syncBaselineAov(typo, 'sales');
+  const mTypo = ctx.compute(typo);
+  assert.equal(mTypo.verdict, 'conditional');
+  assert.equal(mTypo.viable, false);
+  assert.ok(mTypo.warnings.some(w => w.code === 'unusualBaseline'));
+  assert.ok(mTypo.warnings.some(w => w.code === 'unusuallyFastPayback'));
 });

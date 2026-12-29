@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.7
+   HAHA Location Replacement Assessment 2.0
    ===================================================================== */
 'use strict';
 
@@ -217,11 +217,15 @@ document.addEventListener('click', e => {
     }
   } else if (a === 'backupProject') {
     const p = app.projects.find(x => x.id === act.dataset.id) || getActiveProject();
-    if (p && backupProjectFile(p)) toast(t('common.backedUp'));
-    else toast(t('common.backupFailed'));
+    if (p && backupProjectFile(p)) {
+      if (app.view === 'projects') mountView();
+      toast(t('common.backedUp'));
+    } else toast(t('common.backupFailed'));
   } else if (a === 'exportAll') {
-    if (exportAllFile()) toast(t('common.exportedAll'));
-    else toast(t('common.backupFailed'));
+    if (exportAllFile()) {
+      if (app.view === 'projects') mountView();
+      toast(t('common.exportedAll'));
+    } else toast(t('common.backupFailed'));
   } else if (a === 'importProjects') {
     const imp = $('#importFile');
     if (imp) imp.click();
