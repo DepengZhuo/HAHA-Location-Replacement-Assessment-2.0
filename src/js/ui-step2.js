@@ -76,6 +76,7 @@ function renderStep2(p) {
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dProfit'))}${infoTip(t('s2.dProfit'), 's2.dProfitHelp')}</span><strong data-out="dProfit">—</strong></div>
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dMargin'))}${infoTip(t('s2.dMargin'), 's2.dMarginHelp')}</span><strong data-out="dMargin">—</strong></div>
           </div>
+          <div class="inline-warn hidden" data-show="unusualBaselineWarn"><strong>!</strong><span>${esc(t('s2.unusualBaselineInline'))}</span></div>
 
           <div class="divider"></div>
 
@@ -375,6 +376,7 @@ function renderStep2(p) {
               <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
             </div>
           </div>
+          <div class="inline-warn hidden" data-show="fastPaybackWarn"><strong>!</strong><span>${esc(t('s2.fastPaybackInline'))}</span></div>
           ${calcLogic('s2.logicSectionD')}
         </div>
 
@@ -469,6 +471,7 @@ function renderStep2(p) {
               <strong data-out="kpiInc">—</strong>
             </div>
           </div>
+          <div class="inline-warn hidden" data-show="fastPaybackWarn" style="margin-bottom:14px"><strong>!</strong><span>${esc(t('s2.fastPaybackInline'))}</span></div>
 
           <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
           <section class="financial-table-section three-way-section">

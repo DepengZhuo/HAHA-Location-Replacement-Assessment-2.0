@@ -173,7 +173,9 @@ function syncOutputs() {
       dealHasRent: p.site.deal === 'rent' || p.site.deal === 'combo',
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
-      finDisabled: !p.invest.finance.enabled
+      finDisabled: !p.invest.finance.enabled,
+      unusualBaselineWarn: m.old.sales > 10000 || m.old.dailyOrders > 150,
+      fastPaybackWarn: m.hasData && m.invest.delta > 0 && Number.isFinite(m.invest.payback) && m.invest.payback < 2
     };
     $$('[data-show]').forEach(el => {
       const k = el.dataset.show;
@@ -422,10 +424,11 @@ function syncOutputs() {
       `;
     }
 
-    /* Warnings */
+    /* Warnings (unusualBaseline & unusuallyFastPayback are shown inline in Sections A, D, and F) */
     const wHost = $('[data-out-html="warningsHost"]');
     if (wHost) {
-      wHost.innerHTML = m.warnings.map(w => `
+      const bottomWarnings = m.warnings.filter(w => w.code !== 'unusualBaseline' && w.code !== 'unusuallyFastPayback');
+      wHost.innerHTML = bottomWarnings.map(w => `
         <div class="warn-item ${w.level === 'info' ? 'info' : ''}">
           <strong>${w.level === 'info' ? 'i' : '!'}</strong>
           <span>${esc(t('warn.' + w.code, w.vars))}</span>

@@ -1897,6 +1897,32 @@ details[open] > summary .collapse-chevron {
   font-size: 12px;
   color: var(--muted-2);
 }
+.inline-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-line);
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b4600;
+  line-height: 1.45;
+}
+.inline-warn strong {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #8a5a00;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
 @media (max-width: 760px) {
   .tco-kpi-strip {
     grid-template-columns: 1fr;
@@ -3393,6 +3419,8 @@ const STR = {
     's2.dDailyHelp': 'Monthly Orders ÷ 30. Monthly Orders and Actual AOV are linked through Monthly Sales.',
     's2.dProfitHelp': 'This value always comes from the selected Current Monthly Profit Mode and updates immediately when the mode or its input changes.',
     's2.dMarginHelp': 'Actual Monthly Net Profit ÷ Monthly Sales. Shows — when Monthly Sales is 0.',
+    's2.unusualBaselineInline': 'Sales (>$10,000) or daily orders (>150/day) look unusually high — check for an extra zero.',
+    's2.fastPaybackInline': 'Payback is under 2 months — double-check sales, profit, and equipment price.',
     's2.mOrdersHelp': 'Linked to Actual AOV through Monthly Sales. Editing Monthly Orders recalculates AOV; editing AOV recalculates Monthly Orders.',
     's2.aovHelp': 'Default $1.57. Actual AOV is editable: changing it recalculates Monthly Orders from Monthly Sales; changing Monthly Orders recalculates AOV. Monthly Sales itself stays fixed.',
     's2.profitModeHelp': 'Choose one mode: net profit, net margin, or 8-input cost build-up. The three core metrics above always use this mode’s result.',
@@ -4072,6 +4100,8 @@ const STR = {
     's2.dDailyHelp': '月订单数 ÷ 30。月订单数与实际客单价通过月销售额双向联动。',
     's2.dProfitHelp': '始终按当前选择的月净利润录入方式计算；切换方式或修改对应输入后立即更新。',
     's2.dMarginHelp': '实际月净利润 ÷ 月销售额。月销售额为 0 时显示 —。',
+    's2.unusualBaselineInline': '月销售额（>$10,000）或日均订单（>150 单）偏高，请确认是否多输入了 0。',
+    's2.fastPaybackInline': '预计回本短于 2 个月，请复核销售额、净利润及设备价格。',
     's2.mOrdersHelp': '与月销售额、实际客单价联动：修改月订单数会重算实际客单价；修改实际客单价会重算月订单数。',
     's2.aovHelp': '默认 $1.57，可手动调整。修改实际客单价时，按“月销售额 ÷ 客单价”重算月订单数；修改月订单数时，按“月销售额 ÷ 订单数”重算客单价。月销售额本身保持不变。',
     's2.profitModeHelp': '三种方式择一：客户提供净利润、客户提供净利率，或按 8 项成本计算。上方三个核心指标始终使用当前方式的结果。',
@@ -6263,6 +6293,7 @@ function renderStep2(p) {
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dProfit'))}${infoTip(t('s2.dProfit'), 's2.dProfitHelp')}</span><strong data-out="dProfit">—</strong></div>
             <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dMargin'))}${infoTip(t('s2.dMargin'), 's2.dMarginHelp')}</span><strong data-out="dMargin">—</strong></div>
           </div>
+          <div class="inline-warn hidden" data-show="unusualBaselineWarn"><strong>!</strong><span>${esc(t('s2.unusualBaselineInline'))}</span></div>
 
           <div class="divider"></div>
 
@@ -6562,6 +6593,7 @@ function renderStep2(p) {
               <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
             </div>
           </div>
+          <div class="inline-warn hidden" data-show="fastPaybackWarn"><strong>!</strong><span>${esc(t('s2.fastPaybackInline'))}</span></div>
           ${calcLogic('s2.logicSectionD')}
         </div>
 
@@ -6656,6 +6688,7 @@ function renderStep2(p) {
               <strong data-out="kpiInc">—</strong>
             </div>
           </div>
+          <div class="inline-warn hidden" data-show="fastPaybackWarn" style="margin-bottom:14px"><strong>!</strong><span>${esc(t('s2.fastPaybackInline'))}</span></div>
 
           <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
           <section class="financial-table-section three-way-section">
@@ -7169,7 +7202,9 @@ function syncOutputs() {
       dealHasRent: p.site.deal === 'rent' || p.site.deal === 'combo',
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
-      finDisabled: !p.invest.finance.enabled
+      finDisabled: !p.invest.finance.enabled,
+      unusualBaselineWarn: m.old.sales > 10000 || m.old.dailyOrders > 150,
+      fastPaybackWarn: m.hasData && m.invest.delta > 0 && Number.isFinite(m.invest.payback) && m.invest.payback < 2
     };
     $$('[data-show]').forEach(el => {
       const k = el.dataset.show;
@@ -7418,10 +7453,11 @@ function syncOutputs() {
       `;
     }
 
-    /* Warnings */
+    /* Warnings (unusualBaseline & unusuallyFastPayback are shown inline in Sections A, D, and F) */
     const wHost = $('[data-out-html="warningsHost"]');
     if (wHost) {
-      wHost.innerHTML = m.warnings.map(w => `
+      const bottomWarnings = m.warnings.filter(w => w.code !== 'unusualBaseline' && w.code !== 'unusuallyFastPayback');
+      wHost.innerHTML = bottomWarnings.map(w => `
         <div class="warn-item ${w.level === 'info' ? 'info' : ''}">
           <strong>${w.level === 'info' ? 'i' : '!'}</strong>
           <span>${esc(t('warn.' + w.code, w.vars))}</span>
