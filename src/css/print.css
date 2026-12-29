@@ -37,10 +37,19 @@
   .rep-table-title { font-size: 9pt; margin-bottom: 2px !important; }
   .rep-table-sub { font-size: 7.4pt; margin-bottom: 4px !important; }
 
-  /* Preserve 2-column executive grids on A4 print and keep paired tables together. */
-  .rep-pair-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-top: 10px !important; break-inside: avoid; page-break-inside: avoid; }
-  .rep-pair-grid.wide-left { grid-template-columns: 1.42fr 1fr !important; }
+  /* Preserve 2-column executive grids on A4 print and keep paired cards aligned and together. */
+  .rep-pair-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; align-items: stretch !important; margin-top: 10px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-pair-grid.wide-left { grid-template-columns: 1.38fr 1fr !important; }
   .rep-pair-grid > .rep-table-block { margin-top: 0 !important; }
+  .rep-pair-card { break-inside: avoid; page-break-inside: avoid; }
+  .rep-pair-head { padding: 6px 8px !important; }
+  .rep-pair-title { font-size: 8.4pt !important; }
+  .rep-pair-pill { font-size: 7pt !important; padding: 1.5px 6px !important; }
+  .rep-card-table thead th { padding: 4px 7px !important; font-size: 7.2pt !important; }
+  .rep-card-table tbody td { padding: 4.5px 7px !important; font-size: 8pt !important; }
+  .rep-pair-foot { padding: 5px 8px !important; font-size: 7.4pt !important; }
+  .rep-pair-foot.strong { font-size: 8pt !important; }
+  .rep-pair-foot.strong strong { font-size: 8.6pt !important; }
 
   /* Repeat table headers when a full-width table crosses a page. */
   .rep-table thead { display: table-header-group; }

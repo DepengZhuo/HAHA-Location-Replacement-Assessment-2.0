@@ -2057,14 +2057,96 @@ details[open] > summary .collapse-chevron {
 .rep-pair-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
+  gap: 14px;
+  align-items: stretch;
   margin-top: 14px;
 }
 .rep-pair-grid.wide-left {
-  grid-template-columns: 1.42fr 1fr;
+  grid-template-columns: 1.38fr 1fr;
 }
 .rep-pair-grid > .rep-table-block { margin-top: 0; }
+.rep-pair-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  overflow: hidden;
+  min-width: 0;
+}
+.rep-pair-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  background: #111;
+  color: #fff;
+}
+.rep-pair-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rep-pair-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .15);
+  color: #f5f5f5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.rep-card-table { margin: 0; }
+.rep-card-table thead th {
+  background: #f4f4f2 !important;
+  color: #444 !important;
+  border-bottom: 1px solid var(--line) !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.rep-card-table tbody td { padding: 7px 10px; }
+.rep-card-table tbody td.r { white-space: nowrap; }
+.rep-card-table tbody tr:last-child td { border-bottom: 0; }
+.rep-pair-foot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 8px 11px;
+  background: #fafaf8;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: #555;
+  line-height: 1.4;
+}
+.rep-pair-foot.strong {
+  justify-content: space-between;
+  gap: 8px;
+  background: #f4f4f2;
+  color: #111;
+  font-weight: 700;
+  font-size: 12px;
+}
+.rep-pair-foot.strong strong {
+  font-size: 13px;
+  font-weight: 900;
+  color: #156e40;
+  font-variant-numeric: tabular-nums;
+}
+.rep-pair-foot.adv {
+  background: #edf7f1;
+  border-top-color: #cce7d7;
+  color: #145c35;
+  font-weight: 700;
+}
 .rep-equip-card {
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -2163,9 +2245,9 @@ details[open] > summary .collapse-chevron {
 .rep-compact-table tbody td { padding: 6.5px 8px; font-size: 11.8px; }
 .rep-compact-table thead th { padding: 6.5px 8px; }
 .rep-stress-table { table-layout: fixed; }
-.rep-stress-table th:nth-child(1), .rep-stress-table td:nth-child(1) { width: 26%; }
-.rep-stress-table th:nth-child(2), .rep-stress-table td:nth-child(2) { width: 39%; }
-.rep-stress-table th:nth-child(3), .rep-stress-table td:nth-child(3) { width: 35%; }
+.rep-stress-table th:nth-child(1), .rep-stress-table td:nth-child(1) { width: 24%; }
+.rep-stress-table th:nth-child(2), .rep-stress-table td:nth-child(2) { width: 44%; }
+.rep-stress-table th:nth-child(3), .rep-stress-table td:nth-child(3) { width: 32%; }
 .rep-stress-table tbody td:first-child { font-weight: 700; }
 .rep-stress-table tbody tr.rep-base-row td { background: #f7f7f5; }
 .rep-adv-bar {
@@ -2185,6 +2267,8 @@ details[open] > summary .collapse-chevron {
   color: #444;
 }
 .rep-fin-card {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: #fff;
@@ -2218,6 +2302,7 @@ details[open] > summary .collapse-chevron {
 .rep-fin-table tbody tr:last-child td { border-bottom: 0; }
 .rep-fin-table tbody tr.total td { background: #f4f4f2; border-top: 1.5px solid #222; }
 .rep-fin-card-foot {
+  margin-top: auto;
   padding: 8px 12px;
   background: #fafaf8;
   border-top: 1px solid var(--line);
@@ -2396,10 +2481,19 @@ details[open] > summary .collapse-chevron {
   .rep-table-title { font-size: 9pt; margin-bottom: 2px !important; }
   .rep-table-sub { font-size: 7.4pt; margin-bottom: 4px !important; }
 
-  /* Preserve 2-column executive grids on A4 print and keep paired tables together. */
-  .rep-pair-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-top: 10px !important; break-inside: avoid; page-break-inside: avoid; }
-  .rep-pair-grid.wide-left { grid-template-columns: 1.42fr 1fr !important; }
+  /* Preserve 2-column executive grids on A4 print and keep paired cards aligned and together. */
+  .rep-pair-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; align-items: stretch !important; margin-top: 10px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-pair-grid.wide-left { grid-template-columns: 1.38fr 1fr !important; }
   .rep-pair-grid > .rep-table-block { margin-top: 0 !important; }
+  .rep-pair-card { break-inside: avoid; page-break-inside: avoid; }
+  .rep-pair-head { padding: 6px 8px !important; }
+  .rep-pair-title { font-size: 8.4pt !important; }
+  .rep-pair-pill { font-size: 7pt !important; padding: 1.5px 6px !important; }
+  .rep-card-table thead th { padding: 4px 7px !important; font-size: 7.2pt !important; }
+  .rep-card-table tbody td { padding: 4.5px 7px !important; font-size: 8pt !important; }
+  .rep-pair-foot { padding: 5px 8px !important; font-size: 7.4pt !important; }
+  .rep-pair-foot.strong { font-size: 8pt !important; }
+  .rep-pair-foot.strong strong { font-size: 8.6pt !important; }
 
   /* Repeat table headers when a full-width table crosses a page. */
   .rep-table thead { display: table-header-group; }
@@ -3984,6 +4078,19 @@ const STR = {
     'rep.costBasisCogsShort': 'Est. Sales × COGS %',
     'rep.costBasisSiteShort': 'Share % + fixed rent',
     'rep.costCardTitle': 'HAHA Monthly Cost Breakdown',
+    'rep.growthFoot': 'Baseline {old} → Est. HAHA {haha}/mo',
+    'rep.costFoot': 'HAHA Monthly Net Profit: {profit}/mo',
+    'rep.marginPill': 'Margin {margin}',
+    'rep.newTradPill': 'New Trad: {price}',
+    'rep.twMetricShort': '3-Yr Metric',
+    'rep.twKeepShort': 'Keep Old',
+    'rep.twNewTradShort': 'New Trad.',
+    'rep.twHahaShort': 'HAHA',
+    'rep.stressColScen': 'Scenario',
+    'rep.stressColCash': 'Cash After Pmt',
+    'rep.stressColProfit': 'Est. Net Profit',
+    'rep.stressColPayback': 'Payback',
+    'rep.stressFoot': 'Illustrative results if growth is only partially realized.',
     'rep.growthPctCol': 'Growth %',
     'rep.monthlyIncShort': '+$ / mo',
     'rep.threeWayShortTitle': '3-Year Total Value Comparison',
@@ -4686,6 +4793,19 @@ const STR = {
     'rep.costBasisCogsShort': '预计销售额 × 商品成本率',
     'rep.costBasisSiteShort': '分成比例 + 固定月租',
     'rep.costCardTitle': 'HAHA 月运营成本构成',
+    'rep.growthFoot': '现状 {old} → HAHA 预计 {haha}/月',
+    'rep.costFoot': 'HAHA 预计月净利润：{profit}/月',
+    'rep.marginPill': '净利率 {margin}',
+    'rep.newTradPill': '新传统机 {price}',
+    'rep.twMetricShort': '3 年指标',
+    'rep.twKeepShort': '留老机',
+    'rep.twNewTradShort': '新传统机',
+    'rep.twHahaShort': '升级 HAHA',
+    'rep.stressColScen': '实现度',
+    'rep.stressColCash': '扣月供后月现金',
+    'rep.stressColProfit': '预计月净利润',
+    'rep.stressColPayback': '预计回本',
+    'rep.stressFoot': '展示预计销售增长仅部分实现时的示意表现。',
     'rep.growthPctCol': '增长率',
     'rep.monthlyIncShort': '月增收',
     'rep.threeWayShortTitle': '3 年三方总账对比',
@@ -7188,9 +7308,12 @@ function reportDocumentHtml(p, m) {
 
         <!-- 3.2 Side-by-side: Growth Drivers | HAHA Cost Breakdown -->
         <div class="rep-pair-grid">
-          <section class="rep-table-block">
-            <h4 class="rep-table-title">${esc(t('rep.growthDriversTitle'))}</h4>
-            <table class="table rep-table rep-compact-table">
+          <section class="rep-pair-card">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.growthDriversTitle'))}</h4>
+              <span class="rep-pair-pill">${m.hasData ? '+' + nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—'}</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table">
               <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th class="r">${esc(t('rep.growthPctCol'))}</th><th class="r">${esc(t('rep.monthlyIncShort'))}</th></tr></thead>
               <tbody>
                 ${upRows}
@@ -7201,11 +7324,17 @@ function reportDocumentHtml(p, m) {
                 </tr>
               </tbody>
             </table>
+            <div class="rep-pair-foot">
+              ${esc(t('rep.growthFoot', { old: m.hasData ? money(m.old.sales, 0) : '—', haha: m.hasData ? money(m.haha.sales, 0) : '—' }))}
+            </div>
           </section>
 
-          <section class="rep-table-block">
-            <h4 class="rep-table-title">${esc(t('rep.costCardTitle'))}</h4>
-            <table class="table rep-table rep-compact-table">
+          <section class="rep-pair-card">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.costCardTitle'))}</h4>
+              <span class="rep-pair-pill">${m.hasData ? esc(t('rep.marginPill', { margin: pct(m.haha.margin, 1) })) : '—'}</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table">
               <thead><tr><th>${esc(t('rep.costItem'))}</th><th class="r">${esc(t('rep.monthlyAmount'))}</th></tr></thead>
               <tbody>
                 <tr>
@@ -7228,12 +7357,12 @@ function reportDocumentHtml(p, m) {
                   <td>${esc(t('rep.costItemTotal'))}</td>
                   <td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td>
                 </tr>
-                <tr class="rep-emphasis">
-                  <td>${esc(t('rep.costItemProfit'))}</td>
-                  <td class="r">${m.hasData ? money(m.haha.profit, 0) : '—'}</td>
-                </tr>
               </tbody>
             </table>
+            <div class="rep-pair-foot strong">
+              <span>${esc(t('rep.costItemProfit'))}</span>
+              <strong>${m.hasData ? money(m.haha.profit, 0) + t('rep.perMonth') : '—'}</strong>
+            </div>
           </section>
         </div>
 
@@ -7261,16 +7390,18 @@ function reportDocumentHtml(p, m) {
 
         <!-- 3.4 Side-by-side: 3-Year Total Value | Growth Realization Scenarios -->
         <div class="rep-pair-grid wide-left">
-          <section class="rep-table-block">
-            <h4 class="rep-table-title">${esc(t('rep.threeWayShortTitle'))}</h4>
-            <div class="rep-table-sub">${esc(t('rep.threeWaySub', { price: money(m.threeWay.newTradEquip, 0) }))}</div>
-            <table class="table rep-table rep-compact-table">
+          <section class="rep-pair-card">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.threeWayShortTitle'))}</h4>
+              <span class="rep-pair-pill">${esc(t('rep.newTradPill', { price: money(m.threeWay.newTradEquip, 0) }))}</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table">
               <thead>
                 <tr>
-                  <th>${esc(t('s2.twMetric'))}</th>
-                  <th class="r">${esc(t('s2.twKeep'))}</th>
-                  <th class="r">${esc(t('s2.twNewTrad'))}</th>
-                  <th class="r">${esc(t('s2.twHaha'))}</th>
+                  <th>${esc(t('rep.twMetricShort'))}</th>
+                  <th class="r">${esc(t('rep.twKeepShort'))}</th>
+                  <th class="r">${esc(t('rep.twNewTradShort'))}</th>
+                  <th class="r">${esc(t('rep.twHahaShort'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -7279,18 +7410,23 @@ function reportDocumentHtml(p, m) {
                 <tr class="total rep-emphasis"><td>${esc(t('rep.twNet3YrShort'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.net3Yr, 0) : '—'}</td></tr>
               </tbody>
             </table>
-            ${m.hasData ? `<div class="rep-adv-bar${m.threeWay.advVsKeep < 0 ? ' neutral' : ''}">${esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) }))}</div>` : ''}
+            <div class="rep-pair-foot${m.hasData ? (m.threeWay.advVsKeep < 0 ? '' : ' adv') : ''}">
+              ${m.hasData ? esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) })) : '—'}
+            </div>
           </section>
 
-          <section class="rep-table-block growth-scenario">
-            <h4 class="rep-table-title">${esc(t('rep.stressShortTitle'))}</h4>
-            <div class="rep-table-sub">${esc(t('rep.stressSub'))}</div>
-            <table class="table rep-table rep-compact-table rep-stress-table">
-              <thead><tr><th>${esc(t('rep.growthRealization'))}</th><th class="r">${esc(t(f.enabled ? 's2.cashAfter' : 'rep.profit'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <section class="rep-pair-card growth-scenario">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.stressShortTitle'))}</h4>
+              <span class="rep-pair-pill">100 / 80 / 60%</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table rep-stress-table">
+              <thead><tr><th>${esc(t('rep.stressColScen'))}</th><th class="r">${esc(t(f.enabled ? 'rep.stressColCash' : 'rep.stressColProfit'))}</th><th class="r">${esc(t('rep.stressColPayback'))}</th></tr></thead>
               <tbody>
                 ${m.stress.map(st => `<tr${st.scale === 1 ? ' class="rep-base-row"' : ''}><td>${nf(st.scale * 100, 0)}%</td><td class="r">${m.hasData ? money(f.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td><td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td></tr>`).join('')}
               </tbody>
             </table>
+            <div class="rep-pair-foot">${esc(t('rep.stressFoot'))}</div>
           </section>
         </div>
       </div>

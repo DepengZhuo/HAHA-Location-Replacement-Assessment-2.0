@@ -204,9 +204,12 @@ function reportDocumentHtml(p, m) {
 
         <!-- 3.2 Side-by-side: Growth Drivers | HAHA Cost Breakdown -->
         <div class="rep-pair-grid">
-          <section class="rep-table-block">
-            <h4 class="rep-table-title">${esc(t('rep.growthDriversTitle'))}</h4>
-            <table class="table rep-table rep-compact-table">
+          <section class="rep-pair-card">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.growthDriversTitle'))}</h4>
+              <span class="rep-pair-pill">${m.hasData ? '+' + nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—'}</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table">
               <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th class="r">${esc(t('rep.growthPctCol'))}</th><th class="r">${esc(t('rep.monthlyIncShort'))}</th></tr></thead>
               <tbody>
                 ${upRows}
@@ -217,11 +220,17 @@ function reportDocumentHtml(p, m) {
                 </tr>
               </tbody>
             </table>
+            <div class="rep-pair-foot">
+              ${esc(t('rep.growthFoot', { old: m.hasData ? money(m.old.sales, 0) : '—', haha: m.hasData ? money(m.haha.sales, 0) : '—' }))}
+            </div>
           </section>
 
-          <section class="rep-table-block">
-            <h4 class="rep-table-title">${esc(t('rep.costCardTitle'))}</h4>
-            <table class="table rep-table rep-compact-table">
+          <section class="rep-pair-card">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.costCardTitle'))}</h4>
+              <span class="rep-pair-pill">${m.hasData ? esc(t('rep.marginPill', { margin: pct(m.haha.margin, 1) })) : '—'}</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table">
               <thead><tr><th>${esc(t('rep.costItem'))}</th><th class="r">${esc(t('rep.monthlyAmount'))}</th></tr></thead>
               <tbody>
                 <tr>
@@ -244,12 +253,12 @@ function reportDocumentHtml(p, m) {
                   <td>${esc(t('rep.costItemTotal'))}</td>
                   <td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td>
                 </tr>
-                <tr class="rep-emphasis">
-                  <td>${esc(t('rep.costItemProfit'))}</td>
-                  <td class="r">${m.hasData ? money(m.haha.profit, 0) : '—'}</td>
-                </tr>
               </tbody>
             </table>
+            <div class="rep-pair-foot strong">
+              <span>${esc(t('rep.costItemProfit'))}</span>
+              <strong>${m.hasData ? money(m.haha.profit, 0) + t('rep.perMonth') : '—'}</strong>
+            </div>
           </section>
         </div>
 
@@ -277,16 +286,18 @@ function reportDocumentHtml(p, m) {
 
         <!-- 3.4 Side-by-side: 3-Year Total Value | Growth Realization Scenarios -->
         <div class="rep-pair-grid wide-left">
-          <section class="rep-table-block">
-            <h4 class="rep-table-title">${esc(t('rep.threeWayShortTitle'))}</h4>
-            <div class="rep-table-sub">${esc(t('rep.threeWaySub', { price: money(m.threeWay.newTradEquip, 0) }))}</div>
-            <table class="table rep-table rep-compact-table">
+          <section class="rep-pair-card">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.threeWayShortTitle'))}</h4>
+              <span class="rep-pair-pill">${esc(t('rep.newTradPill', { price: money(m.threeWay.newTradEquip, 0) }))}</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table">
               <thead>
                 <tr>
-                  <th>${esc(t('s2.twMetric'))}</th>
-                  <th class="r">${esc(t('s2.twKeep'))}</th>
-                  <th class="r">${esc(t('s2.twNewTrad'))}</th>
-                  <th class="r">${esc(t('s2.twHaha'))}</th>
+                  <th>${esc(t('rep.twMetricShort'))}</th>
+                  <th class="r">${esc(t('rep.twKeepShort'))}</th>
+                  <th class="r">${esc(t('rep.twNewTradShort'))}</th>
+                  <th class="r">${esc(t('rep.twHahaShort'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -295,18 +306,23 @@ function reportDocumentHtml(p, m) {
                 <tr class="total rep-emphasis"><td>${esc(t('rep.twNet3YrShort'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.net3Yr, 0) : '—'}</td></tr>
               </tbody>
             </table>
-            ${m.hasData ? `<div class="rep-adv-bar${m.threeWay.advVsKeep < 0 ? ' neutral' : ''}">${esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) }))}</div>` : ''}
+            <div class="rep-pair-foot${m.hasData ? (m.threeWay.advVsKeep < 0 ? '' : ' adv') : ''}">
+              ${m.hasData ? esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) })) : '—'}
+            </div>
           </section>
 
-          <section class="rep-table-block growth-scenario">
-            <h4 class="rep-table-title">${esc(t('rep.stressShortTitle'))}</h4>
-            <div class="rep-table-sub">${esc(t('rep.stressSub'))}</div>
-            <table class="table rep-table rep-compact-table rep-stress-table">
-              <thead><tr><th>${esc(t('rep.growthRealization'))}</th><th class="r">${esc(t(f.enabled ? 's2.cashAfter' : 'rep.profit'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <section class="rep-pair-card growth-scenario">
+            <div class="rep-pair-head">
+              <h4 class="rep-pair-title">${esc(t('rep.stressShortTitle'))}</h4>
+              <span class="rep-pair-pill">100 / 80 / 60%</span>
+            </div>
+            <table class="table rep-table rep-compact-table rep-card-table rep-stress-table">
+              <thead><tr><th>${esc(t('rep.stressColScen'))}</th><th class="r">${esc(t(f.enabled ? 'rep.stressColCash' : 'rep.stressColProfit'))}</th><th class="r">${esc(t('rep.stressColPayback'))}</th></tr></thead>
               <tbody>
                 ${m.stress.map(st => `<tr${st.scale === 1 ? ' class="rep-base-row"' : ''}><td>${nf(st.scale * 100, 0)}%</td><td class="r">${m.hasData ? money(f.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td><td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td></tr>`).join('')}
               </tbody>
             </table>
+            <div class="rep-pair-foot">${esc(t('rep.stressFoot'))}</div>
           </section>
         </div>
       </div>
