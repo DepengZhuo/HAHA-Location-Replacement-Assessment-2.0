@@ -58,6 +58,17 @@
   .rep-stat strong { font-size: 14pt !important; }
   .rep-two { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
   .rep-two .rep-table td { padding: 3px 6px !important; }
+  .rep-equip-card, .rep-drivers-box { break-inside: avoid; page-break-inside: avoid; }
+  .rep-equip-head { padding: 7px 10px !important; }
+  .rep-equip-type { font-size: 10pt !important; }
+  .rep-equip-model { font-size: 8pt !important; }
+  .rep-equip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .rep-equip-cell { padding: 6px 10px !important; }
+  .rep-equip-cell span { font-size: 7.4pt !important; }
+  .rep-equip-cell strong { font-size: 8.4pt !important; }
+  .rep-drivers-box { padding: 7px 10px !important; margin-top: 7px !important; }
+  .rep-drivers-title { font-size: 7.5pt !important; margin-bottom: 4px !important; }
+  .rep-drivers-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px 14px !important; font-size: 8.2pt !important; line-height: 1.35 !important; }
   .rep-list { font-size: 8.4pt !important; line-height: 1.35; }
   .rep-list li { margin-bottom: 2px !important; break-inside: avoid; page-break-inside: avoid; }
   .rep-note { font-size: 8pt !important; line-height: 1.4; }

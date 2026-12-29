@@ -81,23 +81,50 @@ function reportDocumentHtml(p, m) {
       <!-- 02 · Site & Existing Equipment Overview -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec1'))}</h3>
-        <div class="rep-two">
-          <table class="table rep-table">
-            <tr><td>${esc(t('s1.mType'))}</td><td class="r"><strong>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</strong></td></tr>
-            ${tr.model ? `<tr><td>${esc(tr.type.isBank ? t('s1.bankUnit1') : t('rep.tradModel'))}</td><td class="r">${esc(tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')}</td></tr>` : ''}
-            ${tr.model2 ? `<tr><td>${esc(t('s1.bankUnit2'))}</td><td class="r">${esc(tr.model2.brand + ' ' + tr.model2.model + ' (' + locText(tr.model2.status, lang) + ')')}</td></tr>` : ''}
-            <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${p.machine.condition ? esc(t('cond.' + p.machine.condition)) : '—'}</td></tr>
-            <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${p.machine.monitoring ? esc(t('common.' + p.machine.monitoring)) : '—'}</td></tr>
-            <tr class="total"><td>${esc(t('rep.fitLevel'))}</td><td class="r">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</td></tr>
-          </table>
-          <div>
-            <ul class="rep-list" style="margin-top:0">
+        <div class="rep-equip-card">
+          <div class="rep-equip-head">
+            <div>
+              <div class="rep-equip-type">${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</div>
+              ${tr.model || tr.model2 ? `<div class="rep-equip-model">${esc(
+                tr.type.isBank
+                  ? [
+                      tr.model ? (t('s1.bankUnit1') + ': ' + tr.model.brand + ' ' + tr.model.model) : '',
+                      tr.model2 ? (t('s1.bankUnit2') + ': ' + tr.model2.brand + ' ' + tr.model2.model) : ''
+                    ].filter(Boolean).join(' · ')
+                  : (tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')
+              )}</div>` : ''}
+            </div>
+            <span class="rep-status-tag ${tr.fitStatus === 'high' ? 'strong' : (tr.fitStatus === 'medium' ? 'conditional' : 'defer')}">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</span>
+          </div>
+          <div class="rep-equip-grid">
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</span>
+              <strong>${p.machine.age !== '' ? esc(p.machine.age + ' ' + t('rep.years')) : '—'} · ${p.machine.condition ? esc(t('cond.' + p.machine.condition)) : '—'}</strong>
+            </div>
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.mMon'))}</span>
+              <strong>${p.machine.monitoring ? esc(t('common.' + p.machine.monitoring)) : '—'}</strong>
+            </div>
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.mPay'))}</span>
+              <strong>${Array.isArray(p.machine.payments) && p.machine.payments.length ? esc(p.machine.payments.map(x => t('pay.' + x)).join(', ')) : '—'}</strong>
+            </div>
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.specResidual'))}</span>
+              <strong>${money(tr.residualRef.amount, 0)}</strong>
+            </div>
+          </div>
+        </div>
+        ${(m.rationale.length || (Array.isArray(p.machine.notes) && p.machine.notes.length)) ? `
+          <div class="rep-drivers-box">
+            <div class="rep-drivers-title">${esc(t('rep.siteDriversTitle'))}</div>
+            <ul class="rep-drivers-list">
               ${m.rationale.map(r => `<li>${esc(t('why.' + r.code, r.vars))}</li>`).join('')}
               ${(Array.isArray(p.machine.notes) ? p.machine.notes : []).map(idx => `<li>${esc(t('s1.note' + idx))}</li>`).join('')}
             </ul>
           </div>
-        </div>
-        <div class="rep-note"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(tr.model ? locText(tr.model.note, lang) : locText(tr.type.powerNote, lang))}</div>
+        ` : ''}
+        <div class="rep-deploy-bar"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(tr.model ? locText(tr.model.note, lang) : locText(tr.type.powerNote, lang))}</div>
       </div>
 
       <!-- 03 · Estimated Growth Opportunity -->

@@ -2040,6 +2040,91 @@ details[open] > summary .collapse-chevron {
   margin: 12px 0 5px;
 }
 .rep-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.rep-equip-card {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fafaf8;
+  overflow: hidden;
+}
+.rep-equip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+.rep-equip-type {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.3;
+}
+.rep-equip-model {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.rep-equip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+.rep-equip-cell {
+  padding: 10px 14px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.rep-equip-cell:last-child { border-right: 0; }
+.rep-equip-cell span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted-2);
+  margin-bottom: 3px;
+}
+.rep-equip-cell strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.35;
+}
+.rep-drivers-box {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #ffffff;
+}
+.rep-drivers-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: 6px;
+}
+.rep-drivers-list {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #222;
+}
+@media (max-width: 640px) {
+  .rep-equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rep-equip-cell { border-bottom: 1px solid var(--line); }
+  .rep-equip-cell:nth-child(2n) { border-right: 0; }
+  .rep-equip-cell:nth-last-child(-n+2) { border-bottom: 0; }
+  .rep-drivers-list { grid-template-columns: 1fr; }
+}
 .rep-list { margin: 6px 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: #222; }
 .rep-list li { margin-bottom: 4px; }
 .rep-note { font-size: 11.5px; color: #555; line-height: 1.55; margin-top: 8px; }
@@ -2237,6 +2322,17 @@ details[open] > summary .collapse-chevron {
   .rep-stat strong { font-size: 14pt !important; }
   .rep-two { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
   .rep-two .rep-table td { padding: 3px 6px !important; }
+  .rep-equip-card, .rep-drivers-box { break-inside: avoid; page-break-inside: avoid; }
+  .rep-equip-head { padding: 7px 10px !important; }
+  .rep-equip-type { font-size: 10pt !important; }
+  .rep-equip-model { font-size: 8pt !important; }
+  .rep-equip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .rep-equip-cell { padding: 6px 10px !important; }
+  .rep-equip-cell span { font-size: 7.4pt !important; }
+  .rep-equip-cell strong { font-size: 8.4pt !important; }
+  .rep-drivers-box { padding: 7px 10px !important; margin-top: 7px !important; }
+  .rep-drivers-title { font-size: 7.5pt !important; margin-bottom: 4px !important; }
+  .rep-drivers-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px 14px !important; font-size: 8.2pt !important; line-height: 1.35 !important; }
   .rep-list { font-size: 8.4pt !important; line-height: 1.35; }
   .rep-list li { margin-bottom: 2px !important; break-inside: avoid; page-break-inside: avoid; }
   .rep-note { font-size: 8pt !important; line-height: 1.4; }
@@ -3755,6 +3851,7 @@ const STR = {
     'rep.recommendedModel': 'Recommended Model', 'rep.validationNotes': 'Validation notes', 'rep.selectedModel': 'Selected Model', 'rep.autoRecommended': 'Model Indicated by Current Inputs', 'rep.growthAssumptionNote': 'Default growth assumptions: Product Variety 12%, Multi-Item Baskets 12%, Stockout Recovery 8%, and Payment Convenience 8%. The four Supported values contribute 40% in total (28% order growth + 12% AOV growth), and compounding produces 43.36% total sales growth with no cap.',
     'rep.tradModel': 'Specific Model',
     'rep.fitLevel': 'Replacement Suitability',
+    'rep.siteDriversTitle': 'Key Site Signals & Context',
     'rep.presetSource': 'Preset Source',
     'rep.growthDriver': 'Growth Driver',
     'rep.clientView': 'Assumption Status',
@@ -4429,6 +4526,7 @@ const STR = {
     'rep.recommendedModel': '推荐机型', 'rep.validationNotes': '测算校验提示', 'rep.selectedModel': '当前选择机型', 'rep.autoRecommended': '按当前数据匹配的机型', 'rep.growthAssumptionNote': '默认增长假设：商品种类 12%、多件购买 12%、缺货挽回 8%、支付便利性 8%。四项 Supported 合计贡献 40%（订单增长 28% + 客单价增长 12%），复合后总销售增长为 43.36%，不设上限。',
     'rep.tradModel': '具体设备型号',
     'rep.fitLevel': '替换适配判断',
+    'rep.siteDriversTitle': '核心现场信号与点位背景',
     'rep.presetSource': '预设来源',
     'rep.growthDriver': '增长驱动',
     'rep.clientView': '假设状态',
@@ -6815,23 +6913,50 @@ function reportDocumentHtml(p, m) {
       <!-- 02 · Site & Existing Equipment Overview -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec1'))}</h3>
-        <div class="rep-two">
-          <table class="table rep-table">
-            <tr><td>${esc(t('s1.mType'))}</td><td class="r"><strong>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</strong></td></tr>
-            ${tr.model ? `<tr><td>${esc(tr.type.isBank ? t('s1.bankUnit1') : t('rep.tradModel'))}</td><td class="r">${esc(tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')}</td></tr>` : ''}
-            ${tr.model2 ? `<tr><td>${esc(t('s1.bankUnit2'))}</td><td class="r">${esc(tr.model2.brand + ' ' + tr.model2.model + ' (' + locText(tr.model2.status, lang) + ')')}</td></tr>` : ''}
-            <tr><td>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</td><td class="r">${p.machine.age !== '' ? p.machine.age + ' ' + esc(t('rep.years')) : '—'} · ${p.machine.condition ? esc(t('cond.' + p.machine.condition)) : '—'}</td></tr>
-            <tr><td>${esc(t('s1.mMon'))}</td><td class="r">${p.machine.monitoring ? esc(t('common.' + p.machine.monitoring)) : '—'}</td></tr>
-            <tr class="total"><td>${esc(t('rep.fitLevel'))}</td><td class="r">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</td></tr>
-          </table>
-          <div>
-            <ul class="rep-list" style="margin-top:0">
+        <div class="rep-equip-card">
+          <div class="rep-equip-head">
+            <div>
+              <div class="rep-equip-type">${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</div>
+              ${tr.model || tr.model2 ? `<div class="rep-equip-model">${esc(
+                tr.type.isBank
+                  ? [
+                      tr.model ? (t('s1.bankUnit1') + ': ' + tr.model.brand + ' ' + tr.model.model) : '',
+                      tr.model2 ? (t('s1.bankUnit2') + ': ' + tr.model2.brand + ' ' + tr.model2.model) : ''
+                    ].filter(Boolean).join(' · ')
+                  : (tr.model.brand + ' ' + tr.model.model + ' (' + locText(tr.model.status, lang) + ')')
+              )}</div>` : ''}
+            </div>
+            <span class="rep-status-tag ${tr.fitStatus === 'high' ? 'strong' : (tr.fitStatus === 'medium' ? 'conditional' : 'defer')}">${esc(tr.isOutdoorWarn ? t('s1.outdoorBadge') : locText(tr.type.tierLabel, lang))}</span>
+          </div>
+          <div class="rep-equip-grid">
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.mAge'))} / ${esc(t('s1.mCond'))}</span>
+              <strong>${p.machine.age !== '' ? esc(p.machine.age + ' ' + t('rep.years')) : '—'} · ${p.machine.condition ? esc(t('cond.' + p.machine.condition)) : '—'}</strong>
+            </div>
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.mMon'))}</span>
+              <strong>${p.machine.monitoring ? esc(t('common.' + p.machine.monitoring)) : '—'}</strong>
+            </div>
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.mPay'))}</span>
+              <strong>${Array.isArray(p.machine.payments) && p.machine.payments.length ? esc(p.machine.payments.map(x => t('pay.' + x)).join(', ')) : '—'}</strong>
+            </div>
+            <div class="rep-equip-cell">
+              <span>${esc(t('s1.specResidual'))}</span>
+              <strong>${money(tr.residualRef.amount, 0)}</strong>
+            </div>
+          </div>
+        </div>
+        ${(m.rationale.length || (Array.isArray(p.machine.notes) && p.machine.notes.length)) ? `
+          <div class="rep-drivers-box">
+            <div class="rep-drivers-title">${esc(t('rep.siteDriversTitle'))}</div>
+            <ul class="rep-drivers-list">
               ${m.rationale.map(r => `<li>${esc(t('why.' + r.code, r.vars))}</li>`).join('')}
               ${(Array.isArray(p.machine.notes) ? p.machine.notes : []).map(idx => `<li>${esc(t('s1.note' + idx))}</li>`).join('')}
             </ul>
           </div>
-        </div>
-        <div class="rep-note"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(tr.model ? locText(tr.model.note, lang) : locText(tr.type.powerNote, lang))}</div>
+        ` : ''}
+        <div class="rep-deploy-bar"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(tr.model ? locText(tr.model.note, lang) : locText(tr.type.powerNote, lang))}</div>
       </div>
 
       <!-- 03 · Estimated Growth Opportunity -->
