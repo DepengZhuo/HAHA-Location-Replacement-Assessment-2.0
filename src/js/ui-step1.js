@@ -66,7 +66,8 @@ function renderStep1(p) {
   const selectedModel = getTraditionalModel(p.machine.modelId);
   const selectedModel2 = currentType.isBank ? getTraditionalModel(p.machine.modelId2) : null;
   const residualRef = getResidualReference(p.machine);
-  const typePhotos = getTraditionalTypeImages(p.machine);
+  const hasSpecificModel = currentType.isBank ? !!(selectedModel || selectedModel2) : !!selectedModel;
+  const typePhotos = hasSpecificModel ? [] : getTraditionalTypeImages(p.machine);
   const isOutdoorWarn = !!(currentType.isOutdoor || p.meta.venue === 'outdoor');
   const fitCls = isOutdoorWarn ? 'red' : (currentType.tier === 1 ? 'green' : 'amber');
   const noteKeys = ['s1.note0', 's1.note1', 's1.note2', 's1.note3'];

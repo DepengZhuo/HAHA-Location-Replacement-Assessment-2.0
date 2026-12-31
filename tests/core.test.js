@@ -733,6 +733,8 @@ test('report uses T1 percentage growth, photos, executive summary and finance pa
   assert.match(report, /assets\/images\/trad\/M20\.webp/);
   assert.match(report, /assets\/images\/haha\/pro542\.webp/);
   assert.match(report, /rep-exec-summary strong/);
+  assert.match(report, /rep-notes-panel is-info/);
+  assert.match(report, /Planning Note/);
   assert.match(report, /rep-vs-strip/);
   assert.match(report, /Required Monthly Sales to Cover Financing/);
   assert.match(report, /Finance Eligible Amount/);

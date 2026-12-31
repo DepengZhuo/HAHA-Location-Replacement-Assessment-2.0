@@ -2222,51 +2222,122 @@ details[open] > summary .collapse-chevron {
 .rep-sec-head h3 { margin: 0; padding: 0; border-bottom: 0; }
 .rep-headline { margin: 0 0 5px; font-size: 15px; font-weight: 800; line-height: 1.45; }
 .rep-exec-summary {
-  padding: 12px 14px;
-  margin: 0 0 10px;
+  padding: 13px 16px;
+  margin: 0 0 11px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  border-left: 3px solid #111;
   background: #fafaf8;
 }
-.rep-exec-summary.strong,
-.rep-exec-summary.positive {
-  background: #edf7f1;
-  border-color: #cce7d7;
-  border-left-color: #156e40;
+.rep-exec-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
 }
-.rep-exec-summary.conditional {
-  background: var(--amber-soft);
-  border-color: #f0d58c;
-  border-left-color: var(--amber);
+.rep-exec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #777;
+  flex-shrink: 0;
 }
-.rep-exec-summary.defer {
-  background: #f5f5f3;
-  border-color: var(--line);
-  border-left-color: #777;
-}
+.rep-exec-dot.strong,
+.rep-exec-dot.positive { background: #156e40; }
+.rep-exec-dot.conditional { background: #b8860b; }
+.rep-exec-dot.defer { background: #b42318; }
 .rep-exec-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: .45px;
-  color: #444;
-  margin-bottom: 4px;
+  letter-spacing: .6px;
+  color: var(--muted);
 }
-.rep-exec-summary.strong .rep-exec-label,
-.rep-exec-summary.positive .rep-exec-label { color: #145c35; }
-.rep-exec-summary.conditional .rep-exec-label { color: #7c5200; }
 .rep-exec-text {
   margin: 0;
   font-size: 13px;
-  line-height: 1.6;
-  color: #1a1a1a;
+  font-weight: 400;
+  line-height: 1.68;
+  color: #333330;
 }
 .rep-exec-text strong {
   color: #111;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.rep-fin-subline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 11.8px;
+  color: var(--muted);
+}
+.rep-fin-subline strong {
+  color: #111;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rep-notes-panel {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+.rep-notes-panel.is-warn {
+  background: #fcfaf5;
+  border-color: #e6dbc4;
+}
+.rep-notes-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.rep-notes-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.rep-notes-panel.is-warn .rep-notes-icon {
+  background: #9a6b00;
+}
+.rep-notes-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .55px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rep-notes-panel.is-warn .rep-notes-title {
+  color: #7a5300;
+}
+.rep-notes-single {
+  margin: 0;
+  font-size: 11.8px;
+  line-height: 1.55;
+  color: #444;
+}
+.rep-notes-panel.is-warn .rep-notes-single,
+.rep-notes-panel.is-warn .rep-notes-list {
+  color: #4d3d1c;
+}
+.rep-notes-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.8px;
+  line-height: 1.55;
+  color: #444;
+}
+.rep-notes-list li + li { margin-top: 3px; }
 .rep-vs-strip {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -2372,7 +2443,7 @@ details[open] > summary .collapse-chevron {
 .rep-status-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #777; }
 .rep-status-tag.strong::before, .rep-status-tag.positive::before { background: #1e7e4e; }
 .rep-status-tag.conditional::before { background: #b8860b; }
-.rep-status-tag.defer::before { background: #777; }
+.rep-status-tag.defer::before { background: #b42318; }
 .rep-subh {
   font-size: 12.5px;
   font-weight: 800;
@@ -2851,9 +2922,14 @@ details[open] > summary .collapse-chevron {
   .rep-stat-row { grid-template-columns: repeat(3, 1fr) !important; break-inside: avoid; page-break-inside: avoid; margin: 7px 0 !important; }
   .rep-stat { padding: 7px 9px !important; }
   .rep-stat strong { font-size: 13.5pt !important; }
-  .rep-exec-summary { padding: 8px 10px !important; margin: 0 0 7px !important; break-inside: avoid; page-break-inside: avoid; }
-  .rep-exec-label { font-size: 7.4pt !important; margin-bottom: 2px !important; }
-  .rep-exec-text { font-size: 8.5pt !important; line-height: 1.42 !important; }
+  .rep-exec-summary { padding: 8px 11px !important; margin: 0 0 8px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-exec-head { margin-bottom: 3px !important; }
+  .rep-exec-label { font-size: 7.2pt !important; }
+  .rep-exec-text { font-size: 8.4pt !important; line-height: 1.48 !important; }
+  .rep-fin-subline { margin-top: 5px !important; font-size: 7.8pt !important; }
+  .rep-notes-panel { margin-top: 7px !important; padding: 6px 10px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-notes-title { font-size: 7.2pt !important; }
+  .rep-notes-single, .rep-notes-list { font-size: 7.8pt !important; line-height: 1.4 !important; }
   .rep-vs-strip { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; gap: 10px !important; padding: 9px 11px !important; margin-bottom: 8px !important; break-inside: avoid; page-break-inside: avoid; }
   .rep-vs-img { width: 88px !important; height: 112px !important; padding: 4px !important; }
   .rep-vs-photos.dual .rep-vs-img { width: 58px !important; height: 82px !important; padding: 3px !important; }
@@ -4355,10 +4431,11 @@ const STR = {
     'verdict.conditional': 'Review Before Replacing',
     'verdict.defer': 'Not Recommended',
     'rep.execLabel': 'Executive Takeaway',
-    'rep.execFinanced': 'Upgrading to **{model}** requires **{totalInv}** in project investment (**{signing}** due at signing, **{pmt}/mo** × {months} mo; total financed cost **{finTotal}**). Estimated monthly net profit rises from **{oldProfit}** to **{hahaProfit}** (**{delta}/mo** or **{annualDelta}/yr**), recovering full investment in **{payback}** and delivering **{threeYrAdv}** more 3-year net value than keeping the current machine.',
-    'rep.execCash': 'Upgrading to **{model}** requires a one-time net investment of **{totalInv}**. Estimated monthly net profit rises from **{oldProfit}** to **{hahaProfit}** (**{delta}/mo** or **{annualDelta}/yr**), recovering investment in **{payback}** and delivering **{threeYrAdv}** more 3-year net value than keeping the current machine.',
-    'rep.execNegative': 'Under current assumptions, upgrading to **{model}** requires **{totalInv}** and projects **{hahaProfit}/mo** in net profit (**{delta}/mo** vs. current {oldProfit}/mo), which does not recover the upgrade investment. Revisit baseline volume or site terms before proceeding.',
-    'rep.execOutdoor': 'This location is flagged as an exposed outdoor or vandal-resistant site; replacing with an indoor open-door **{model}** ({totalInv}) is not recommended. Prioritize sheltered indoor locations instead.',
+    'rep.planningNote': 'Planning Note',
+    'rep.execFinanced': 'Upgrading to {model} requires **{totalInv}** in project investment ({signing} due at signing, {pmt}/mo × {months} mo; {finTotal} total financed). Estimated monthly net profit rises from {oldProfit} to {hahaProfit} (**{delta}/mo**, {annualDelta}/yr), recovering full cost in {payback} and delivering **{threeYrAdv}** more 3-year net value than keeping the current machine.',
+    'rep.execCash': 'Upgrading to {model} requires a one-time net investment of **{totalInv}**. Estimated monthly net profit rises from {oldProfit} to {hahaProfit} (**{delta}/mo**, {annualDelta}/yr), recovering full cost in {payback} and delivering **{threeYrAdv}** more 3-year net value than keeping the current machine.',
+    'rep.execNegative': 'Under current assumptions, upgrading to {model} requires **{totalInv}** and projects {hahaProfit}/mo in net profit (**{delta}/mo** vs. current {oldProfit}/mo), which does not recover the upgrade cost. Review baseline volume or site terms before proceeding.',
+    'rep.execOutdoor': 'This location is flagged as an exposed outdoor or vandal-resistant site; replacing with an indoor open-door {model} ({totalInv}) is not recommended. Prioritize sheltered indoor locations instead.',
     'rep.vsBefore': 'BEFORE · CURRENT',
     'rep.vsAfter': 'AFTER · HAHA SOLUTION',
     'rep.vsArrow': 'Upgrade',
@@ -5080,10 +5157,11 @@ const STR = {
     'verdict.conditional': '谨慎评估',
     'verdict.defer': '不建议替换',
     'rep.execLabel': '核心账汇总',
-    'rep.execFinanced': '升级为 **{model}**，项目总投入 **{totalInv}**（分期签约现付 **{signing}**，月供 **{pmt}** × {months} 期，融资总成本 **{finTotal}**）；预计月净利润从 **{oldProfit}** 提升至 **{hahaProfit}**，每月净增利润 **{delta}**（年增 **{annualDelta}**），预计 **{payback}** 收回全部投入，3 年累计比继续留老机多赚 **{threeYrAdv}**。',
-    'rep.execCash': '全款升级为 **{model}**，一次性净投入 **{totalInv}**；预计月净利润从 **{oldProfit}** 提升至 **{hahaProfit}**，每月净增利润 **{delta}**（年增 **{annualDelta}**），预计 **{payback}** 收回投资，3 年累计比继续留老机多赚 **{threeYrAdv}**。',
-    'rep.execNegative': '按当前测算，升级为 **{model}** 需投入 **{totalInv}**，预计月净利润为 **{hahaProfit}**（较现有设备 {oldProfit} 变化 **{delta}/月**），当前条件下暂无法通过增利回本，建议复核流水或调整场地条款后再评估。',
-    'rep.execOutdoor': '当前设备或点位属于露天户外防暴场景，不建议替换为室内开放门 **{model}**（投入 {totalInv}），建议优先聚焦室内可控环境点位。',
+    'rep.planningNote': '规划参考',
+    'rep.execFinanced': '升级为 {model} 的项目总投入为 **{totalInv}**（分期签约现付 {signing}，月供 {pmt} × {months} 期，融资总成本 {finTotal}）。预计月净利润将从 {oldProfit} 提升至 {hahaProfit}（月增 **{delta}**，年增 {annualDelta}），约 {payback} 收回全部投入，3 年累计较留老机多赚 **{threeYrAdv}**。',
+    'rep.execCash': '全款升级为 {model} 的一次性净投入为 **{totalInv}**。预计月净利润将从 {oldProfit} 提升至 {hahaProfit}（月增 **{delta}**，年增 {annualDelta}），约 {payback} 收回投资，3 年累计较留老机多赚 **{threeYrAdv}**。',
+    'rep.execNegative': '按当前测算，升级为 {model} 需投入 **{totalInv}**，预计月净利润为 {hahaProfit}（较现有设备 {oldProfit} 变化 **{delta}/月**），当前条件下暂无法通过增利回本，建议复核流水或调整场地条款后再评估。',
+    'rep.execOutdoor': '当前设备或点位属于露天户外防暴场景，不建议替换为室内开放门 {model}（投入 {totalInv}），建议优先聚焦室内可控环境点位。',
     'rep.vsBefore': '替换前 · 现有设备',
     'rep.vsAfter': '替换后 · HAHA 方案',
     'rep.vsArrow': '升级为',
@@ -6824,7 +6902,8 @@ function renderStep1(p) {
   const selectedModel = getTraditionalModel(p.machine.modelId);
   const selectedModel2 = currentType.isBank ? getTraditionalModel(p.machine.modelId2) : null;
   const residualRef = getResidualReference(p.machine);
-  const typePhotos = getTraditionalTypeImages(p.machine);
+  const hasSpecificModel = currentType.isBank ? !!(selectedModel || selectedModel2) : !!selectedModel;
+  const typePhotos = hasSpecificModel ? [] : getTraditionalTypeImages(p.machine);
   const isOutdoorWarn = !!(currentType.isOutdoor || p.meta.venue === 'outdoor');
   const fitCls = isOutdoorWarn ? 'red' : (currentType.tier === 1 ? 'green' : 'amber');
   const noteKeys = ['s1.note0', 's1.note1', 's1.note2', 's1.note3'];
@@ -7693,9 +7772,19 @@ function reportDocumentHtml(p, m) {
     `<tr class="total"><td>${esc(t('s2.financeTotalInvestment'))}</td><td class="r">${money(m.finance.totalInvestment, 2)}</td></tr>`
   ].filter(Boolean).join('') : '';
 
-  const equipLine = hasDiscount
-    ? `${esc(m.invest.model.name)} · ${esc(t('rep.msrp'))}: ${money(m.invest.equipmentMsrp, 0)} → ${esc(t('rep.finalPrice'))}: <strong>${money(m.invest.equipment, 0)}</strong> · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>`
-    : `${esc(m.invest.model.name)} · ${esc(t('rep.finalPrice'))}: <strong>${money(m.invest.equipment, 0)}</strong> · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>`;
+  const hasRealWarn = m.warnings.some(w => w.level !== 'info');
+  const notesTitleKey = hasRealWarn ? 'rep.validationNotes' : 'rep.planningNote';
+  const notesHtml = m.warnings.length ? `
+    <div class="rep-notes-panel ${hasRealWarn ? 'is-warn' : 'is-info'}">
+      <div class="rep-notes-head">
+        <span class="rep-notes-icon" aria-hidden="true">${hasRealWarn ? '!' : 'i'}</span>
+        <span class="rep-notes-title">${esc(t(notesTitleKey))}</span>
+      </div>
+      ${m.warnings.length === 1
+        ? `<p class="rep-notes-single">${esc(t('warn.' + m.warnings[0].code, m.warnings[0].vars))}</p>`
+        : `<ul class="rep-notes-list">${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul>`}
+    </div>
+  ` : '';
 
   return `
     <div class="proposal-paper">
@@ -7718,7 +7807,10 @@ function reportDocumentHtml(p, m) {
           <span class="rep-status-tag ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
         </div>
         <div class="rep-exec-summary ${m.verdict}">
-          <div class="rep-exec-label">${esc(t('rep.execLabel'))}</div>
+          <div class="rep-exec-head">
+            <span class="rep-exec-dot ${m.verdict}" aria-hidden="true"></span>
+            <span class="rep-exec-label">${esc(t('rep.execLabel'))}</span>
+          </div>
           <p class="rep-exec-text">${buildExecSummaryHtml(m)}</p>
         </div>
         <div class="rep-stat-row">
@@ -7726,11 +7818,8 @@ function reportDocumentHtml(p, m) {
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback))}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
         </div>
-        <div class="rep-context-bar">
-          <span>${equipLine}</span>
-          ${m.finance.enabled ? `<span class="rep-context-sep">·</span><span><strong>${esc(t('s2.requiredSalesFinancing'))}:</strong> ${esc(requiredSalesText)}</span>` : ''}
-        </div>
-        ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
+        ${m.finance.enabled ? `<div class="rep-fin-subline"><span>${esc(t('s2.requiredSalesFinancing'))}:</span><strong>${esc(requiredSalesText)}</strong></div>` : ''}
+        ${notesHtml}
       </div>
 
       <!-- 02 · Site & Existing Equipment Overview -->

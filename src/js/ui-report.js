@@ -137,9 +137,19 @@ function reportDocumentHtml(p, m) {
     `<tr class="total"><td>${esc(t('s2.financeTotalInvestment'))}</td><td class="r">${money(m.finance.totalInvestment, 2)}</td></tr>`
   ].filter(Boolean).join('') : '';
 
-  const equipLine = hasDiscount
-    ? `${esc(m.invest.model.name)} · ${esc(t('rep.msrp'))}: ${money(m.invest.equipmentMsrp, 0)} → ${esc(t('rep.finalPrice'))}: <strong>${money(m.invest.equipment, 0)}</strong> · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>`
-    : `${esc(m.invest.model.name)} · ${esc(t('rep.finalPrice'))}: <strong>${money(m.invest.equipment, 0)}</strong> · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>`;
+  const hasRealWarn = m.warnings.some(w => w.level !== 'info');
+  const notesTitleKey = hasRealWarn ? 'rep.validationNotes' : 'rep.planningNote';
+  const notesHtml = m.warnings.length ? `
+    <div class="rep-notes-panel ${hasRealWarn ? 'is-warn' : 'is-info'}">
+      <div class="rep-notes-head">
+        <span class="rep-notes-icon" aria-hidden="true">${hasRealWarn ? '!' : 'i'}</span>
+        <span class="rep-notes-title">${esc(t(notesTitleKey))}</span>
+      </div>
+      ${m.warnings.length === 1
+        ? `<p class="rep-notes-single">${esc(t('warn.' + m.warnings[0].code, m.warnings[0].vars))}</p>`
+        : `<ul class="rep-notes-list">${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul>`}
+    </div>
+  ` : '';
 
   return `
     <div class="proposal-paper">
@@ -162,7 +172,10 @@ function reportDocumentHtml(p, m) {
           <span class="rep-status-tag ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
         </div>
         <div class="rep-exec-summary ${m.verdict}">
-          <div class="rep-exec-label">${esc(t('rep.execLabel'))}</div>
+          <div class="rep-exec-head">
+            <span class="rep-exec-dot ${m.verdict}" aria-hidden="true"></span>
+            <span class="rep-exec-label">${esc(t('rep.execLabel'))}</span>
+          </div>
           <p class="rep-exec-text">${buildExecSummaryHtml(m)}</p>
         </div>
         <div class="rep-stat-row">
@@ -170,11 +183,8 @@ function reportDocumentHtml(p, m) {
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback))}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
         </div>
-        <div class="rep-context-bar">
-          <span>${equipLine}</span>
-          ${m.finance.enabled ? `<span class="rep-context-sep">·</span><span><strong>${esc(t('s2.requiredSalesFinancing'))}:</strong> ${esc(requiredSalesText)}</span>` : ''}
-        </div>
-        ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
+        ${m.finance.enabled ? `<div class="rep-fin-subline"><span>${esc(t('s2.requiredSalesFinancing'))}:</span><strong>${esc(requiredSalesText)}</strong></div>` : ''}
+        ${notesHtml}
       </div>
 
       <!-- 02 · Site & Existing Equipment Overview -->
