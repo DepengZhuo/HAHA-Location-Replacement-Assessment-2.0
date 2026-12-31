@@ -1945,20 +1945,20 @@ details[open] > summary .collapse-chevron {
   gap: 5px;
 }
 .trad-fit-thumb {
-  width: 68px;
-  height: 88px;
+  width: 78px;
+  height: 102px;
   background: #fff;
   border: 1px solid rgba(0, 0, 0, .09);
   border-radius: 8px;
-  padding: 5px;
+  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 .trad-fit-photos.dual .trad-fit-thumb {
-  width: 54px;
-  height: 74px;
+  width: 60px;
+  height: 82px;
   padding: 4px;
 }
 .trad-fit-thumb img {
@@ -1985,12 +1985,12 @@ details[open] > summary .collapse-chevron {
   flex-shrink: 0;
 }
 .model-photo-frame {
-  width: 128px;
-  height: 168px;
+  width: 140px;
+  height: 184px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 8px;
+  padding: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2024,8 +2024,8 @@ details[open] > summary .collapse-chevron {
   background: #fafaf8;
 }
 .haha-preview-photo {
-  width: 104px;
-  height: 136px;
+  width: 142px;
+  height: 172px;
   flex-shrink: 0;
   background: #fff;
   border: 1px solid var(--line);
@@ -2271,8 +2271,8 @@ details[open] > summary .collapse-chevron {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
+  gap: 14px;
+  padding: 13px 16px;
   margin-bottom: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -2281,31 +2281,31 @@ details[open] > summary .collapse-chevron {
 .rep-vs-side {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 .rep-vs-photos {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
 }
 .rep-vs-img {
-  width: 64px;
-  height: 84px;
+  width: 118px;
+  height: 144px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 4px;
+  padding: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 .rep-vs-photos.dual .rep-vs-img {
-  width: 46px;
-  height: 68px;
-  padding: 3px;
+  width: 74px;
+  height: 104px;
+  padding: 4px;
 }
 .rep-vs-img img {
   max-width: 100%;
@@ -2854,9 +2854,9 @@ details[open] > summary .collapse-chevron {
   .rep-exec-summary { padding: 8px 10px !important; margin: 0 0 7px !important; break-inside: avoid; page-break-inside: avoid; }
   .rep-exec-label { font-size: 7.4pt !important; margin-bottom: 2px !important; }
   .rep-exec-text { font-size: 8.5pt !important; line-height: 1.42 !important; }
-  .rep-vs-strip { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; gap: 8px !important; padding: 7px 10px !important; margin-bottom: 7px !important; break-inside: avoid; page-break-inside: avoid; }
-  .rep-vs-img { width: 52px !important; height: 68px !important; padding: 3px !important; }
-  .rep-vs-photos.dual .rep-vs-img { width: 38px !important; height: 54px !important; }
+  .rep-vs-strip { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; gap: 10px !important; padding: 9px 11px !important; margin-bottom: 8px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-vs-img { width: 88px !important; height: 112px !important; padding: 4px !important; }
+  .rep-vs-photos.dual .rep-vs-img { width: 58px !important; height: 82px !important; padding: 3px !important; }
   .rep-vs-kicker { font-size: 7pt !important; }
   .rep-vs-meta strong { font-size: 9.2pt !important; }
   .rep-vs-meta small { font-size: 7.6pt !important; }
@@ -3384,7 +3384,7 @@ const TRAD_IMG_ALIAS = { M16: 'M17', M28: 'M27', M43: 'M44' };
 function getTraditionalModelImage(modelId) {
   if (!modelId) return '';
   const key = TRAD_IMG_ALIAS[modelId] || modelId;
-  return 'assets/images/trad/' + key + '.webp';
+  return 'assets/images/trad/' + key + '.webp?v=2';
 }
 
 function getTraditionalTypeImages(machine) {
@@ -3491,13 +3491,13 @@ const LANG_KEY        = 'haha_replace_v20_lang';
 const LAST_BACKUP_KEY = 'haha_replace_v20_last_backup';
 
 const MODELS = [
-  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact',    img: 'assets/images/haha/mini360.webp',    spec: { en: 'Compact Single Door · Ideal for <10 orders/day · Chilled', zh: '紧凑单门 · 适配 <10 单/天小点位 · 冷藏' } },
-  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard',   img: 'assets/images/haha/plus440.webp',    spec: { en: 'Standard Single Door · Ideal for 10–17 orders/day · Chilled', zh: '标准单门 · 适配 10–17 单/天中小型点位 · 冷藏' } },
-  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller', img: 'assets/images/haha/pro542.webp',     spec: { en: 'US Best Seller · Ideal for 18–34 orders/day · Chilled', zh: '北美畅销单门 · 适配 18–34 单/天主力点位 · 冷藏' } },
-  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen',   img: 'assets/images/haha/max620s.webp',    spec: { en: 'Large + Ad Screen · 35–55 orders/day · Premium Venues', zh: '大容量广告屏版 · 适配 35–55 单/天高端场景 · 冷藏' } },
-  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large',      img: 'assets/images/haha/max660.webp',     spec: { en: 'High-Capacity Single Door · 35–55 orders/day · Chilled', zh: '大容量单门 · 适配 35–55 单/天高周转点位 · 冷藏' } },
-  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double',     img: 'assets/images/haha/ultra1200.webp',  spec: { en: 'Double-Door Flagship · 55+ orders/day · High Traffic', zh: '双门旗舰大容量 · 适配 55+ 单/天高客流点位 · 冷藏' } },
-  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen',     img: 'assets/images/haha/freezer550.webp', spec: { en: 'Deep-Freeze Smart Cooler · Ice Cream & Frozen Meals', zh: '深冷冷冻智能柜 · 专为冰淇淋与冻餐点位打造' } }
+  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact',    img: 'assets/images/haha/mini360.webp?v=2',    spec: { en: 'Compact Single Door · Ideal for <10 orders/day · Chilled', zh: '紧凑单门 · 适配 <10 单/天小点位 · 冷藏' } },
+  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard',   img: 'assets/images/haha/plus440.webp?v=2',    spec: { en: 'Standard Single Door · Ideal for 10–17 orders/day · Chilled', zh: '标准单门 · 适配 10–17 单/天中小型点位 · 冷藏' } },
+  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller', img: 'assets/images/haha/pro542.webp?v=2',     spec: { en: 'US Best Seller · Ideal for 18–34 orders/day · Chilled', zh: '北美畅销单门 · 适配 18–34 单/天主力点位 · 冷藏' } },
+  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen',   img: 'assets/images/haha/max620s.webp?v=2',    spec: { en: 'Large + Ad Screen · 35–55 orders/day · Premium Venues', zh: '大容量广告屏版 · 适配 35–55 单/天高端场景 · 冷藏' } },
+  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large',      img: 'assets/images/haha/max660.webp?v=2',     spec: { en: 'High-Capacity Single Door · 35–55 orders/day · Chilled', zh: '大容量单门 · 适配 35–55 单/天高周转点位 · 冷藏' } },
+  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double',     img: 'assets/images/haha/ultra1200.webp?v=2',  spec: { en: 'Double-Door Flagship · 55+ orders/day · High Traffic', zh: '双门旗舰大容量 · 适配 55+ 单/天高客流点位 · 冷藏' } },
+  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen',     img: 'assets/images/haha/freezer550.webp?v=2', spec: { en: 'Deep-Freeze Smart Cooler · Ice Cream & Frozen Meals', zh: '深冷冷冻智能柜 · 专为冰淇淋与冻餐点位打造' } }
 ];
 
 const FREIGHT_FEE = 250;

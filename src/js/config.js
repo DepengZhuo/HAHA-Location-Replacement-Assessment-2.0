@@ -9,13 +9,13 @@ const LANG_KEY        = 'haha_replace_v20_lang';
 const LAST_BACKUP_KEY = 'haha_replace_v20_last_backup';
 
 const MODELS = [
-  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact',    img: 'assets/images/haha/mini360.webp',    spec: { en: 'Compact Single Door · Ideal for <10 orders/day · Chilled', zh: '紧凑单门 · 适配 <10 单/天小点位 · 冷藏' } },
-  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard',   img: 'assets/images/haha/plus440.webp',    spec: { en: 'Standard Single Door · Ideal for 10–17 orders/day · Chilled', zh: '标准单门 · 适配 10–17 单/天中小型点位 · 冷藏' } },
-  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller', img: 'assets/images/haha/pro542.webp',     spec: { en: 'US Best Seller · Ideal for 18–34 orders/day · Chilled', zh: '北美畅销单门 · 适配 18–34 单/天主力点位 · 冷藏' } },
-  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen',   img: 'assets/images/haha/max620s.webp',    spec: { en: 'Large + Ad Screen · 35–55 orders/day · Premium Venues', zh: '大容量广告屏版 · 适配 35–55 单/天高端场景 · 冷藏' } },
-  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large',      img: 'assets/images/haha/max660.webp',     spec: { en: 'High-Capacity Single Door · 35–55 orders/day · Chilled', zh: '大容量单门 · 适配 35–55 单/天高周转点位 · 冷藏' } },
-  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double',     img: 'assets/images/haha/ultra1200.webp',  spec: { en: 'Double-Door Flagship · 55+ orders/day · High Traffic', zh: '双门旗舰大容量 · 适配 55+ 单/天高客流点位 · 冷藏' } },
-  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen',     img: 'assets/images/haha/freezer550.webp', spec: { en: 'Deep-Freeze Smart Cooler · Ice Cream & Frozen Meals', zh: '深冷冷冻智能柜 · 专为冰淇淋与冻餐点位打造' } }
+  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact',    img: 'assets/images/haha/mini360.webp?v=2',    spec: { en: 'Compact Single Door · Ideal for <10 orders/day · Chilled', zh: '紧凑单门 · 适配 <10 单/天小点位 · 冷藏' } },
+  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard',   img: 'assets/images/haha/plus440.webp?v=2',    spec: { en: 'Standard Single Door · Ideal for 10–17 orders/day · Chilled', zh: '标准单门 · 适配 10–17 单/天中小型点位 · 冷藏' } },
+  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller', img: 'assets/images/haha/pro542.webp?v=2',     spec: { en: 'US Best Seller · Ideal for 18–34 orders/day · Chilled', zh: '北美畅销单门 · 适配 18–34 单/天主力点位 · 冷藏' } },
+  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen',   img: 'assets/images/haha/max620s.webp?v=2',    spec: { en: 'Large + Ad Screen · 35–55 orders/day · Premium Venues', zh: '大容量广告屏版 · 适配 35–55 单/天高端场景 · 冷藏' } },
+  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large',      img: 'assets/images/haha/max660.webp?v=2',     spec: { en: 'High-Capacity Single Door · 35–55 orders/day · Chilled', zh: '大容量单门 · 适配 35–55 单/天高周转点位 · 冷藏' } },
+  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double',     img: 'assets/images/haha/ultra1200.webp?v=2',  spec: { en: 'Double-Door Flagship · 55+ orders/day · High Traffic', zh: '双门旗舰大容量 · 适配 55+ 单/天高客流点位 · 冷藏' } },
+  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen',     img: 'assets/images/haha/freezer550.webp?v=2', spec: { en: 'Deep-Freeze Smart Cooler · Ice Cream & Frozen Meals', zh: '深冷冷冻智能柜 · 专为冰淇淋与冻餐点位打造' } }
 ];
 
 const FREIGHT_FEE = 250;

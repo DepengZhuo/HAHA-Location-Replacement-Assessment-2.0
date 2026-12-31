@@ -318,7 +318,7 @@ const TRAD_IMG_ALIAS = { M16: 'M17', M28: 'M27', M43: 'M44' };
 function getTraditionalModelImage(modelId) {
   if (!modelId) return '';
   const key = TRAD_IMG_ALIAS[modelId] || modelId;
-  return 'assets/images/trad/' + key + '.webp';
+  return 'assets/images/trad/' + key + '.webp?v=2';
 }
 
 function getTraditionalTypeImages(machine) {
