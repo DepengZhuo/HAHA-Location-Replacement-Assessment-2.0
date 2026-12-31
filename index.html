@@ -7313,19 +7313,19 @@ function renderStep2(p) {
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
           <div class="haha-preview-card">
             <div class="haha-preview-photo">
-              <img data-haha-preview-img src="${esc(m.invest.model.img)}" data-model-id="${esc(m.invest.model.id)}" alt="HAHA ${esc(m.invest.model.name)}">
+              <img data-haha-preview-img src="${esc(currentModel.img)}" data-model-id="${esc(currentModel.id)}" alt="HAHA ${esc(currentModel.name)}">
             </div>
             <div class="haha-preview-body">
               <div class="haha-preview-top">
-                <strong data-out="hahaPreviewName">HAHA ${esc(m.invest.model.name)}</strong>
-                <span class="haha-preview-tag" data-out="hahaPreviewTag">${esc(t('tag.' + m.invest.model.tag))}</span>
-                <span class="haha-preview-rec${m.invest.effectiveModelId === m.invest.recModelId ? '' : ' hidden'}" data-show="modelIsRec">${esc(t('s2.recBadge'))}</span>
+                <strong data-out="hahaPreviewName">HAHA ${esc(currentModel.name)}</strong>
+                <span class="haha-preview-tag" data-out="hahaPreviewTag">${esc(t('tag.' + currentModel.tag))}</span>
+                <span class="haha-preview-rec${currentCalc.invest.effectiveModelId === currentCalc.invest.recModelId ? '' : ' hidden'}" data-show="modelIsRec">${esc(t('s2.recBadge'))}</span>
               </div>
-              <div class="haha-preview-spec" data-out="hahaPreviewSpec">${esc(locText(m.invest.model.spec, app.lang === 'zh' ? 'zh' : 'en'))}</div>
+              <div class="haha-preview-spec" data-out="hahaPreviewSpec">${esc(locText(currentModel.spec, app.lang === 'zh' ? 'zh' : 'en'))}</div>
               <div class="haha-preview-price">
-                <span>${esc(t('rep.msrp'))}: <strong data-out="hahaPreviewMsrp">${money(m.invest.model.msrp, 0)}</strong></span>
+                <span>${esc(t('rep.msrp'))}: <strong data-out="hahaPreviewMsrp">${money(currentModel.msrp, 0)}</strong></span>
                 <span class="haha-preview-sep">·</span>
-                <span>${esc(t('r2.netInv'))}: <strong data-out="hahaPreviewNetInv">${money(m.invest.total, 0)}</strong></span>
+                <span>${esc(t('r2.netInv'))}: <strong data-out="hahaPreviewNetInv">${money(currentCalc.invest.total, 0)}</strong></span>
               </div>
               <div class="haha-preview-reason" data-out="modelReason">—</div>
             </div>
