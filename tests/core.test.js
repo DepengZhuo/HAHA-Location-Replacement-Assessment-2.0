@@ -47,9 +47,9 @@ test('new and sample projects use T1 traditional machine growth presets', () => 
   assert.equal(blank.machine.type, 'T1');
   assert.equal(sample.machine.type, 'T1');
   assert.equal(sample.machine.modelId, 'M20');
-  assert.deepEqual(keys.map(k => blank.uplift[k].pct), [14, 14, 6, 8]);
-  assert.deepEqual(keys.map(k => sample.uplift[k].pct), [14, 14, 6, 8]);
-  assert.equal(vm.runInContext('UPLIFT_MATRIX_VERSION', ctx), 5);
+  assert.deepEqual(keys.map(k => blank.uplift[k].pct), [40, 56, 14, 16]);
+  assert.deepEqual(keys.map(k => sample.uplift[k].pct), [40, 56, 14, 16]);
+  assert.equal(vm.runInContext('UPLIFT_MATRIX_VERSION', ctx), 6);
   assert.equal(blank.invest.finance.enabled, false);
   assert.equal(sample.invest.finance.enabled, true);
   assert.deepEqual(
@@ -58,33 +58,33 @@ test('new and sample projects use T1 traditional machine growth presets', () => 
   );
 });
 
-test('T1 preset produces 28% order growth, 14% AOV growth and 45.92% compounded sales growth', () => {
+test('T1 preset produces 70% order growth, 56% AOV growth ($1.57->$2.45) and 165.2% compounded sales growth', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const m = ctx.compute(p);
 
-  assert.equal(m.growth.orderPct, 28);
-  assert.equal(m.growth.aovPct, 14);
-  closeTo(m.growth.projectedAov, p.baseline.actualAov * 1.14, 1e-12);
-  closeTo(m.haha.monthlyOrders, p.baseline.monthlyOrders * 1.28, 1e-9);
+  assert.equal(m.growth.orderPct, 70);
+  assert.equal(m.growth.aovPct, 56);
+  closeTo(m.growth.projectedAov, p.baseline.actualAov * 1.56, 1e-12);
+  closeTo(m.haha.monthlyOrders, p.baseline.monthlyOrders * 1.70, 1e-9);
   closeTo(m.haha.sales, m.haha.monthlyOrders * m.growth.projectedAov, 1e-9);
-  closeTo(m.growth.totalRevenueGrowthPct, 45.92, 1e-9);
-  closeTo(m.haha.sales, p.baseline.monthlySales * 1.4592, 1e-9);
+  closeTo(m.growth.totalRevenueGrowthPct, 165.2, 1e-9);
+  closeTo(m.haha.sales, p.baseline.monthlySales * 2.652, 1e-9);
 });
 
-test('switching traditional machine type updates Step 02 B growth defaults and residual reference', () => {
+test('switching traditional machine type updates Step 02 B growth defaults (>=50% floor across T1-T7) and residual reference', () => {
   const ctx = calcContext();
   const p = validProject(ctx);
   p.machine.monitoring = 'no';
   p.machine.payments = ['coin', 'bill'];
   const expectedByType = {
-    T1: [14, 14, 6, 8],
-    T2: [15, 12, 10, 6],
-    T3: [10, 14, 9, 6],
-    T4: [8, 12, 4, 6],
-    T5: [12, 8, 2, 6],
-    T6: [5, 8, 3, 2],
-    T7: [12, 10, 5, 6],
+    T1: [40, 56, 14, 16],
+    T2: [40, 40, 24, 12],
+    T3: [20, 56, 18, 12],
+    T4: [14, 40, 6, 10],
+    T5: [22, 45, 6, 12],
+    T6: [10, 30, 6, 8],
+    T7: [30, 35, 14, 12],
     X:  [0, 0, 0, 0]
   };
   for (const [typeId, expected] of Object.entries(expectedByType)) {
@@ -95,6 +95,10 @@ test('switching traditional machine type updates Step 02 B growth defaults and r
       ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].pct),
       expected
     );
+    if (typeId !== 'X') {
+      const mType = ctx.compute(p);
+      assert.ok(mType.growth.totalRevenueGrowthPct >= 50, `${typeId} base must stay >= 50%`);
+    }
   }
   p.machine.type = 'T1';
   p.machine.modelId = 'M20';
@@ -125,26 +129,39 @@ test('Step 01 payment & monitoring dynamically calibrate Step 02 B presets and S
   blank.machine.age = '';
   assert.equal(ctx.validateStep1(blank).ok, true);
 
-  // T1 base: 14 / 14 / 6 / 8
+  // T1 base: 40 / 56 / 14 / 16 (Card POS retains 75% payment = 12%; Mobile POS retains 50% floor = 8%)
   const p = ctx.createBlankProject('Cal Test');
   p.machine.payments = ['coin', 'card'];
   ctx.syncUpliftBase(p, false);
-  assert.equal(p.uplift.payment.pct, 4);
-  assert.equal(p.uplift.stock.pct, 6);
+  assert.equal(p.uplift.payment.pct, 12);
+  assert.equal(p.uplift.stock.pct, 14);
 
   p.machine.payments = ['coin', 'card', 'mobile'];
   p.machine.monitoring = 'yes';
   ctx.syncUpliftBase(p, false);
-  assert.equal(p.uplift.payment.pct, 0);
+  assert.equal(p.uplift.payment.pct, 8);
+  assert.equal(p.uplift.stock.pct, 7);
+
+  // Even the lowest replaceable type (T6) stays >= 50% when BOTH mobile POS & telemetry are present.
+  p.machine.type = 'T6';
+  p.baseline.monthlySales = 1500;
+  p.baseline.monthlyOrders = 955;
+  p.baseline.actualAov = 1500 / 955;
+  p.baseline.actualProfit = 375;
+  ctx.syncUpliftBase(p, true);
+  assert.equal(p.uplift.payment.pct, 4);
   assert.equal(p.uplift.stock.pct, 3);
+  assert.ok(ctx.compute(p).growth.totalRevenueGrowthPct >= 50);
 
   // Manual edits are never overwritten by dynamic calibration unless force=true
+  p.machine.type = 'T1';
+  ctx.syncUpliftBase(p, true);
   p.uplift.payment = { pct: 5, custom: true };
   p.machine.payments = ['coin'];
   ctx.syncUpliftBase(p, false);
   assert.equal(p.uplift.payment.pct, 5);
   ctx.syncUpliftBase(p, true);
-  assert.equal(p.uplift.payment.pct, 8);
+  assert.equal(p.uplift.payment.pct, 16);
 });
 
 test('3-Year 3-Way Comparison reconciles with threeYearNet and supports custom New Traditional price', () => {
@@ -422,8 +439,8 @@ test('sample finance uses total investment, one-decimal paybacks, and required s
   assert.equal(m.finance.totalInterest, 0);
   closeTo(m.finance.standalonePayback, 4799 / m.haha.profit, 1e-9);
   closeTo(m.finance.incrementalPayback, 4799 / m.invest.delta, 1e-9);
-  assert.equal(ctx.monthsFmt(m.finance.standalonePayback), '6.8 mo');
-  assert.equal(ctx.monthsFmt(m.finance.incrementalPayback), '14.5 mo');
+  assert.equal(ctx.monthsFmt(m.finance.standalonePayback), '3.5 mo');
+  assert.equal(ctx.monthsFmt(m.finance.incrementalPayback), '4.9 mo');
 
   const expectedMargin = 1
     - p.haha.cogsRate / 100
@@ -658,6 +675,8 @@ test('break-even is completely removed from the calculation and rendering', () =
   assert.match(s1, /data-bind="machine\.type"/);
   assert.match(s1, /data-bind="machine\.modelId"/);
   assert.match(s1, /National Vendors 157/);
+  assert.match(s1, /assets\/images\/trad\/M20\.webp/);
+  assert.match(page, /assets\/images\/haha\/pro542\.webp/);
   assert.doesNotMatch(page, /breakEvenHost|Break-even|zeroCallout|hiddenRepairRisk/i);
   assert.doesNotMatch(report, /Break-even|Potential Maintenance &amp; Downtime/i);
   assert.doesNotMatch(report, /Required sales growth/i);
@@ -701,15 +720,20 @@ test('Step 2 renders four direct percentage cards without 3-state toggles and sh
   assert.equal((page.match(/class="calc-logic"/g) || []).length, 6);
 });
 
-test('report uses T1 percentage growth and finance investment payback labels', () => {
+test('report uses T1 percentage growth, photos, executive summary and finance payback labels', () => {
   const ctx = loadContext(['machines-db.js', 'config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
   ctx.project = ctx.createSampleProject();
   ctx.model = ctx.compute(ctx.project);
   const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
-  assert.match(report, /14\.0%/);
-  assert.match(report, /45\.92%/);
+  assert.match(report, /40\.0%/);
+  assert.match(report, /56\.0%/);
+  assert.match(report, /165\.20%/);
   assert.match(report, /T1 · Ambient Spiral Snack Machine/);
   assert.match(report, /National Vendors 157/);
+  assert.match(report, /assets\/images\/trad\/M20\.webp/);
+  assert.match(report, /assets\/images\/haha\/pro542\.webp/);
+  assert.match(report, /rep-exec-summary strong/);
+  assert.match(report, /rep-vs-strip/);
   assert.match(report, /Required Monthly Sales to Cover Financing/);
   assert.match(report, /Finance Eligible Amount/);
   assert.match(report, /Down Payment \(10%\)/);
@@ -718,9 +742,10 @@ test('report uses T1 percentage growth and finance investment payback labels', (
   assert.match(report, /\$749\.90/);
   assert.match(report, /Standalone Finance Payback/);
   assert.match(report, /Incremental Finance Payback/);
-  assert.match(report, /6\.8 mo/);
-  assert.match(report, /14\.5 mo/);
-  assert.doesNotMatch(report, /\$2\.45|\$2\.20|Cantaloupe/);
+  assert.match(report, /3\.5 mo/);
+  assert.match(report, /4\.9 mo/);
+  assert.match(report, /\$2\.45/);
+  assert.doesNotMatch(report, /\$2\.20|Cantaloupe/);
 });
 
 test('report renders streamlined executive layout for financed and cash modes', () => {
@@ -736,8 +761,9 @@ test('report renders streamlined executive layout for financed and cash modes', 
   assert.match(report, /04 · Investment &amp; Financing Summary/);
   assert.match(report, /05 · Next Steps &amp; Assessment Notes/);
   assert.match(report, /rep-sec-head/);
-  assert.match(report, /rep-status-tag positive/);
-  assert.match(report, /Positive Financial Outlook/);
+  assert.match(report, /rep-status-tag strong/);
+  assert.match(report, /Strongly Recommended/);
+  assert.match(report, /Executive Takeaway/);
   assert.equal(count(/Product Variety/g), 1);
   assert.equal(count(/Multi-Item Baskets/g), 1);
   assert.equal(count(/Stockout Recovery/g), 1);
@@ -764,7 +790,7 @@ test('report renders streamlined executive layout for financed and cash modes', 
   assert.match(report, /rep-pair-grid wide-left/);
   assert.match(report, /rep-stress-table/);
   assert.match(report, /rep-base-row/);
-  assert.match(report, /45\.92%/);
+  assert.match(report, /165\.20%/);
   assert.equal(count(/Monthly Incremental Cash Flow/g), 0);
   assert.equal(ctx.t('s3.print'), 'Print / Save as PDF');
   assert.equal(ctx.t('s3.download'), 'Download HTML Report');
@@ -853,7 +879,7 @@ test('store normalization migrates legacy machine types and refreshes growth mat
   assert.equal(migrated.uplift.basketAovCustom, undefined);
   assert.deepEqual(
     ['variety', 'basket', 'stock', 'payment'].map(k => migrated.uplift[k].pct),
-    [10, 14, 9, 6]
+    [20, 56, 18, 12]
   );
 
   const noAov = ctx.normalizeProject({
@@ -938,7 +964,7 @@ test('report and dashboard use the same computed monthly profit improvement', ()
   ctx.model = ctx.compute(ctx.project);
   const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
   assert.ok(report.includes(ctx.signedMoney(ctx.model.invest.delta, 0) + '/mo'));
-  assert.match(report, /\$2,189/);
+  assert.match(report, /\$3,978/);
 
   const storage = new Map();
   const dashCtx = loadContext(['machines-db.js', 'config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js', 'ui-pages.js'], {

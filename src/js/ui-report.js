@@ -3,13 +3,52 @@
    ===================================================================== */
 'use strict';
 
+function buildExecSummaryHtml(m) {
+  const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  if (!m.hasData) return esc(t('warn.noSales'));
+  if (m.trad.isOutdoorWarn) {
+    return bold(t('rep.execOutdoor', {
+      model: 'HAHA ' + m.invest.model.name,
+      totalInv: money(m.invest.total, 0)
+    }));
+  }
+  if (m.invest.delta <= 0) {
+    return bold(t('rep.execNegative', {
+      model: 'HAHA ' + m.invest.model.name,
+      totalInv: money(m.invest.total, 0),
+      oldProfit: money(m.old.profit, 0),
+      hahaProfit: money(m.haha.profit, 0),
+      delta: signedMoney(m.invest.delta, 0)
+    }));
+  }
+  const common = {
+    model: 'HAHA ' + m.invest.model.name,
+    totalInv: money(m.invest.total, 0),
+    oldProfit: money(m.old.profit, 0),
+    hahaProfit: money(m.haha.profit, 0),
+    delta: signedMoney(m.invest.delta, 0),
+    annualDelta: signedMoney(m.invest.annualDelta, 0),
+    threeYrAdv: signedMoney(m.threeWay.advVsKeep, 0)
+  };
+  if (m.finance.enabled) {
+    return bold(t('rep.execFinanced', Object.assign(common, {
+      signing: money(m.finance.initialCashOutlay, 2),
+      pmt: money(m.finance.payment, 2),
+      months: m.finance.months,
+      finTotal: money(m.finance.totalInvestment, 0),
+      payback: financePaybackText(m, m.finance.incrementalPayback)
+    })));
+  }
+  return bold(t('rep.execCash', Object.assign(common, {
+    payback: paybackText(m, m.invest.payback)
+  })));
+}
+
 function reportDocumentHtml(p, m) {
   const locName = p.meta.locationName || t('top.untitled');
   const cityState = [p.meta.city, p.meta.state].filter(Boolean).join(', ');
   const f = p.invest.finance;
-  const bullets = buildDecisionBullets(m);
   const nextSteps = buildConsultativeNextSteps(m);
-  const headline = t('repHead.' + m.verdict, { model: m.invest.model.name });
   const modelMismatch = m.hasData && m.invest.model.id !== m.invest.recModelId;
   const requiredSalesText = m.finance.enabled && m.finance.requiredMonthlySales !== null
     ? money(m.finance.requiredMonthlySales, 0) + t('rep.perMonth')
@@ -17,6 +56,10 @@ function reportDocumentHtml(p, m) {
 
   const lang = app.lang === 'zh' ? 'zh' : 'en';
   const tr = m.trad;
+  const oldPhotos = getTraditionalTypeImages(p.machine);
+  const oldEquipTitle = tr.type.isBank
+    ? ([tr.model && (tr.model.brand + ' ' + tr.model.model), tr.model2 && (tr.model2.brand + ' ' + tr.model2.model)].filter(Boolean).join(' + ') || (tr.type.code + ' · ' + locText(tr.type.name, lang)))
+    : (tr.model ? (tr.model.brand + ' ' + tr.model.model) : (tr.type.code + ' · ' + locText(tr.type.name, lang)));
 
   const upRows = [
     { k: 'variety', label: t('s2.up1t'), rev: m.growth.varietyRev },
@@ -29,7 +72,7 @@ function reportDocumentHtml(p, m) {
     const pctVal = nf(tr.baseUplift[r.k], 1).replace(/\.0$/, '');
     let source;
     if (u && u.custom) source = t('s2.upSrcCustom');
-    else if (reason === 'hasMobile') source = t('s2.upSrcHasMobile');
+    else if (reason === 'hasMobile') source = t('s2.upSrcHasMobile', { pct: pctVal });
     else if (reason === 'hasCard') source = t('s2.upSrcHasCard', { pct: pctVal });
     else if (reason === 'hasMon') source = t('s2.upSrcHasMon', { pct: pctVal });
     else source = t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
@@ -118,24 +161,50 @@ function reportDocumentHtml(p, m) {
           <h3>${esc(t('s3.exec'))}</h3>
           <span class="rep-status-tag ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
         </div>
-        <div class="rep-headline">${esc(headline)}</div>
-        <div class="rep-equip-strip">${equipLine}</div>
+        <div class="rep-exec-summary ${m.verdict}">
+          <div class="rep-exec-label">${esc(t('rep.execLabel'))}</div>
+          <p class="rep-exec-text">${buildExecSummaryHtml(m)}</p>
+        </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback))}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
         </div>
         <div class="rep-context-bar">
-          <span>${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</span>
+          <span>${equipLine}</span>
           ${m.finance.enabled ? `<span class="rep-context-sep">·</span><span><strong>${esc(t('s2.requiredSalesFinancing'))}:</strong> ${esc(requiredSalesText)}</span>` : ''}
         </div>
-        <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
       </div>
 
       <!-- 02 · Site & Existing Equipment Overview -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec1'))}</h3>
+        <div class="rep-vs-strip">
+          <div class="rep-vs-side old">
+            <div class="rep-vs-photos${oldPhotos.length > 1 ? ' dual' : ''}">
+              ${oldPhotos.map(ph => `<div class="rep-vs-img"><img src="${esc(ph.src)}" alt="${esc(ph.label)}"></div>`).join('')}
+            </div>
+            <div class="rep-vs-meta">
+              <span class="rep-vs-kicker">${esc(t('rep.vsBefore'))}</span>
+              <strong>${esc(oldEquipTitle)}</strong>
+              <small>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</small>
+            </div>
+          </div>
+          <div class="rep-vs-mid">
+            <span class="rep-vs-arrow">${esc(t('rep.vsArrow'))} →</span>
+          </div>
+          <div class="rep-vs-side new">
+            <div class="rep-vs-photos">
+              <div class="rep-vs-img"><img src="${esc(m.invest.model.img)}" alt="HAHA ${esc(m.invest.model.name)}"></div>
+            </div>
+            <div class="rep-vs-meta">
+              <span class="rep-vs-kicker">${esc(t('rep.vsAfter'))}</span>
+              <strong>HAHA ${esc(m.invest.model.name)}</strong>
+              <small>${esc(t('tag.' + m.invest.model.tag))} · ${money(m.invest.equipment, 0)}</small>
+            </div>
+          </div>
+        </div>
         <div class="rep-equip-card">
           <div class="rep-equip-head">
             <div>

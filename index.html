@@ -1923,9 +1923,201 @@ details[open] > summary .collapse-chevron {
   font-weight: 900;
   flex-shrink: 0;
 }
+.trad-fit-layout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.trad-fit-info {
+  flex: 1;
+  min-width: 0;
+}
+.trad-fit-photos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.trad-fit-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.trad-fit-thumb {
+  width: 68px;
+  height: 88px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .09);
+  border-radius: 8px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.trad-fit-photos.dual .trad-fit-thumb {
+  width: 54px;
+  height: 74px;
+  padding: 4px;
+}
+.trad-fit-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.trad-bank-plus {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--muted);
+}
+.model-spec-body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.model-photo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.model-photo-frame {
+  width: 128px;
+  height: 168px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.model-photo-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.model-photo-cap {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-2);
+  text-align: center;
+  line-height: 1.2;
+}
+.model-spec-content {
+  flex: 1;
+  min-width: 0;
+}
+.haha-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: #fafaf8;
+}
+.haha-preview-photo {
+  width: 104px;
+  height: 136px;
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.haha-preview-photo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.haha-preview-body {
+  flex: 1;
+  min-width: 0;
+}
+.haha-preview-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.haha-preview-top strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--black);
+}
+.haha-preview-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #fff;
+  border: 1px solid var(--line-2);
+  color: #333;
+}
+.haha-preview-rec {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #111;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+.haha-preview-spec {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #333;
+  line-height: 1.45;
+}
+.haha-preview-price {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.haha-preview-price strong {
+  color: #111;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.haha-preview-sep { color: #ccc; }
+.haha-preview-reason {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line-2);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
 @media (max-width: 760px) {
   .tco-kpi-strip {
     grid-template-columns: 1fr;
+  }
+  .trad-fit-layout,
+  .model-spec-body,
+  .haha-preview-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .model-photo-col,
+  .haha-preview-photo {
+    align-self: center;
   }
 }
 
@@ -2029,6 +2221,140 @@ details[open] > summary .collapse-chevron {
 }
 .rep-sec-head h3 { margin: 0; padding: 0; border-bottom: 0; }
 .rep-headline { margin: 0 0 5px; font-size: 15px; font-weight: 800; line-height: 1.45; }
+.rep-exec-summary {
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-left: 3px solid #111;
+  background: #fafaf8;
+}
+.rep-exec-summary.strong,
+.rep-exec-summary.positive {
+  background: #edf7f1;
+  border-color: #cce7d7;
+  border-left-color: #156e40;
+}
+.rep-exec-summary.conditional {
+  background: var(--amber-soft);
+  border-color: #f0d58c;
+  border-left-color: var(--amber);
+}
+.rep-exec-summary.defer {
+  background: #f5f5f3;
+  border-color: var(--line);
+  border-left-color: #777;
+}
+.rep-exec-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .45px;
+  color: #444;
+  margin-bottom: 4px;
+}
+.rep-exec-summary.strong .rep-exec-label,
+.rep-exec-summary.positive .rep-exec-label { color: #145c35; }
+.rep-exec-summary.conditional .rep-exec-label { color: #7c5200; }
+.rep-exec-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1a1a1a;
+}
+.rep-exec-text strong {
+  color: #111;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rep-vs-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fafaf8;
+}
+.rep-vs-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.rep-vs-photos {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.rep-vs-img {
+  width: 64px;
+  height: 84px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.rep-vs-photos.dual .rep-vs-img {
+  width: 46px;
+  height: 68px;
+  padding: 3px;
+}
+.rep-vs-img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.rep-vs-meta {
+  min-width: 0;
+}
+.rep-vs-kicker {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  margin-bottom: 2px;
+}
+.rep-vs-side.new .rep-vs-kicker { color: #156e40; }
+.rep-vs-meta strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.3;
+}
+.rep-vs-meta small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.rep-vs-mid {
+  display: flex;
+  justify-content: center;
+}
+.rep-vs-arrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
 .rep-status-tag {
   display: inline-flex;
   align-items: center;
@@ -2362,6 +2688,8 @@ details[open] > summary .collapse-chevron {
 @media (max-width: 760px) {
   .rep-pair-grid,
   .rep-pair-grid.wide-left { grid-template-columns: 1fr; gap: 14px; }
+  .rep-vs-strip { grid-template-columns: 1fr; gap: 10px; }
+  .rep-vs-mid { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
   .rep-equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2523,6 +2851,16 @@ details[open] > summary .collapse-chevron {
   .rep-stat-row { grid-template-columns: repeat(3, 1fr) !important; break-inside: avoid; page-break-inside: avoid; margin: 7px 0 !important; }
   .rep-stat { padding: 7px 9px !important; }
   .rep-stat strong { font-size: 13.5pt !important; }
+  .rep-exec-summary { padding: 8px 10px !important; margin: 0 0 7px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-exec-label { font-size: 7.4pt !important; margin-bottom: 2px !important; }
+  .rep-exec-text { font-size: 8.5pt !important; line-height: 1.42 !important; }
+  .rep-vs-strip { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; gap: 8px !important; padding: 7px 10px !important; margin-bottom: 7px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-vs-img { width: 52px !important; height: 68px !important; padding: 3px !important; }
+  .rep-vs-photos.dual .rep-vs-img { width: 38px !important; height: 54px !important; }
+  .rep-vs-kicker { font-size: 7pt !important; }
+  .rep-vs-meta strong { font-size: 9.2pt !important; }
+  .rep-vs-meta small { font-size: 7.6pt !important; }
+  .rep-vs-arrow { font-size: 7.4pt !important; padding: 3px 8px !important; }
   .rep-equip-card, .rep-drivers-box { break-inside: avoid; page-break-inside: avoid; }
   .rep-equip-head { padding: 7px 10px !important; }
   .rep-equip-type { font-size: 9.8pt !important; }
@@ -2756,7 +3094,8 @@ const TRADITIONAL_TYPES = [
       en: 'Legacy snack machines typically draw 3A ambient power. Verify a standard 15A grounded outlet before installing a refrigerated Smart Cooler.',
       zh: '原机多为纯常温 3A 回路，替换为制冷 Smart Cooler 前请确认现场具备标准 15A 接地插座。'
     },
-    baseUplift: { variety: 14, basket: 14, stock: 6, payment: 8 },
+    baseUplift: { variety: 40, basket: 56, stock: 14, payment: 16 },
+    repModelId: 'M20',
     defaultTradeIn: 900,
     defaultNewTradPrice: 5500,
     tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.6, jamRate: 1.5, staleRate: 1.0, maint: 40, elec: 6, machineCount: 1 }
@@ -2784,7 +3123,8 @@ const TRADITIONAL_TYPES = [
       en: 'Existing fresh-food locations already carry a dedicated 15A circuit, making power compatibility straightforward.',
       zh: '原机自带 15A 强冷专用回路，电力天然兼容；同占地容量可提升 2–3 倍。'
     },
-    baseUplift: { variety: 15, basket: 12, stock: 10, payment: 6 },
+    baseUplift: { variety: 40, basket: 40, stock: 24, payment: 12 },
+    repModelId: 'M46',
     defaultTradeIn: 1100,
     defaultNewTradPrice: 8500,
     tcoDefaults: { visits: 7, restockMin: 40, cashMin: 10, serviceCalls: 0.7, jamRate: 0.8, staleRate: 6.0, maint: 65, elec: 38, machineCount: 1 }
@@ -2812,7 +3152,8 @@ const TRADITIONAL_TYPES = [
       en: 'Refrigerated power is already available. Check doorway width if replacing extra-wide 46" combo cabinets.',
       zh: '原机已具备冷藏供电，请结合现场门宽确认搬运通道。'
     },
-    baseUplift: { variety: 10, basket: 14, stock: 9, payment: 6 },
+    baseUplift: { variety: 20, basket: 56, stock: 18, payment: 12 },
+    repModelId: 'M37',
     defaultTradeIn: 2500,
     defaultNewTradPrice: 7500,
     tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.5, maint: 50, elec: 34, machineCount: 1 }
@@ -2840,7 +3181,9 @@ const TRADITIONAL_TYPES = [
       en: 'Recommend sizing at Max 660 / Max 620S / Ultra 1200 based on combined daily orders of both machines.',
       zh: '建议按两台设备合并后的日均订单量，优先匹配 Max 660 / Max 620S / Ultra 1200。'
     },
-    baseUplift: { variety: 8, basket: 12, stock: 4, payment: 6 },
+    baseUplift: { variety: 14, basket: 40, stock: 6, payment: 10 },
+    repModelId: 'M20',
+    repModelId2: 'M01',
     defaultTradeIn: 1800,
     defaultNewTradPrice: 10500,
     tcoDefaults: { visits: 6, restockMin: 55, cashMin: 16, serviceCalls: 0.9, jamRate: 1.0, staleRate: 1.2, maint: 85, elec: 42, machineCount: 2 }
@@ -2868,7 +3211,8 @@ const TRADITIONAL_TYPES = [
       en: 'Strong fit for indoor offices, hospitals, and apartments; verify higher-margin demand before replacing low-price industrial/factory drink units.',
       zh: '适合室内写字楼、医院、公寓升级多品类；工厂低价罐装汽水点位建议先核实高毛利品需求。'
     },
-    baseUplift: { variety: 12, basket: 8, stock: 2, payment: 6 },
+    baseUplift: { variety: 22, basket: 45, stock: 6, payment: 12 },
+    repModelId: 'M01',
     defaultTradeIn: 1000,
     defaultNewTradPrice: 4800,
     tcoDefaults: { visits: 4.5, restockMin: 25, cashMin: 10, serviceCalls: 0.3, jamRate: 0.3, staleRate: 0.5, maint: 35, elec: 32, machineCount: 1 }
@@ -2896,7 +3240,8 @@ const TRADITIONAL_TYPES = [
       en: 'If the existing unit is under 2 years old and trouble-free, prioritize older machines first. Watch 40"–47" cabinet width during removal.',
       zh: '若原机购入不足 2 年且工况良好，建议先换其他老机；撤机时注意 40"–47" 超宽机身搬运通道。'
     },
-    baseUplift: { variety: 5, basket: 8, stock: 3, payment: 2 },
+    baseUplift: { variety: 10, basket: 30, stock: 6, payment: 8 },
+    repModelId: 'M04',
     defaultTradeIn: 4500,
     defaultNewTradPrice: 10000,
     tcoDefaults: { visits: 5, restockMin: 30, cashMin: 8, serviceCalls: 0.6, jamRate: 0.8, staleRate: 0.8, maint: 55, elec: 20, machineCount: 1 }
@@ -2924,7 +3269,8 @@ const TRADITIONAL_TYPES = [
       en: 'Automatically recommends Freezer 550. Verify at least ~15 daily frozen orders for healthy payback.',
       zh: '系统自动推荐 Freezer 550；建议点位日均冷冻订单 ≥ 15 单以保障回本周期。'
     },
-    baseUplift: { variety: 12, basket: 10, stock: 5, payment: 6 },
+    baseUplift: { variety: 30, basket: 35, stock: 14, payment: 12 },
+    repModelId: 'M48',
     defaultTradeIn: 2000,
     defaultNewTradPrice: 12000,
     tcoDefaults: { visits: 4.5, restockMin: 30, cashMin: 8, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.0, maint: 65, elec: 45, machineCount: 1 }
@@ -2953,6 +3299,7 @@ const TRADITIONAL_TYPES = [
       zh: 'Smart Cooler 需要室内或受控半室内安防环境与稳定网络及供电。'
     },
     baseUplift: { variety: 0, basket: 0, stock: 0, payment: 0 },
+    repModelId: 'M39',
     defaultTradeIn: 5200,
     defaultNewTradPrice: 8800,
     tcoDefaults: { visits: 4, restockMin: 30, cashMin: 10, serviceCalls: 0.4, jamRate: 0.5, staleRate: 1.0, maint: 55, elec: 35, machineCount: 1 }
@@ -3031,6 +3378,35 @@ const TRADITIONAL_MODELS = [
   { id: 'M50', brand: 'Fastcorp', model: 'DIVI VR (Vacuum Frozen)', type: 'T7', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Flagship', zh: '在售旗舰' }, cap: { en: 'Modular chest freezer bins', zh: '多料仓模块化深冷' }, newRange: { en: '$11,000–$14,000+', zh: '$11,000–$14,000+' }, usedRange: { en: 'Limited used supply (~$6,500)', zh: '次新稀缺 (~$6,500)' }, usedPrice: 6500, newPrice: 12500, mdb: { en: 'Touch Cashless + 24" Media Opt.', zh: '触控无现金 + 24"屏选配' }, width: '39.4" × 39.5"D', power: { en: '115V 10A', zh: '115V 10A' }, outdoor: false, note: { en: 'Current-gen Z400 successor exceeding $11k–$14k new; Freezer 550 delivers significantly faster payback.', zh: 'Z400 现役迭代款，采购单价超万美元，Freezer 550 投资回收快得多。' } },
   { id: 'M51', brand: 'Fastcorp', model: 'DIVI LP-L (Specialty Retail)', type: 'T6', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Niche', zh: '细分在售' }, cap: { en: 'Up to ~500 items · 48 sel.', zh: '最多~500件 · 48选位' }, newRange: { en: 'Quote ($6,000–$11,000+)', zh: '询价 ($6,000–$11,000+)' }, usedRange: { en: 'Refurb $4,500–$6,000', zh: '翻新 $4,500–$6,000' }, usedPrice: 5000, newPrice: 9000, mdb: { en: 'Touch Cashless + Optional ID Check', zh: '触控无现金 + 身份核验选配' }, width: '38.6" × 38.6"D', power: { en: '120V / 220V', zh: '120V / 220V' }, outdoor: false, note: { en: 'Specialty/age-verified robotic retail unit; for standard food & beverage locations HAHA offers lower CapEx.', zh: '特种/年龄核验零售机，普通食品饮料点位用 HAHA 投资更具性价比。' } }
 ];
+
+const TRAD_IMG_ALIAS = { M16: 'M17', M28: 'M27', M43: 'M44' };
+
+function getTraditionalModelImage(modelId) {
+  if (!modelId) return '';
+  const key = TRAD_IMG_ALIAS[modelId] || modelId;
+  return 'assets/images/trad/' + key + '.webp';
+}
+
+function getTraditionalTypeImages(machine) {
+  const m = machine || {};
+  const mt = getTraditionalType(m.type);
+  if (mt.isBank) {
+    const m1 = getTraditionalModel(m.modelId);
+    const m2 = getTraditionalModel(m.modelId2);
+    const id1 = (m1 && m1.id) || mt.repModelId || 'M20';
+    const id2 = (m2 && m2.id) || mt.repModelId2 || 'M01';
+    const rep1 = getTraditionalModel(id1);
+    const rep2 = getTraditionalModel(id2);
+    return [
+      { src: getTraditionalModelImage(id1), label: rep1 ? (rep1.brand + ' ' + rep1.model) : '', isRep: !m1 },
+      { src: getTraditionalModelImage(id2), label: rep2 ? (rep2.brand + ' ' + rep2.model) : '', isRep: !m2 }
+    ];
+  }
+  const mod = getTraditionalModel(m.modelId);
+  const id = (mod && mod.id) || mt.repModelId || 'M20';
+  const ref = getTraditionalModel(id);
+  return [{ src: getTraditionalModelImage(id), label: ref ? (ref.brand + ' ' + ref.model) : '', isRep: !mod }];
+}
 
 function getTraditionalModel(modelId) {
   if (!modelId) return null;
@@ -3115,23 +3491,23 @@ const LANG_KEY        = 'haha_replace_v20_lang';
 const LAST_BACKUP_KEY = 'haha_replace_v20_last_backup';
 
 const MODELS = [
-  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact' },
-  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard' },
-  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller' },
-  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen' },
-  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large' },
-  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double' },
-  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen' }
+  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact',    img: 'assets/images/haha/mini360.webp',    spec: { en: 'Compact Single Door · Ideal for <10 orders/day · Chilled', zh: '紧凑单门 · 适配 <10 单/天小点位 · 冷藏' } },
+  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard',   img: 'assets/images/haha/plus440.webp',    spec: { en: 'Standard Single Door · Ideal for 10–17 orders/day · Chilled', zh: '标准单门 · 适配 10–17 单/天中小型点位 · 冷藏' } },
+  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller', img: 'assets/images/haha/pro542.webp',     spec: { en: 'US Best Seller · Ideal for 18–34 orders/day · Chilled', zh: '北美畅销单门 · 适配 18–34 单/天主力点位 · 冷藏' } },
+  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen',   img: 'assets/images/haha/max620s.webp',    spec: { en: 'Large + Ad Screen · 35–55 orders/day · Premium Venues', zh: '大容量广告屏版 · 适配 35–55 单/天高端场景 · 冷藏' } },
+  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large',      img: 'assets/images/haha/max660.webp',     spec: { en: 'High-Capacity Single Door · 35–55 orders/day · Chilled', zh: '大容量单门 · 适配 35–55 单/天高周转点位 · 冷藏' } },
+  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double',     img: 'assets/images/haha/ultra1200.webp',  spec: { en: 'Double-Door Flagship · 55+ orders/day · High Traffic', zh: '双门旗舰大容量 · 适配 55+ 单/天高客流点位 · 冷藏' } },
+  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen',     img: 'assets/images/haha/freezer550.webp', spec: { en: 'Deep-Freeze Smart Cooler · Ice Cream & Frozen Meals', zh: '深冷冷冻智能柜 · 专为冰淇淋与冻餐点位打造' } }
 ];
 
 const FREIGHT_FEE = 250;
 const PREMIUM_VENUES = ['hotel', 'hospital', 'transit', 'gym', 'office_premium'];
 
-// Phase 1 growth assumptions (v2.0): fixed differentiated presets by traditional machine type.
+// Growth assumptions (v2.0): differentiated presets by traditional machine type
+// anchored to the Cantaloupe $1.57 -> $2.45 (+56%) AOV benchmark, minimum >=50% across T1–T7.
 // Order growth = variety + stock + payment; AOV growth = basket.
 // Compounded total sales growth = (1 + orderGrowth) * (1 + aovGrowth) - 1.
-// Phase 2 backlog: optional dynamic modifiers for NFC payment, existing telemetry, and industrial venues.
-const UPLIFT_MATRIX_VERSION = 5;
+const UPLIFT_MATRIX_VERSION = 6;
 const REVENUE_LINE = 1200;
 const URGENCY_HIGH_LINE = 50;
 
@@ -3141,9 +3517,9 @@ function getTypeGrowthBase(typeId) {
 }
 
 // Dynamic growth preset calibration based on Step 01 machine type + existing payment & monitoring.
-// - Mobile payment already present -> Payment Convenience preset drops to 0%
-// - Card (without mobile) already present -> Payment Convenience preset halves
-// - Remote monitoring already present -> Stockout Recovery preset halves
+// - Mobile payment already present -> Payment Convenience retains 50% floor (never zeroed; tap-once-grab-all advantage remains)
+// - Card (without mobile) already present -> Payment Convenience retains 75%
+// - Remote monitoring already present -> Stockout Recovery retains 50%
 function getCalibratedGrowthBase(machine) {
   const m = machine || {};
   const typeId = normalizeMachineType(m.type);
@@ -3155,7 +3531,7 @@ function getCalibratedGrowthBase(machine) {
 
   const r1 = v => Math.round(v * 10) / 10;
   const stock = hasMon ? r1(base.stock * 0.5) : base.stock;
-  const payment = hasMobile ? 0 : (hasCard ? r1(base.payment * 0.5) : base.payment);
+  const payment = hasMobile ? r1(base.payment * 0.5) : (hasCard ? r1(base.payment * 0.75) : base.payment);
 
   return {
     pct: { variety: base.variety, basket: base.basket, stock, payment },
@@ -3604,7 +3980,9 @@ const STR = {
     's1.mCond': 'Physical Condition',
     's1.mMon': 'Remote Monitoring',
     's1.mPay': 'Payments Accepted',
-    's1.mPayHint': 'Select active payment options; Card halves and Mobile zeroes Step 02 B Payment Convenience uplift.',
+    's1.mPayHint': 'Select active payment options; Card retains 75% and Mobile Pay retains a 50% floor on Step 02 B Payment Convenience uplift.',
+    's1.photoRepRef': 'Ref. Photo',
+    's1.photoSeriesRef': 'Similar series photo',
     's1.optNotesTitle': 'Site Context Notes (Optional)',
     's1.optNotesSub': 'Check any items that apply to include them in the Step 03 report.',
     's1.note0': 'Higher-end site environment where a modern smart cooler better fits the space',
@@ -3644,9 +4022,9 @@ const STR = {
     's1.railGrowthPreview': 'SYNCED GROWTH PRESET (STEP 02 B)',
     's1.railOrderPreset': 'Order Growth (V+S+P)',
     's1.railAovPreset': 'AOV Growth (Basket)',
-    's1.railCalMon': 'Has Telemetry (Stockout ÷2)',
-    's1.railCalMobile': 'Has Mobile Pay (Payment 0%)',
-    's1.railCalCard': 'Has Card (Payment ÷2)',
+    's1.railCalMon': 'Has Telemetry (Stockout 50%)',
+    's1.railCalMobile': 'Has Mobile POS (Payment 50% floor)',
+    's1.railCalCard': 'Has Card POS (Payment 75%)',
     's1.railNewBench': 'New Traditional Equiv.',
     's1.railSyncHint': 'Calibrated presets automatically populate Step 02 B and remain editable.',
     's1.railNext': 'Continue to Financial Analysis →',
@@ -3752,9 +4130,9 @@ const STR = {
     's2.secBdType': 'Synced from {code} · {name} presets. All percentages remain editable.',
     's2.resetUp': 'Reset to Type Defaults',
     's2.upSrcPreset': '{code} Preset ({pct}%)',
-    's2.upSrcHasMobile': 'Mobile Pay Present (0%)',
-    's2.upSrcHasCard': 'Card Present · Halved ({pct}%)',
-    's2.upSrcHasMon': 'Telemetry Present · Halved ({pct}%)',
+    's2.upSrcHasMobile': 'Mobile POS · 50% Floor ({pct}%)',
+    's2.upSrcHasCard': 'Card POS · 75% ({pct}%)',
+    's2.upSrcHasMon': 'Telemetry · 50% ({pct}%)',
     's2.upSrcCustom': 'Custom',
     's2.tradeInRef': 'Ref. residual value: {amount} ({label})',
     's2.applyTradeInRef': 'Apply Ref.',
@@ -3946,7 +4324,7 @@ const STR = {
     's2.logicProfit': 'Customer Provides Net Profit: profit = entered monthly net profit; margin = profit ÷ Monthly Sales (— when Monthly Sales is 0). Customer Provides Net Profit Margin: margin = entered margin; profit = Monthly Sales × margin. Calculate from 8 Inputs: Product Cost = Monthly Sales × COGS %; Card Processing = Monthly Sales × Cashless Share × Card Processing Fee; Site Fee is the 8th item synced from Site Agreement; profit = Monthly Sales − Product Cost − Processing − Reader Fee − Platform Fee − Other / Restocking − Maintenance / Repair − Site Fee; margin = profit ÷ Monthly Sales. Required inputs must be complete, otherwise the result is Incomplete and not used.',
     's2.logicSite': 'Site Fee = Monthly Sales × Revenue Share % + Fixed Rent. Only the active agreement components are included. The HAHA-specific site terms apply only when the override is enabled.',
     's2.logicSectionA': 'Baseline & 30-Day Basis: Daily Orders = Monthly Orders ÷ 30. Monthly Sales is the fixed anchor; Monthly Orders (integer) and Actual AOV (default $1.57) sync bidirectionally. Profit Mode: Direct Net Profit uses the entered value; Net Margin uses Sales × Margin %; 8-Input Build-Up subtracts COGS, Cashless Processing (Sales × Cashless % × Card Fee %), Reader, Platform, Maintenance, Other, and Site Fee. Site Fee = Sales × Revenue Share % + Fixed Rent (HAHA override applies only when enabled).',
-    's2.logicGrowth': 'Total Order Growth = Product Variety + Stockout Recovery + Payment Convenience. AOV Growth = Multi-Item Baskets. Projected Sales = Baseline Orders × (1 + Order Growth) × Actual AOV × (1 + AOV Growth). Defaults follow Step 01 machine type (T1–T7, X) and auto-calibrate for existing capabilities: Mobile Pay sets Payment Convenience to 0%, Card-only halves Payment Convenience, and Remote Monitoring halves Stockout Recovery. All four values remain editable.',
+    's2.logicGrowth': 'Total Order Growth = Product Variety + Stockout Recovery + Payment Convenience. AOV Growth = Multi-Item Baskets (anchored to the Cantaloupe $1.57 → $2.45 / +56% Smart Cooler AOV benchmark). Projected Sales = Baseline Orders × (1 + Order Growth) × Actual AOV × (1 + AOV Growth). Defaults follow Step 01 machine type (T1–T7, X) with a >=50% floor across all replaceable types, and gently calibrate for existing capabilities: Mobile POS retains a 50% floor on Payment Convenience (tap-once-grab-all convenience remains), Card-only POS retains 75%, and Remote Monitoring retains 50% on Stockout Recovery. All four values remain editable.',
     's2.logicSectionD': 'Model Sizing: Auto-pick uses current observed orders/day (<10 Mini 360; 10–17.9 Plus 440; 18–34.9 Pro 542; 35–55 Max 660 or Max 620S for premium venues; >55 Ultra 1200; Frozen → Freezer 550). Net Investment = Final Price + Included Freight + Installation + Removal − Trade-In. Financing: Finance Eligible Amount = Final Equipment Price; Down Payment = Eligible × Down %; Principal = Eligible − Down; Cash Due at Signing = Down + Non-financed Costs + Doc Fee (offset by any excess trade-in); Finance Total Investment = Total Project Investment + Total Interest + Doc Fee. Required Monthly Sales = (Monthly Payment + Fixed Costs) ÷ Contribution Margin. Finance Paybacks = Finance Total Investment ÷ HAHA Profit (Standalone) or ÷ Monthly Profit Improvement (Incremental), displayed to 1 decimal.',
     's2.logicSectionF': 'Operating Improvement = HAHA Monthly Profit − Old Machine Profit. Cash Payback = Cash Investment ÷ Profit Improvement (Finance Payback uses Finance Total Investment). 3-Year 3-Way Comparison: (1) Keep Old = $0 outlay, 36-mo profit = Old Profit × 36; (2) Buy New Traditional = New Traditional Price + Freight + Install + Removal − Trade-In (same D-section terms), 36-mo profit conservatively held at Old Profit × 36, 3-Yr Net = 36-mo profit − Outlay; (3) Upgrade to HAHA = Net Investment + 36-mo financing interest/doc fee, 36-mo profit = HAHA Profit × 36, 3-Yr Net = 36-mo profit − Outlay. Growth Scenarios test 100% / 80% / 60% realization of projected growth above baseline.',
     's2.logicModel': 'Automatic model recommendation uses current observed daily orders = Monthly Orders ÷ 30. For non-frozen machines: under 10 = Mini 360; 10 to under 18 = Plus 440; 18 to under 35 = Pro 542; 35 through 55 = Max 660, or Max 620S for hotel, hospital, transit, gym, and premium office venues; above 55 = Ultra 1200. Frozen / fresh machine type prioritizes Freezer 550. Manually selecting a model overrides the recommendation.',
@@ -3972,10 +4350,18 @@ const STR = {
     'r2.laborFreedVal': '~{hrs} hrs/yr',
     'r2.toReport': 'View Assessment Report →',
 
-    'verdict.strong': 'Strong Financial Outlook',
-    'verdict.positive': 'Positive Financial Outlook',
-    'verdict.conditional': 'Further Validation',
-    'verdict.defer': 'Reassess if Conditions Change',
+    'verdict.strong': 'Strongly Recommended',
+    'verdict.positive': 'Recommended',
+    'verdict.conditional': 'Review Before Replacing',
+    'verdict.defer': 'Not Recommended',
+    'rep.execLabel': 'Executive Takeaway',
+    'rep.execFinanced': 'Upgrading to **{model}** requires **{totalInv}** in project investment (**{signing}** due at signing, **{pmt}/mo** × {months} mo; total financed cost **{finTotal}**). Estimated monthly net profit rises from **{oldProfit}** to **{hahaProfit}** (**{delta}/mo** or **{annualDelta}/yr**), recovering full investment in **{payback}** and delivering **{threeYrAdv}** more 3-year net value than keeping the current machine.',
+    'rep.execCash': 'Upgrading to **{model}** requires a one-time net investment of **{totalInv}**. Estimated monthly net profit rises from **{oldProfit}** to **{hahaProfit}** (**{delta}/mo** or **{annualDelta}/yr**), recovering investment in **{payback}** and delivering **{threeYrAdv}** more 3-year net value than keeping the current machine.',
+    'rep.execNegative': 'Under current assumptions, upgrading to **{model}** requires **{totalInv}** and projects **{hahaProfit}/mo** in net profit (**{delta}/mo** vs. current {oldProfit}/mo), which does not recover the upgrade investment. Revisit baseline volume or site terms before proceeding.',
+    'rep.execOutdoor': 'This location is flagged as an exposed outdoor or vandal-resistant site; replacing with an indoor open-door **{model}** ({totalInv}) is not recommended. Prioritize sheltered indoor locations instead.',
+    'rep.vsBefore': 'BEFORE · CURRENT',
+    'rep.vsAfter': 'AFTER · HAHA SOLUTION',
+    'rep.vsArrow': 'Upgrade',
     'repHead.strong': 'Current assumptions project a higher monthly net profit with the {model} at this location.',
     'repHead.positive': 'The estimated financial outlook for the {model} is positive under the assumptions provided.',
     'repHead.conditional': 'Demand or equipment sizing may warrant further validation before considering a {model}.',
@@ -4319,7 +4705,9 @@ const STR = {
     's1.mCond': '机器状况',
     's1.mMon': '远程监控',
     's1.mPay': '支持的支付方式',
-    's1.mPayHint': '勾选现有支付方式：已有刷卡将使支付便利增长折半，已有移动支付将归 0%。',
+    's1.mPayHint': '勾选现有支付方式：已有刷卡 POS 支付便利保留 75%，已有移动支付保底保留 50%（一刷即开、随拿随走体验仍具优势）。',
+    's1.photoRepRef': '外观参考',
+    's1.photoSeriesRef': '同系列外观参考',
     's1.optNotesTitle': '点位背景补充（选填）',
     's1.optNotesSub': '勾选符合现场情况的条目，将自动写入第 03 步评估报告。',
     's1.note0': '点位环境定位较高，更适合现代化智能零售设备形象',
@@ -4359,9 +4747,9 @@ const STR = {
     's1.railGrowthPreview': '同步至第 02 步 B 区的预设增长',
     's1.railOrderPreset': '订单增长 (V+S+P)',
     's1.railAovPreset': '客单价增长 (多件)',
-    's1.railCalMon': '已有远程监控（缺货折半）',
-    's1.railCalMobile': '已有移动支付（支付 0%）',
-    's1.railCalCard': '已有刷卡（支付折半）',
+    's1.railCalMon': '已有远程监控（缺货保留 50%）',
+    's1.railCalMobile': '已有移动 POS（支付保底 50%）',
+    's1.railCalCard': '已有刷卡 POS（支付保留 75%）',
     's1.railNewBench': '同类新传统机参考',
     's1.railSyncHint': '校准后的预设增长率将自动填入第 02 步 B 区，支持随时手动微调。',
     's1.railNext': '进入经营数据分析 →',
@@ -4474,9 +4862,9 @@ const STR = {
     's2.secBdType': '已按 {code} · {name} 自动带入默认增长率，四项均支持手动调整。',
     's2.resetUp': '恢复该机型默认',
     's2.upSrcPreset': '{code} 预设 ({pct}%)',
-    's2.upSrcHasMobile': '已有移动支付 (0%)',
-    's2.upSrcHasCard': '已有刷卡 · 折半 ({pct}%)',
-    's2.upSrcHasMon': '已有远程监控 · 折半 ({pct}%)',
+    's2.upSrcHasMobile': '已有移动 POS · 保底 50% ({pct}%)',
+    's2.upSrcHasCard': '已有刷卡 POS · 保留 75% ({pct}%)',
+    's2.upSrcHasMon': '已有远程监控 · 保留 50% ({pct}%)',
     's2.upSrcCustom': '已手动调整',
     's2.tradeInRef': '参考残值 {amount}（{label}）',
     's2.applyTradeInRef': '填入参考值',
@@ -4661,7 +5049,7 @@ const STR = {
     's2.logicProfit': '客户提供月净利润：净利润 = 录入值；净利率 = 净利润 ÷ 月销售额（月销售额为 0 时显示 —）。客户提供净利率：净利率 = 录入值；净利润 = 月销售额 × 净利率。按 8 项数据计算：商品成本 = 月销售额 × COGS率；刷卡手续费 = 月销售额 × 非现金销售占比 × 银行卡处理费率；场地费为第 8 项，自动从场地合同同步；净利润 = 月销售额 − 商品成本 − 刷卡手续费 − 读卡器费 − 平台费 − 其他 / 补货成本 − 维修 / 维护费 − 场地费；净利率 = 净利润 ÷ 月销售额。必填输入不完整时结果显示“尚未完成”，不会被当作有效利润。',
     's2.logicSite': '场地费 = 月销售额 × 销售分成比例 + 固定月租。只计算当前启用的合同组成部分；仅在开启换机后合同覆盖时，才使用 HAHA 单独设置的场地条款。',
     's2.logicSectionA': '基准与 30 天口径：日均订单 = 月订单 ÷ 30；月销售额固定，月订单数（整数）与实际客单价（默认 $1.57）双向联动。净利润录入三选一：直接填净利润、填净利率（销售额 × 净利率），或按 8 项成本明细扣除商品成本、非现金刷卡费、读卡器、平台费、维修、其他及场地费。场地费 = 销售额 × 分成比例 + 固定月租（仅在开启覆盖时对 HAHA 单独生效）。',
-    's2.logicGrowth': '总订单增长 = 商品种类 + 缺货挽回 + 支付便利性；客单价增长 = 多件购买；预计月销售额 = 当前月订单 × (1 + 订单增长) × 实际客单价 × (1 + 客单价增长)。默认值按第 01 步传统机类型预设，并按现有机况自动校准：已有移动支付时支付便利性归 0%、仅有刷卡时折半、已有远程监控时缺货挽回折半；四项仍支持随时手动调整。',
+    's2.logicGrowth': '总订单增长 = 商品种类 + 缺货挽回 + 支付便利性；客单价增长 = 多件购买（锚定 Cantaloupe 行业报告传统机 $1.57 → Smart Cooler $2.45 / +56% 客单价基准）；预计月销售额 = 当前月订单 × (1 + 订单增长) × 实际客单价 × (1 + 客单价增长)。默认值按第 01 步传统机类型预设（7 类可替换机型综合增幅均 ≥ 50%），并按现有机况温和校准：已有移动 POS 时支付便利保底保留 50%（一刷即开、随拿随走仍有红利），仅有刷卡 POS 保留 75%，已有远程监控缺货挽回保留 50%；四项仍支持随时手动调整。',
     's2.logicSectionD': '自动推荐按当前实际日均订单量匹配（<10 Mini 360；10–17.9 Plus 440；18–34.9 Pro 542；35–55 Max 660 或高端场景 Max 620S；>55 Ultra 1200；冷冻类优先 Freezer 550）。净投资额 = 最终成交价 + 已勾运费 + 安装 + 拆除 − 旧机抵扣。融资：融资本金 = 设备价 − 首付；签约现付 = 首付 + 非融资费用 + 手续费；融资总投资 = 项目总投资 + 总利息 + 手续费；覆盖月供所需月销 = (月供 + 固定月成本) ÷ 贡献利润率；融资回本 = 融资总投资 ÷ HAHA 月净利润（单机）或 ÷ 月利润增量（增量），保留一位小数。',
     's2.logicSectionF': '月利润增量 = HAHA 月净利润 − 旧机月净利润；全款回本 = 净投资 ÷ 月利润增量，融资回本采用融资总投资。3 年三方对比计算逻辑：① 留老机：净投入 $0，3 年净收益 = 旧机月净利润 × 36；② 买全新同类传统机：净投入 = 同类新传统机参考价（可编辑）+ D 区运费/安装/拆除 − 旧机残值抵扣，36 个月利润按现有传统机基准保守计为旧机月净利润 × 36，3 年净收益 = 36 个月利润 − 净投入；③ 升级 HAHA：3 年净投入 = D 区净投资额 + 前 36 个月融资利息与手续费，36 个月利润 = HAHA 月净利润 × 36，3 年净收益 = 36 个月利润 − 3 年净投入。增长实现情景按预计增长增量的 100% / 80% / 60% 测算。',
     's2.logicModel': '自动推荐依据当前实际日均订单数 = 月订单数 ÷ 30。非冷冻机型：不足 10 单推荐 Mini 360；10 至不足 18 单推荐 Plus 440；18 至不足 35 单推荐 Pro 542；35–55 单推荐 Max 660；若为酒店、医院、交通枢纽、健身房或高端办公室，则该区间推荐 Max 620S；超过 55 单推荐 Ultra 1200。冷冻 / 鲜食设备优先推荐 Freezer 550。手动选择机型后，以手动选择为准。',
@@ -4687,10 +5075,18 @@ const STR = {
     'r2.laborFreedVal': '约 {hrs} 小时/年',
     'r2.toReport': '查看评估报告 →',
 
-    'verdict.strong': '预计财务表现较强',
-    'verdict.positive': '预计财务表现为正',
-    'verdict.conditional': '需进一步验证',
-    'verdict.defer': '条件变化后再评估',
+    'verdict.strong': '强烈推荐替换',
+    'verdict.positive': '推荐替换',
+    'verdict.conditional': '谨慎评估',
+    'verdict.defer': '不建议替换',
+    'rep.execLabel': '核心账汇总',
+    'rep.execFinanced': '升级为 **{model}**，项目总投入 **{totalInv}**（分期签约现付 **{signing}**，月供 **{pmt}** × {months} 期，融资总成本 **{finTotal}**）；预计月净利润从 **{oldProfit}** 提升至 **{hahaProfit}**，每月净增利润 **{delta}**（年增 **{annualDelta}**），预计 **{payback}** 收回全部投入，3 年累计比继续留老机多赚 **{threeYrAdv}**。',
+    'rep.execCash': '全款升级为 **{model}**，一次性净投入 **{totalInv}**；预计月净利润从 **{oldProfit}** 提升至 **{hahaProfit}**，每月净增利润 **{delta}**（年增 **{annualDelta}**），预计 **{payback}** 收回投资，3 年累计比继续留老机多赚 **{threeYrAdv}**。',
+    'rep.execNegative': '按当前测算，升级为 **{model}** 需投入 **{totalInv}**，预计月净利润为 **{hahaProfit}**（较现有设备 {oldProfit} 变化 **{delta}/月**），当前条件下暂无法通过增利回本，建议复核流水或调整场地条款后再评估。',
+    'rep.execOutdoor': '当前设备或点位属于露天户外防暴场景，不建议替换为室内开放门 **{model}**（投入 {totalInv}），建议优先聚焦室内可控环境点位。',
+    'rep.vsBefore': '替换前 · 现有设备',
+    'rep.vsAfter': '替换后 · HAHA 方案',
+    'rep.vsArrow': '升级为',
     'repHead.strong': '根据当前假设，预计采用 {model} 后，该点位的月度盈利表现可能改善。',
     'repHead.positive': '按当前提供的数据与假设，预计 {model} 的财务表现为正。',
     'repHead.conditional': '在考虑 {model} 前，可进一步验证现场需求或机型配置是否匹配。',
@@ -5411,7 +5807,8 @@ function compute(p) {
   const unusuallyFastPayback = hasData && delta > 0 && Number.isFinite(payback) && payback < 2;
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (extremeBaseline) verdict = 'conditional';
+    if (isOutdoorWarn) verdict = 'defer';
+    else if (extremeBaseline) verdict = 'conditional';
     else if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
     else if (payback <= 36) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
@@ -5424,7 +5821,7 @@ function compute(p) {
   if (hasData && unusualBaseline) warnings.push({ level: 'warn', code: 'unusualBaseline' });
   if (unusuallyFastPayback) warnings.push({ level: 'warn', code: 'unusuallyFastPayback' });
   if (isOutdoorWarn) warnings.push({ level: 'warn', code: 'outdoorNotRecommended' });
-  if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
+  if (orderRaw > 150 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });
   if (recLowVolume && hasData) warnings.push({ level: 'warn', code: 'frozenLowVolume', vars: { orders: basisDailyOrders.toFixed(1) } });
   if (hasData && forecastModelId !== recModelId) warnings.push({ level: 'info', code: 'forecastCapacity', vars: { current: recModel.name, forecast: (MODELS.find(m => m.id === forecastModelId) || recModel).name, orders: forecastDailyOrders.toFixed(1) } });
@@ -6367,6 +6764,8 @@ function renderProjects() {
 
 function renderModelSpecCard(mod, lang, unitBadge) {
   if (!mod) return '';
+  const imgSrc = getTraditionalModelImage(mod.id);
+  const isAliasImg = !!TRAD_IMG_ALIAS[mod.id];
   return `
     <div class="model-spec-card">
       <div class="model-spec-head">
@@ -6377,17 +6776,29 @@ function renderModelSpecCard(mod, lang, unitBadge) {
         </div>
         <span class="model-spec-ref">${esc(t('s1.modelRefSynced', { value: money(mod.usedPrice, 0) }))}</span>
       </div>
-      <div class="model-spec-grid">
-        <div class="model-spec-item"><span>${esc(t('s1.specCap'))}</span><strong>${esc(locText(mod.cap, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specUsed'))}</span><strong>${esc(locText(mod.usedRange, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specNew'))}</span><strong>${esc(locText(mod.newRange, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specMdb'))}</span><strong>${esc(locText(mod.mdb, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specWidth'))}</span><strong>${esc(mod.width)}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specPower'))}</span><strong>${esc(locText(mod.power, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specEnv'))}</span><strong>${esc(mod.outdoor ? t('s1.envOutdoor') : t('s1.envIndoor'))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specResidual'))}</span><strong>${money(mod.usedPrice, 0)}</strong></div>
+      <div class="model-spec-body">
+        ${imgSrc ? `
+          <div class="model-photo-col">
+            <div class="model-photo-frame">
+              <img src="${esc(imgSrc)}" alt="${esc(mod.brand + ' ' + mod.model)}" loading="lazy">
+            </div>
+            ${isAliasImg ? `<span class="model-photo-cap">${esc(t('s1.photoSeriesRef'))}</span>` : ''}
+          </div>
+        ` : ''}
+        <div class="model-spec-content">
+          <div class="model-spec-grid">
+            <div class="model-spec-item"><span>${esc(t('s1.specCap'))}</span><strong>${esc(locText(mod.cap, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specUsed'))}</span><strong>${esc(locText(mod.usedRange, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specNew'))}</span><strong>${esc(locText(mod.newRange, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specMdb'))}</span><strong>${esc(locText(mod.mdb, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specWidth'))}</span><strong>${esc(mod.width)}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specPower'))}</span><strong>${esc(locText(mod.power, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specEnv'))}</span><strong>${esc(mod.outdoor ? t('s1.envOutdoor') : t('s1.envIndoor'))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specResidual'))}</span><strong>${money(mod.usedPrice, 0)}</strong></div>
+          </div>
+          <div class="model-spec-insight"><strong>${esc(t('s1.modelInsightLbl'))}</strong> ${esc(locText(mod.note, lang))}</div>
+        </div>
       </div>
-      <div class="model-spec-insight"><strong>${esc(t('s1.modelInsightLbl'))}</strong> ${esc(locText(mod.note, lang))}</div>
     </div>
   `;
 }
@@ -6413,6 +6824,7 @@ function renderStep1(p) {
   const selectedModel = getTraditionalModel(p.machine.modelId);
   const selectedModel2 = currentType.isBank ? getTraditionalModel(p.machine.modelId2) : null;
   const residualRef = getResidualReference(p.machine);
+  const typePhotos = getTraditionalTypeImages(p.machine);
   const isOutdoorWarn = !!(currentType.isOutdoor || p.meta.venue === 'outdoor');
   const fitCls = isOutdoorWarn ? 'red' : (currentType.tier === 1 ? 'green' : 'amber');
   const noteKeys = ['s1.note0', 's1.note1', 's1.note2', 's1.note3'];
@@ -6505,12 +6917,24 @@ function renderStep1(p) {
           `}
 
           <div class="trad-fit-banner ${fitCls}">
-            <div class="trad-fit-top">
-              <strong>${esc(currentType.code + ' · ' + locText(currentType.name, lang))}</strong>
-              <span class="trad-tier-pill ${fitCls}">${esc(isOutdoorWarn ? t('s1.outdoorBadge') : locText(currentType.tierLabel, lang))}</span>
+            <div class="trad-fit-layout">
+              ${typePhotos.length ? `
+                <div class="trad-fit-photos${typePhotos.length > 1 ? ' dual' : ''}">
+                  <div class="trad-fit-photo-row">
+                    ${typePhotos.map(ph => `<div class="trad-fit-thumb"><img src="${esc(ph.src)}" alt="${esc(ph.label)}" loading="lazy"></div>`).join('<span class="trad-bank-plus">+</span>')}
+                  </div>
+                  ${typePhotos.every(ph => ph.isRep) ? `<span class="model-photo-cap">${esc(t('s1.photoRepRef'))}</span>` : ''}
+                </div>
+              ` : ''}
+              <div class="trad-fit-info">
+                <div class="trad-fit-top">
+                  <strong>${esc(currentType.code + ' · ' + locText(currentType.name, lang))}</strong>
+                  <span class="trad-tier-pill ${fitCls}">${esc(isOutdoorWarn ? t('s1.outdoorBadge') : locText(currentType.tierLabel, lang))}</span>
+                </div>
+                <p class="trad-fit-summary">${esc(locText(currentType.summary, lang))}</p>
+                <div class="trad-fit-power"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(locText(currentType.powerNote, lang))}</div>
+              </div>
             </div>
-            <p class="trad-fit-summary">${esc(locText(currentType.summary, lang))}</p>
-            <div class="trad-fit-power"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(locText(currentType.powerNote, lang))}</div>
           </div>
 
           ${currentType.isBank && (selectedModel || selectedModel2) ? `
@@ -6887,6 +7311,25 @@ function renderStep2(p) {
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
+          <div class="haha-preview-card">
+            <div class="haha-preview-photo">
+              <img data-haha-preview-img src="${esc(m.invest.model.img)}" data-model-id="${esc(m.invest.model.id)}" alt="HAHA ${esc(m.invest.model.name)}">
+            </div>
+            <div class="haha-preview-body">
+              <div class="haha-preview-top">
+                <strong data-out="hahaPreviewName">HAHA ${esc(m.invest.model.name)}</strong>
+                <span class="haha-preview-tag" data-out="hahaPreviewTag">${esc(t('tag.' + m.invest.model.tag))}</span>
+                <span class="haha-preview-rec${m.invest.effectiveModelId === m.invest.recModelId ? '' : ' hidden'}" data-show="modelIsRec">${esc(t('s2.recBadge'))}</span>
+              </div>
+              <div class="haha-preview-spec" data-out="hahaPreviewSpec">${esc(locText(m.invest.model.spec, app.lang === 'zh' ? 'zh' : 'en'))}</div>
+              <div class="haha-preview-price">
+                <span>${esc(t('rep.msrp'))}: <strong data-out="hahaPreviewMsrp">${money(m.invest.model.msrp, 0)}</strong></span>
+                <span class="haha-preview-sep">·</span>
+                <span>${esc(t('r2.netInv'))}: <strong data-out="hahaPreviewNetInv">${money(m.invest.total, 0)}</strong></span>
+              </div>
+              <div class="haha-preview-reason" data-out="modelReason">—</div>
+            </div>
+          </div>
           <div class="model-grid">
             ${MODELS.map(mod => `
               <button type="button" class="model-card" data-model-card="${mod.id}" data-set="invest.modelId" data-value="${mod.id}">
@@ -6897,7 +7340,6 @@ function renderStep2(p) {
               </button>
             `).join('')}
           </div>
-          <div class="model-reason" data-out="modelReason">—</div>
 
           <div class="field" style="max-width:340px;margin:12px 0 14px">
             <label>${esc(t('s2.finalPrice'))}</label>
@@ -7117,13 +7559,52 @@ function renderStep2(p) {
    ===================================================================== */
 'use strict';
 
+function buildExecSummaryHtml(m) {
+  const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  if (!m.hasData) return esc(t('warn.noSales'));
+  if (m.trad.isOutdoorWarn) {
+    return bold(t('rep.execOutdoor', {
+      model: 'HAHA ' + m.invest.model.name,
+      totalInv: money(m.invest.total, 0)
+    }));
+  }
+  if (m.invest.delta <= 0) {
+    return bold(t('rep.execNegative', {
+      model: 'HAHA ' + m.invest.model.name,
+      totalInv: money(m.invest.total, 0),
+      oldProfit: money(m.old.profit, 0),
+      hahaProfit: money(m.haha.profit, 0),
+      delta: signedMoney(m.invest.delta, 0)
+    }));
+  }
+  const common = {
+    model: 'HAHA ' + m.invest.model.name,
+    totalInv: money(m.invest.total, 0),
+    oldProfit: money(m.old.profit, 0),
+    hahaProfit: money(m.haha.profit, 0),
+    delta: signedMoney(m.invest.delta, 0),
+    annualDelta: signedMoney(m.invest.annualDelta, 0),
+    threeYrAdv: signedMoney(m.threeWay.advVsKeep, 0)
+  };
+  if (m.finance.enabled) {
+    return bold(t('rep.execFinanced', Object.assign(common, {
+      signing: money(m.finance.initialCashOutlay, 2),
+      pmt: money(m.finance.payment, 2),
+      months: m.finance.months,
+      finTotal: money(m.finance.totalInvestment, 0),
+      payback: financePaybackText(m, m.finance.incrementalPayback)
+    })));
+  }
+  return bold(t('rep.execCash', Object.assign(common, {
+    payback: paybackText(m, m.invest.payback)
+  })));
+}
+
 function reportDocumentHtml(p, m) {
   const locName = p.meta.locationName || t('top.untitled');
   const cityState = [p.meta.city, p.meta.state].filter(Boolean).join(', ');
   const f = p.invest.finance;
-  const bullets = buildDecisionBullets(m);
   const nextSteps = buildConsultativeNextSteps(m);
-  const headline = t('repHead.' + m.verdict, { model: m.invest.model.name });
   const modelMismatch = m.hasData && m.invest.model.id !== m.invest.recModelId;
   const requiredSalesText = m.finance.enabled && m.finance.requiredMonthlySales !== null
     ? money(m.finance.requiredMonthlySales, 0) + t('rep.perMonth')
@@ -7131,6 +7612,10 @@ function reportDocumentHtml(p, m) {
 
   const lang = app.lang === 'zh' ? 'zh' : 'en';
   const tr = m.trad;
+  const oldPhotos = getTraditionalTypeImages(p.machine);
+  const oldEquipTitle = tr.type.isBank
+    ? ([tr.model && (tr.model.brand + ' ' + tr.model.model), tr.model2 && (tr.model2.brand + ' ' + tr.model2.model)].filter(Boolean).join(' + ') || (tr.type.code + ' · ' + locText(tr.type.name, lang)))
+    : (tr.model ? (tr.model.brand + ' ' + tr.model.model) : (tr.type.code + ' · ' + locText(tr.type.name, lang)));
 
   const upRows = [
     { k: 'variety', label: t('s2.up1t'), rev: m.growth.varietyRev },
@@ -7143,7 +7628,7 @@ function reportDocumentHtml(p, m) {
     const pctVal = nf(tr.baseUplift[r.k], 1).replace(/\.0$/, '');
     let source;
     if (u && u.custom) source = t('s2.upSrcCustom');
-    else if (reason === 'hasMobile') source = t('s2.upSrcHasMobile');
+    else if (reason === 'hasMobile') source = t('s2.upSrcHasMobile', { pct: pctVal });
     else if (reason === 'hasCard') source = t('s2.upSrcHasCard', { pct: pctVal });
     else if (reason === 'hasMon') source = t('s2.upSrcHasMon', { pct: pctVal });
     else source = t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
@@ -7232,24 +7717,50 @@ function reportDocumentHtml(p, m) {
           <h3>${esc(t('s3.exec'))}</h3>
           <span class="rep-status-tag ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
         </div>
-        <div class="rep-headline">${esc(headline)}</div>
-        <div class="rep-equip-strip">${equipLine}</div>
+        <div class="rep-exec-summary ${m.verdict}">
+          <div class="rep-exec-label">${esc(t('rep.execLabel'))}</div>
+          <p class="rep-exec-text">${buildExecSummaryHtml(m)}</p>
+        </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback))}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
         </div>
         <div class="rep-context-bar">
-          <span>${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</span>
+          <span>${equipLine}</span>
           ${m.finance.enabled ? `<span class="rep-context-sep">·</span><span><strong>${esc(t('s2.requiredSalesFinancing'))}:</strong> ${esc(requiredSalesText)}</span>` : ''}
         </div>
-        <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
       </div>
 
       <!-- 02 · Site & Existing Equipment Overview -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec1'))}</h3>
+        <div class="rep-vs-strip">
+          <div class="rep-vs-side old">
+            <div class="rep-vs-photos${oldPhotos.length > 1 ? ' dual' : ''}">
+              ${oldPhotos.map(ph => `<div class="rep-vs-img"><img src="${esc(ph.src)}" alt="${esc(ph.label)}"></div>`).join('')}
+            </div>
+            <div class="rep-vs-meta">
+              <span class="rep-vs-kicker">${esc(t('rep.vsBefore'))}</span>
+              <strong>${esc(oldEquipTitle)}</strong>
+              <small>${esc(tr.type.code + ' · ' + locText(tr.type.name, lang))}</small>
+            </div>
+          </div>
+          <div class="rep-vs-mid">
+            <span class="rep-vs-arrow">${esc(t('rep.vsArrow'))} →</span>
+          </div>
+          <div class="rep-vs-side new">
+            <div class="rep-vs-photos">
+              <div class="rep-vs-img"><img src="${esc(m.invest.model.img)}" alt="HAHA ${esc(m.invest.model.name)}"></div>
+            </div>
+            <div class="rep-vs-meta">
+              <span class="rep-vs-kicker">${esc(t('rep.vsAfter'))}</span>
+              <strong>HAHA ${esc(m.invest.model.name)}</strong>
+              <small>${esc(t('tag.' + m.invest.model.tag))} · ${money(m.invest.equipment, 0)}</small>
+            </div>
+          </div>
+        </div>
         <div class="rep-equip-card">
           <div class="rep-equip-head">
             <div>
@@ -7593,7 +8104,7 @@ function syncOutputs() {
       if (p.uplift[k] && p.uplift[k].custom) return t('s2.upSrcCustom');
       const reason = tr.baseReason && tr.baseReason[k];
       const pctVal = nf(tr.baseUplift[k], 1).replace(/\.0$/, '');
-      if (reason === 'hasMobile') return t('s2.upSrcHasMobile');
+      if (reason === 'hasMobile') return t('s2.upSrcHasMobile', { pct: pctVal });
       if (reason === 'hasCard') return t('s2.upSrcHasCard', { pct: pctVal });
       if (reason === 'hasMon') return t('s2.upSrcHasMon', { pct: pctVal });
       return t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
@@ -7609,6 +8120,11 @@ function syncOutputs() {
       dProfit: m.old.profitComplete ? money(m.old.profit, 0) + t('common.perMonth') : t('s2.profitIncomplete'),
       dMargin: m.old.margin !== null ? pct(m.old.margin, 1) : '—',
       basketActualAov: m.old.aov > 0 ? money(m.old.aov, 2) : '—',
+      hahaPreviewName: 'HAHA ' + m.invest.model.name,
+      hahaPreviewTag: t('tag.' + m.invest.model.tag),
+      hahaPreviewSpec: locText(m.invest.model.spec, lang),
+      hahaPreviewMsrp: money(m.invest.model.msrp, 0),
+      hahaPreviewNetInv: money(m.invest.total, 0),
       modelReason: m.invest.recFrozen
         ? (m.invest.recLowVolume
           ? t('s2.recFrozenLow', { orders: nf(m.invest.recDailyOrders, 1) })
@@ -7709,6 +8225,7 @@ function syncOutputs() {
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
       finDisabled: !p.invest.finance.enabled,
+      modelIsRec: m.invest.effectiveModelId === m.invest.recModelId,
       unusualBaselineWarn: m.old.sales > 10000 || m.old.dailyOrders > 150,
       fastPaybackWarn: m.hasData && m.invest.delta > 0 && Number.isFinite(m.invest.payback) && m.invest.payback < 2
     };
@@ -7717,7 +8234,13 @@ function syncOutputs() {
       if (flags[k] !== undefined) el.classList.toggle('hidden', !flags[k]);
     });
 
-    /* Update model active & recommended badges */
+    /* Update model active & recommended badges + HAHA preview photo (zero flicker) */
+    const previewImg = $('[data-haha-preview-img]');
+    if (previewImg && previewImg.dataset.modelId !== m.invest.model.id) {
+      previewImg.src = m.invest.model.img;
+      previewImg.alt = 'HAHA ' + m.invest.model.name;
+      previewImg.dataset.modelId = m.invest.model.id;
+    }
     $$('[data-model-card]').forEach(btn => {
       const id = btn.dataset.modelCard;
       btn.classList.toggle('on', id === m.invest.effectiveModelId);
@@ -8265,13 +8788,38 @@ document.addEventListener('click', e => {
     if (!p) return;
     const m = compute(p);
     const css = collectAppCss();
-    const html = `<!DOCTYPE html><html lang="${app.lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(p.meta.locationName || 'HAHA Assessment Report')}</title><style>${css} body{background:#fff;padding:24px}</style></head><body>${reportDocumentHtml(p, m)}</body></html>`;
+    const bodyHtml = reportDocumentHtml(p, m);
     const fname = 'HAHA-' + safeFilePart(p.meta.locationName) + '-Report.html';
-    if (downloadFile(fname, html, 'text/html;charset=utf-8')) {
-      toast(t('common.reportDownloaded'));
-    } else {
-      toast(t('common.backupFailed'));
+    const buildAndSave = finalBody => {
+      const html = `<!DOCTYPE html><html lang="${app.lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(p.meta.locationName || 'HAHA Assessment Report')}</title><style>${css} body{background:#fff;padding:24px}</style></head><body>${finalBody}</body></html>`;
+      if (downloadFile(fname, html, 'text/html;charset=utf-8')) {
+        toast(t('common.reportDownloaded'));
+      } else {
+        toast(t('common.backupFailed'));
+      }
+    };
+    const imgSrcs = Array.from(new Set((bodyHtml.match(/src="(assets\/images\/[^"]+)"/g) || []).map(s => s.slice(5, -1))));
+    if (!imgSrcs.length || typeof fetch !== 'function' || typeof FileReader !== 'function') {
+      buildAndSave(bodyHtml);
+      return;
     }
+    Promise.all(imgSrcs.map(src =>
+      fetch(src).then(r => (r.ok ? r.blob() : null)).then(blob => {
+        if (!blob) return [src, null];
+        return new Promise(resolve => {
+          const fr = new FileReader();
+          fr.onload = () => resolve([src, fr.result]);
+          fr.onerror = () => resolve([src, null]);
+          fr.readAsDataURL(blob);
+        });
+      }).catch(() => [src, null])
+    )).then(pairs => {
+      let inlined = bodyHtml;
+      pairs.forEach(([src, dataUrl]) => {
+        if (dataUrl) inlined = inlined.split(`src="${src}"`).join(`src="${dataUrl}"`);
+      });
+      buildAndSave(inlined);
+    });
   }
 });
 

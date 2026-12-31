@@ -6,6 +6,8 @@
 
 function renderModelSpecCard(mod, lang, unitBadge) {
   if (!mod) return '';
+  const imgSrc = getTraditionalModelImage(mod.id);
+  const isAliasImg = !!TRAD_IMG_ALIAS[mod.id];
   return `
     <div class="model-spec-card">
       <div class="model-spec-head">
@@ -16,17 +18,29 @@ function renderModelSpecCard(mod, lang, unitBadge) {
         </div>
         <span class="model-spec-ref">${esc(t('s1.modelRefSynced', { value: money(mod.usedPrice, 0) }))}</span>
       </div>
-      <div class="model-spec-grid">
-        <div class="model-spec-item"><span>${esc(t('s1.specCap'))}</span><strong>${esc(locText(mod.cap, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specUsed'))}</span><strong>${esc(locText(mod.usedRange, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specNew'))}</span><strong>${esc(locText(mod.newRange, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specMdb'))}</span><strong>${esc(locText(mod.mdb, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specWidth'))}</span><strong>${esc(mod.width)}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specPower'))}</span><strong>${esc(locText(mod.power, lang))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specEnv'))}</span><strong>${esc(mod.outdoor ? t('s1.envOutdoor') : t('s1.envIndoor'))}</strong></div>
-        <div class="model-spec-item"><span>${esc(t('s1.specResidual'))}</span><strong>${money(mod.usedPrice, 0)}</strong></div>
+      <div class="model-spec-body">
+        ${imgSrc ? `
+          <div class="model-photo-col">
+            <div class="model-photo-frame">
+              <img src="${esc(imgSrc)}" alt="${esc(mod.brand + ' ' + mod.model)}" loading="lazy">
+            </div>
+            ${isAliasImg ? `<span class="model-photo-cap">${esc(t('s1.photoSeriesRef'))}</span>` : ''}
+          </div>
+        ` : ''}
+        <div class="model-spec-content">
+          <div class="model-spec-grid">
+            <div class="model-spec-item"><span>${esc(t('s1.specCap'))}</span><strong>${esc(locText(mod.cap, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specUsed'))}</span><strong>${esc(locText(mod.usedRange, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specNew'))}</span><strong>${esc(locText(mod.newRange, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specMdb'))}</span><strong>${esc(locText(mod.mdb, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specWidth'))}</span><strong>${esc(mod.width)}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specPower'))}</span><strong>${esc(locText(mod.power, lang))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specEnv'))}</span><strong>${esc(mod.outdoor ? t('s1.envOutdoor') : t('s1.envIndoor'))}</strong></div>
+            <div class="model-spec-item"><span>${esc(t('s1.specResidual'))}</span><strong>${money(mod.usedPrice, 0)}</strong></div>
+          </div>
+          <div class="model-spec-insight"><strong>${esc(t('s1.modelInsightLbl'))}</strong> ${esc(locText(mod.note, lang))}</div>
+        </div>
       </div>
-      <div class="model-spec-insight"><strong>${esc(t('s1.modelInsightLbl'))}</strong> ${esc(locText(mod.note, lang))}</div>
     </div>
   `;
 }
@@ -52,6 +66,7 @@ function renderStep1(p) {
   const selectedModel = getTraditionalModel(p.machine.modelId);
   const selectedModel2 = currentType.isBank ? getTraditionalModel(p.machine.modelId2) : null;
   const residualRef = getResidualReference(p.machine);
+  const typePhotos = getTraditionalTypeImages(p.machine);
   const isOutdoorWarn = !!(currentType.isOutdoor || p.meta.venue === 'outdoor');
   const fitCls = isOutdoorWarn ? 'red' : (currentType.tier === 1 ? 'green' : 'amber');
   const noteKeys = ['s1.note0', 's1.note1', 's1.note2', 's1.note3'];
@@ -144,12 +159,24 @@ function renderStep1(p) {
           `}
 
           <div class="trad-fit-banner ${fitCls}">
-            <div class="trad-fit-top">
-              <strong>${esc(currentType.code + ' · ' + locText(currentType.name, lang))}</strong>
-              <span class="trad-tier-pill ${fitCls}">${esc(isOutdoorWarn ? t('s1.outdoorBadge') : locText(currentType.tierLabel, lang))}</span>
+            <div class="trad-fit-layout">
+              ${typePhotos.length ? `
+                <div class="trad-fit-photos${typePhotos.length > 1 ? ' dual' : ''}">
+                  <div class="trad-fit-photo-row">
+                    ${typePhotos.map(ph => `<div class="trad-fit-thumb"><img src="${esc(ph.src)}" alt="${esc(ph.label)}" loading="lazy"></div>`).join('<span class="trad-bank-plus">+</span>')}
+                  </div>
+                  ${typePhotos.every(ph => ph.isRep) ? `<span class="model-photo-cap">${esc(t('s1.photoRepRef'))}</span>` : ''}
+                </div>
+              ` : ''}
+              <div class="trad-fit-info">
+                <div class="trad-fit-top">
+                  <strong>${esc(currentType.code + ' · ' + locText(currentType.name, lang))}</strong>
+                  <span class="trad-tier-pill ${fitCls}">${esc(isOutdoorWarn ? t('s1.outdoorBadge') : locText(currentType.tierLabel, lang))}</span>
+                </div>
+                <p class="trad-fit-summary">${esc(locText(currentType.summary, lang))}</p>
+                <div class="trad-fit-power"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(locText(currentType.powerNote, lang))}</div>
+              </div>
             </div>
-            <p class="trad-fit-summary">${esc(locText(currentType.summary, lang))}</p>
-            <div class="trad-fit-power"><strong>${esc(t('s1.powerNoteLbl'))}</strong> ${esc(locText(currentType.powerNote, lang))}</div>
           </div>
 
           ${currentType.isBank && (selectedModel || selectedModel2) ? `

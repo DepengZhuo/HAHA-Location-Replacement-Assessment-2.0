@@ -28,7 +28,8 @@ const TRADITIONAL_TYPES = [
       en: 'Legacy snack machines typically draw 3A ambient power. Verify a standard 15A grounded outlet before installing a refrigerated Smart Cooler.',
       zh: '原机多为纯常温 3A 回路，替换为制冷 Smart Cooler 前请确认现场具备标准 15A 接地插座。'
     },
-    baseUplift: { variety: 14, basket: 14, stock: 6, payment: 8 },
+    baseUplift: { variety: 40, basket: 56, stock: 14, payment: 16 },
+    repModelId: 'M20',
     defaultTradeIn: 900,
     defaultNewTradPrice: 5500,
     tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.6, jamRate: 1.5, staleRate: 1.0, maint: 40, elec: 6, machineCount: 1 }
@@ -56,7 +57,8 @@ const TRADITIONAL_TYPES = [
       en: 'Existing fresh-food locations already carry a dedicated 15A circuit, making power compatibility straightforward.',
       zh: '原机自带 15A 强冷专用回路，电力天然兼容；同占地容量可提升 2–3 倍。'
     },
-    baseUplift: { variety: 15, basket: 12, stock: 10, payment: 6 },
+    baseUplift: { variety: 40, basket: 40, stock: 24, payment: 12 },
+    repModelId: 'M46',
     defaultTradeIn: 1100,
     defaultNewTradPrice: 8500,
     tcoDefaults: { visits: 7, restockMin: 40, cashMin: 10, serviceCalls: 0.7, jamRate: 0.8, staleRate: 6.0, maint: 65, elec: 38, machineCount: 1 }
@@ -84,7 +86,8 @@ const TRADITIONAL_TYPES = [
       en: 'Refrigerated power is already available. Check doorway width if replacing extra-wide 46" combo cabinets.',
       zh: '原机已具备冷藏供电，请结合现场门宽确认搬运通道。'
     },
-    baseUplift: { variety: 10, basket: 14, stock: 9, payment: 6 },
+    baseUplift: { variety: 20, basket: 56, stock: 18, payment: 12 },
+    repModelId: 'M37',
     defaultTradeIn: 2500,
     defaultNewTradPrice: 7500,
     tcoDefaults: { visits: 6, restockMin: 35, cashMin: 10, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.5, maint: 50, elec: 34, machineCount: 1 }
@@ -112,7 +115,9 @@ const TRADITIONAL_TYPES = [
       en: 'Recommend sizing at Max 660 / Max 620S / Ultra 1200 based on combined daily orders of both machines.',
       zh: '建议按两台设备合并后的日均订单量，优先匹配 Max 660 / Max 620S / Ultra 1200。'
     },
-    baseUplift: { variety: 8, basket: 12, stock: 4, payment: 6 },
+    baseUplift: { variety: 14, basket: 40, stock: 6, payment: 10 },
+    repModelId: 'M20',
+    repModelId2: 'M01',
     defaultTradeIn: 1800,
     defaultNewTradPrice: 10500,
     tcoDefaults: { visits: 6, restockMin: 55, cashMin: 16, serviceCalls: 0.9, jamRate: 1.0, staleRate: 1.2, maint: 85, elec: 42, machineCount: 2 }
@@ -140,7 +145,8 @@ const TRADITIONAL_TYPES = [
       en: 'Strong fit for indoor offices, hospitals, and apartments; verify higher-margin demand before replacing low-price industrial/factory drink units.',
       zh: '适合室内写字楼、医院、公寓升级多品类；工厂低价罐装汽水点位建议先核实高毛利品需求。'
     },
-    baseUplift: { variety: 12, basket: 8, stock: 2, payment: 6 },
+    baseUplift: { variety: 22, basket: 45, stock: 6, payment: 12 },
+    repModelId: 'M01',
     defaultTradeIn: 1000,
     defaultNewTradPrice: 4800,
     tcoDefaults: { visits: 4.5, restockMin: 25, cashMin: 10, serviceCalls: 0.3, jamRate: 0.3, staleRate: 0.5, maint: 35, elec: 32, machineCount: 1 }
@@ -168,7 +174,8 @@ const TRADITIONAL_TYPES = [
       en: 'If the existing unit is under 2 years old and trouble-free, prioritize older machines first. Watch 40"–47" cabinet width during removal.',
       zh: '若原机购入不足 2 年且工况良好，建议先换其他老机；撤机时注意 40"–47" 超宽机身搬运通道。'
     },
-    baseUplift: { variety: 5, basket: 8, stock: 3, payment: 2 },
+    baseUplift: { variety: 10, basket: 30, stock: 6, payment: 8 },
+    repModelId: 'M04',
     defaultTradeIn: 4500,
     defaultNewTradPrice: 10000,
     tcoDefaults: { visits: 5, restockMin: 30, cashMin: 8, serviceCalls: 0.6, jamRate: 0.8, staleRate: 0.8, maint: 55, elec: 20, machineCount: 1 }
@@ -196,7 +203,8 @@ const TRADITIONAL_TYPES = [
       en: 'Automatically recommends Freezer 550. Verify at least ~15 daily frozen orders for healthy payback.',
       zh: '系统自动推荐 Freezer 550；建议点位日均冷冻订单 ≥ 15 单以保障回本周期。'
     },
-    baseUplift: { variety: 12, basket: 10, stock: 5, payment: 6 },
+    baseUplift: { variety: 30, basket: 35, stock: 14, payment: 12 },
+    repModelId: 'M48',
     defaultTradeIn: 2000,
     defaultNewTradPrice: 12000,
     tcoDefaults: { visits: 4.5, restockMin: 30, cashMin: 8, serviceCalls: 0.5, jamRate: 0.8, staleRate: 1.0, maint: 65, elec: 45, machineCount: 1 }
@@ -225,6 +233,7 @@ const TRADITIONAL_TYPES = [
       zh: 'Smart Cooler 需要室内或受控半室内安防环境与稳定网络及供电。'
     },
     baseUplift: { variety: 0, basket: 0, stock: 0, payment: 0 },
+    repModelId: 'M39',
     defaultTradeIn: 5200,
     defaultNewTradPrice: 8800,
     tcoDefaults: { visits: 4, restockMin: 30, cashMin: 10, serviceCalls: 0.4, jamRate: 0.5, staleRate: 1.0, maint: 55, elec: 35, machineCount: 1 }
@@ -303,6 +312,35 @@ const TRADITIONAL_MODELS = [
   { id: 'M50', brand: 'Fastcorp', model: 'DIVI VR (Vacuum Frozen)', type: 'T7', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Flagship', zh: '在售旗舰' }, cap: { en: 'Modular chest freezer bins', zh: '多料仓模块化深冷' }, newRange: { en: '$11,000–$14,000+', zh: '$11,000–$14,000+' }, usedRange: { en: 'Limited used supply (~$6,500)', zh: '次新稀缺 (~$6,500)' }, usedPrice: 6500, newPrice: 12500, mdb: { en: 'Touch Cashless + 24" Media Opt.', zh: '触控无现金 + 24"屏选配' }, width: '39.4" × 39.5"D', power: { en: '115V 10A', zh: '115V 10A' }, outdoor: false, note: { en: 'Current-gen Z400 successor exceeding $11k–$14k new; Freezer 550 delivers significantly faster payback.', zh: 'Z400 现役迭代款，采购单价超万美元，Freezer 550 投资回收快得多。' } },
   { id: 'M51', brand: 'Fastcorp', model: 'DIVI LP-L (Specialty Retail)', type: 'T6', struct: { en: 'Vacuum / Suction', zh: '真空吸盘式' }, status: { en: 'Active Niche', zh: '细分在售' }, cap: { en: 'Up to ~500 items · 48 sel.', zh: '最多~500件 · 48选位' }, newRange: { en: 'Quote ($6,000–$11,000+)', zh: '询价 ($6,000–$11,000+)' }, usedRange: { en: 'Refurb $4,500–$6,000', zh: '翻新 $4,500–$6,000' }, usedPrice: 5000, newPrice: 9000, mdb: { en: 'Touch Cashless + Optional ID Check', zh: '触控无现金 + 身份核验选配' }, width: '38.6" × 38.6"D', power: { en: '120V / 220V', zh: '120V / 220V' }, outdoor: false, note: { en: 'Specialty/age-verified robotic retail unit; for standard food & beverage locations HAHA offers lower CapEx.', zh: '特种/年龄核验零售机，普通食品饮料点位用 HAHA 投资更具性价比。' } }
 ];
+
+const TRAD_IMG_ALIAS = { M16: 'M17', M28: 'M27', M43: 'M44' };
+
+function getTraditionalModelImage(modelId) {
+  if (!modelId) return '';
+  const key = TRAD_IMG_ALIAS[modelId] || modelId;
+  return 'assets/images/trad/' + key + '.webp';
+}
+
+function getTraditionalTypeImages(machine) {
+  const m = machine || {};
+  const mt = getTraditionalType(m.type);
+  if (mt.isBank) {
+    const m1 = getTraditionalModel(m.modelId);
+    const m2 = getTraditionalModel(m.modelId2);
+    const id1 = (m1 && m1.id) || mt.repModelId || 'M20';
+    const id2 = (m2 && m2.id) || mt.repModelId2 || 'M01';
+    const rep1 = getTraditionalModel(id1);
+    const rep2 = getTraditionalModel(id2);
+    return [
+      { src: getTraditionalModelImage(id1), label: rep1 ? (rep1.brand + ' ' + rep1.model) : '', isRep: !m1 },
+      { src: getTraditionalModelImage(id2), label: rep2 ? (rep2.brand + ' ' + rep2.model) : '', isRep: !m2 }
+    ];
+  }
+  const mod = getTraditionalModel(m.modelId);
+  const id = (mod && mod.id) || mt.repModelId || 'M20';
+  const ref = getTraditionalModel(id);
+  return [{ src: getTraditionalModelImage(id), label: ref ? (ref.brand + ' ' + ref.model) : '', isRep: !mod }];
+}
 
 function getTraditionalModel(modelId) {
   if (!modelId) return null;

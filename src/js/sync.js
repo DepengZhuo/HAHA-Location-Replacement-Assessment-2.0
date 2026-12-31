@@ -58,7 +58,7 @@ function syncOutputs() {
       if (p.uplift[k] && p.uplift[k].custom) return t('s2.upSrcCustom');
       const reason = tr.baseReason && tr.baseReason[k];
       const pctVal = nf(tr.baseUplift[k], 1).replace(/\.0$/, '');
-      if (reason === 'hasMobile') return t('s2.upSrcHasMobile');
+      if (reason === 'hasMobile') return t('s2.upSrcHasMobile', { pct: pctVal });
       if (reason === 'hasCard') return t('s2.upSrcHasCard', { pct: pctVal });
       if (reason === 'hasMon') return t('s2.upSrcHasMon', { pct: pctVal });
       return t('s2.upSrcPreset', { code: tr.type.code, pct: pctVal });
@@ -74,6 +74,11 @@ function syncOutputs() {
       dProfit: m.old.profitComplete ? money(m.old.profit, 0) + t('common.perMonth') : t('s2.profitIncomplete'),
       dMargin: m.old.margin !== null ? pct(m.old.margin, 1) : '—',
       basketActualAov: m.old.aov > 0 ? money(m.old.aov, 2) : '—',
+      hahaPreviewName: 'HAHA ' + m.invest.model.name,
+      hahaPreviewTag: t('tag.' + m.invest.model.tag),
+      hahaPreviewSpec: locText(m.invest.model.spec, lang),
+      hahaPreviewMsrp: money(m.invest.model.msrp, 0),
+      hahaPreviewNetInv: money(m.invest.total, 0),
       modelReason: m.invest.recFrozen
         ? (m.invest.recLowVolume
           ? t('s2.recFrozenLow', { orders: nf(m.invest.recDailyOrders, 1) })
@@ -174,6 +179,7 @@ function syncOutputs() {
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
       finDisabled: !p.invest.finance.enabled,
+      modelIsRec: m.invest.effectiveModelId === m.invest.recModelId,
       unusualBaselineWarn: m.old.sales > 10000 || m.old.dailyOrders > 150,
       fastPaybackWarn: m.hasData && m.invest.delta > 0 && Number.isFinite(m.invest.payback) && m.invest.payback < 2
     };
@@ -182,7 +188,13 @@ function syncOutputs() {
       if (flags[k] !== undefined) el.classList.toggle('hidden', !flags[k]);
     });
 
-    /* Update model active & recommended badges */
+    /* Update model active & recommended badges + HAHA preview photo (zero flicker) */
+    const previewImg = $('[data-haha-preview-img]');
+    if (previewImg && previewImg.dataset.modelId !== m.invest.model.id) {
+      previewImg.src = m.invest.model.img;
+      previewImg.alt = 'HAHA ' + m.invest.model.name;
+      previewImg.dataset.modelId = m.invest.model.id;
+    }
     $$('[data-model-card]').forEach(btn => {
       const id = btn.dataset.modelCard;
       btn.classList.toggle('on', id === m.invest.effectiveModelId);

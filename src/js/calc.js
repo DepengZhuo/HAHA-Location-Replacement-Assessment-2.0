@@ -498,7 +498,8 @@ function compute(p) {
   const unusuallyFastPayback = hasData && delta > 0 && Number.isFinite(payback) && payback < 2;
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (extremeBaseline) verdict = 'conditional';
+    if (isOutdoorWarn) verdict = 'defer';
+    else if (extremeBaseline) verdict = 'conditional';
     else if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
     else if (payback <= 36) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
@@ -511,7 +512,7 @@ function compute(p) {
   if (hasData && unusualBaseline) warnings.push({ level: 'warn', code: 'unusualBaseline' });
   if (unusuallyFastPayback) warnings.push({ level: 'warn', code: 'unusuallyFastPayback' });
   if (isOutdoorWarn) warnings.push({ level: 'warn', code: 'outdoorNotRecommended' });
-  if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
+  if (orderRaw > 150 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });
   if (recLowVolume && hasData) warnings.push({ level: 'warn', code: 'frozenLowVolume', vars: { orders: basisDailyOrders.toFixed(1) } });
   if (hasData && forecastModelId !== recModelId) warnings.push({ level: 'info', code: 'forecastCapacity', vars: { current: recModel.name, forecast: (MODELS.find(m => m.id === forecastModelId) || recModel).name, orders: forecastDailyOrders.toFixed(1) } });

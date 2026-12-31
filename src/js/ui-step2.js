@@ -290,6 +290,25 @@ function renderStep2(p) {
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
+          <div class="haha-preview-card">
+            <div class="haha-preview-photo">
+              <img data-haha-preview-img src="${esc(m.invest.model.img)}" data-model-id="${esc(m.invest.model.id)}" alt="HAHA ${esc(m.invest.model.name)}">
+            </div>
+            <div class="haha-preview-body">
+              <div class="haha-preview-top">
+                <strong data-out="hahaPreviewName">HAHA ${esc(m.invest.model.name)}</strong>
+                <span class="haha-preview-tag" data-out="hahaPreviewTag">${esc(t('tag.' + m.invest.model.tag))}</span>
+                <span class="haha-preview-rec${m.invest.effectiveModelId === m.invest.recModelId ? '' : ' hidden'}" data-show="modelIsRec">${esc(t('s2.recBadge'))}</span>
+              </div>
+              <div class="haha-preview-spec" data-out="hahaPreviewSpec">${esc(locText(m.invest.model.spec, app.lang === 'zh' ? 'zh' : 'en'))}</div>
+              <div class="haha-preview-price">
+                <span>${esc(t('rep.msrp'))}: <strong data-out="hahaPreviewMsrp">${money(m.invest.model.msrp, 0)}</strong></span>
+                <span class="haha-preview-sep">·</span>
+                <span>${esc(t('r2.netInv'))}: <strong data-out="hahaPreviewNetInv">${money(m.invest.total, 0)}</strong></span>
+              </div>
+              <div class="haha-preview-reason" data-out="modelReason">—</div>
+            </div>
+          </div>
           <div class="model-grid">
             ${MODELS.map(mod => `
               <button type="button" class="model-card" data-model-card="${mod.id}" data-set="invest.modelId" data-value="${mod.id}">
@@ -300,7 +319,6 @@ function renderStep2(p) {
               </button>
             `).join('')}
           </div>
-          <div class="model-reason" data-out="modelReason">—</div>
 
           <div class="field" style="max-width:340px;margin:12px 0 14px">
             <label>${esc(t('s2.finalPrice'))}</label>

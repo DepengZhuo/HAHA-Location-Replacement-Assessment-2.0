@@ -9,23 +9,23 @@ const LANG_KEY        = 'haha_replace_v20_lang';
 const LAST_BACKUP_KEY = 'haha_replace_v20_last_backup';
 
 const MODELS = [
-  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact' },
-  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard' },
-  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller' },
-  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen' },
-  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large' },
-  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double' },
-  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen' }
+  { id: 'mini360',    name: 'Mini 360',    msrp: 2999, tag: 'compact',    img: 'assets/images/haha/mini360.webp',    spec: { en: 'Compact Single Door · Ideal for <10 orders/day · Chilled', zh: '紧凑单门 · 适配 <10 单/天小点位 · 冷藏' } },
+  { id: 'plus440',    name: 'Plus 440',    msrp: 3499, tag: 'standard',   img: 'assets/images/haha/plus440.webp',    spec: { en: 'Standard Single Door · Ideal for 10–17 orders/day · Chilled', zh: '标准单门 · 适配 10–17 单/天中小型点位 · 冷藏' } },
+  { id: 'pro542',     name: 'Pro 542',     msrp: 4499, tag: 'bestseller', img: 'assets/images/haha/pro542.webp',     spec: { en: 'US Best Seller · Ideal for 18–34 orders/day · Chilled', zh: '北美畅销单门 · 适配 18–34 单/天主力点位 · 冷藏' } },
+  { id: 'max620s',    name: 'Max 620S',    msrp: 5499, tag: 'adscreen',   img: 'assets/images/haha/max620s.webp',    spec: { en: 'Large + Ad Screen · 35–55 orders/day · Premium Venues', zh: '大容量广告屏版 · 适配 35–55 单/天高端场景 · 冷藏' } },
+  { id: 'max660',     name: 'Max 660',     msrp: 5099, tag: 'large',      img: 'assets/images/haha/max660.webp',     spec: { en: 'High-Capacity Single Door · 35–55 orders/day · Chilled', zh: '大容量单门 · 适配 35–55 单/天高周转点位 · 冷藏' } },
+  { id: 'ultra1200',  name: 'Ultra 1200',  msrp: 6999, tag: 'double',     img: 'assets/images/haha/ultra1200.webp',  spec: { en: 'Double-Door Flagship · 55+ orders/day · High Traffic', zh: '双门旗舰大容量 · 适配 55+ 单/天高客流点位 · 冷藏' } },
+  { id: 'freezer550', name: 'Freezer 550', msrp: 4999, tag: 'frozen',     img: 'assets/images/haha/freezer550.webp', spec: { en: 'Deep-Freeze Smart Cooler · Ice Cream & Frozen Meals', zh: '深冷冷冻智能柜 · 专为冰淇淋与冻餐点位打造' } }
 ];
 
 const FREIGHT_FEE = 250;
 const PREMIUM_VENUES = ['hotel', 'hospital', 'transit', 'gym', 'office_premium'];
 
-// Phase 1 growth assumptions (v2.0): fixed differentiated presets by traditional machine type.
+// Growth assumptions (v2.0): differentiated presets by traditional machine type
+// anchored to the Cantaloupe $1.57 -> $2.45 (+56%) AOV benchmark, minimum >=50% across T1–T7.
 // Order growth = variety + stock + payment; AOV growth = basket.
 // Compounded total sales growth = (1 + orderGrowth) * (1 + aovGrowth) - 1.
-// Phase 2 backlog: optional dynamic modifiers for NFC payment, existing telemetry, and industrial venues.
-const UPLIFT_MATRIX_VERSION = 5;
+const UPLIFT_MATRIX_VERSION = 6;
 const REVENUE_LINE = 1200;
 const URGENCY_HIGH_LINE = 50;
 
@@ -35,9 +35,9 @@ function getTypeGrowthBase(typeId) {
 }
 
 // Dynamic growth preset calibration based on Step 01 machine type + existing payment & monitoring.
-// - Mobile payment already present -> Payment Convenience preset drops to 0%
-// - Card (without mobile) already present -> Payment Convenience preset halves
-// - Remote monitoring already present -> Stockout Recovery preset halves
+// - Mobile payment already present -> Payment Convenience retains 50% floor (never zeroed; tap-once-grab-all advantage remains)
+// - Card (without mobile) already present -> Payment Convenience retains 75%
+// - Remote monitoring already present -> Stockout Recovery retains 50%
 function getCalibratedGrowthBase(machine) {
   const m = machine || {};
   const typeId = normalizeMachineType(m.type);
@@ -49,7 +49,7 @@ function getCalibratedGrowthBase(machine) {
 
   const r1 = v => Math.round(v * 10) / 10;
   const stock = hasMon ? r1(base.stock * 0.5) : base.stock;
-  const payment = hasMobile ? 0 : (hasCard ? r1(base.payment * 0.5) : base.payment);
+  const payment = hasMobile ? r1(base.payment * 0.5) : (hasCard ? r1(base.payment * 0.75) : base.payment);
 
   return {
     pct: { variety: base.variety, basket: base.basket, stock, payment },

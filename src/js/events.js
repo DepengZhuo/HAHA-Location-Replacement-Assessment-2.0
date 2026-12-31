@@ -236,13 +236,38 @@ document.addEventListener('click', e => {
     if (!p) return;
     const m = compute(p);
     const css = collectAppCss();
-    const html = `<!DOCTYPE html><html lang="${app.lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(p.meta.locationName || 'HAHA Assessment Report')}</title><style>${css} body{background:#fff;padding:24px}</style></head><body>${reportDocumentHtml(p, m)}</body></html>`;
+    const bodyHtml = reportDocumentHtml(p, m);
     const fname = 'HAHA-' + safeFilePart(p.meta.locationName) + '-Report.html';
-    if (downloadFile(fname, html, 'text/html;charset=utf-8')) {
-      toast(t('common.reportDownloaded'));
-    } else {
-      toast(t('common.backupFailed'));
+    const buildAndSave = finalBody => {
+      const html = `<!DOCTYPE html><html lang="${app.lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(p.meta.locationName || 'HAHA Assessment Report')}</title><style>${css} body{background:#fff;padding:24px}</style></head><body>${finalBody}</body></html>`;
+      if (downloadFile(fname, html, 'text/html;charset=utf-8')) {
+        toast(t('common.reportDownloaded'));
+      } else {
+        toast(t('common.backupFailed'));
+      }
+    };
+    const imgSrcs = Array.from(new Set((bodyHtml.match(/src="(assets\/images\/[^"]+)"/g) || []).map(s => s.slice(5, -1))));
+    if (!imgSrcs.length || typeof fetch !== 'function' || typeof FileReader !== 'function') {
+      buildAndSave(bodyHtml);
+      return;
     }
+    Promise.all(imgSrcs.map(src =>
+      fetch(src).then(r => (r.ok ? r.blob() : null)).then(blob => {
+        if (!blob) return [src, null];
+        return new Promise(resolve => {
+          const fr = new FileReader();
+          fr.onload = () => resolve([src, fr.result]);
+          fr.onerror = () => resolve([src, null]);
+          fr.readAsDataURL(blob);
+        });
+      }).catch(() => [src, null])
+    )).then(pairs => {
+      let inlined = bodyHtml;
+      pairs.forEach(([src, dataUrl]) => {
+        if (dataUrl) inlined = inlined.split(`src="${src}"`).join(`src="${dataUrl}"`);
+      });
+      buildAndSave(inlined);
+    });
   }
 });
 
