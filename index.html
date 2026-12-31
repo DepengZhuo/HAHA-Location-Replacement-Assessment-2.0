@@ -2506,6 +2506,11 @@ details[open] > summary .collapse-chevron {
   white-space: nowrap;
   flex-shrink: 0;
 }
+.rep-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .rep-card-table { margin: 0; }
 .rep-card-table thead th {
   background: #f4f4f2 !important;
@@ -2763,6 +2768,8 @@ details[open] > summary .collapse-chevron {
   .rep-vs-mid { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
+  .rep-pair-head { flex-wrap: wrap; }
+  .rep-pair-title { white-space: normal; overflow: visible; text-overflow: clip; }
   .rep-equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rep-equip-cell { border-bottom: 1px solid var(--line); }
   .rep-equip-cell:nth-child(2n) { border-right: 0; }
@@ -7906,7 +7913,7 @@ function reportDocumentHtml(p, m) {
             <h4 class="rep-pair-title">${esc(t('rep.currentVsEstimated'))}</h4>
             <span class="rep-pair-pill">${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</span>
           </div>
-          <table class="table rep-table rep-card-table">
+          <div class="rep-table-scroll"><table class="table rep-table rep-card-table">
             <thead><tr><th>${esc(t('s2.metric'))}</th><th class="r">${esc(t('s2.cur'))}</th><th class="r">${esc(t('s2.haha'))}</th><th class="r">${esc(t('s2.chg'))}</th></tr></thead>
             <tbody>
               <tr><td>${esc(t('s2.rOrders'))}</td><td class="r">${m.hasData ? nf(m.old.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? nf(m.haha.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? `+${nf(m.haha.monthlyOrders - m.old.monthlyOrders, 0)}` : '—'}</td></tr>
@@ -7916,7 +7923,7 @@ function reportDocumentHtml(p, m) {
               <tr class="rep-emphasis"><td>${esc(t('s2.rProfit'))}</td><td class="r">${m.hasData ? money(m.old.profit, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.profit, 0) : '—'}</td><td class="r${profitDeltaCls}">${m.hasData ? signedMoney(m.invest.delta, 0) : '—'}</td></tr>
               <tr><td>${esc(t('s2.rMargin'))}</td><td class="r">${m.hasData ? pct(m.old.margin, 1) : '—'}</td><td class="r">${m.hasData ? pct(m.haha.margin, 1) : '—'}</td><td class="r">${m.hasData ? (m.haha.margin - m.old.margin >= 0 ? '+' : '') + nf(m.haha.margin - m.old.margin, 1) + ' ' + esc(t('s2.pts')) : '—'}</td></tr>
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <!-- 3.2 Side-by-side: Growth Drivers | HAHA Cost Breakdown -->
@@ -7985,7 +7992,7 @@ function reportDocumentHtml(p, m) {
             <h4 class="rep-pair-title">${esc(t('rep.tcoTitle'))}</h4>
             <span class="rep-pair-pill">${m.hasData ? '~' + money(Math.max(0, m.tco.annualOpexSavings), 0) + t('rep.perYear') : '—'}</span>
           </div>
-          <table class="table rep-table rep-card-table">
+          <div class="rep-table-scroll"><table class="table rep-table rep-card-table">
             <thead>
               <tr>
                 <th>${esc(t('s2.tcoColItem'))}</th>
@@ -8000,7 +8007,7 @@ function reportDocumentHtml(p, m) {
               <tr><td>${esc(t('s2.tcoRowMaintElec'))}</td><td class="r">${money(m.tco.old.maintElec, 0)}</td><td class="r">${money(m.tco.haha.maintElec, 0)}</td><td class="r${tcoDiffCls(m.tco.haha.maintElec - m.tco.old.maintElec)}">${signedMoney(m.tco.haha.maintElec - m.tco.old.maintElec, 0)}</td></tr>
               <tr class="total rep-emphasis"><td>${esc(t('s2.tcoRowTotal'))}</td><td class="r">${m.hasData ? money(m.tco.old.totalOpex, 0) : '—'}</td><td class="r">${m.hasData ? money(m.tco.haha.totalOpex, 0) : '—'}</td><td class="r${tcoDiffCls(m.tco.opexDeltaMo)}">${m.hasData ? signedMoney(m.tco.opexDeltaMo, 0) : '—'}</td></tr>
             </tbody>
-          </table>
+          </table></div>
           <div class="rep-pair-foot">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
         </section>
 
@@ -8011,7 +8018,7 @@ function reportDocumentHtml(p, m) {
               <h4 class="rep-pair-title">${esc(t('rep.threeWayShortTitle'))}</h4>
               <span class="rep-pair-pill">${esc(t('rep.newTradPill', { price: money(m.threeWay.newTradEquip, 0) }))}</span>
             </div>
-            <table class="table rep-table rep-compact-table rep-card-table">
+            <div class="rep-table-scroll"><table class="table rep-table rep-compact-table rep-card-table">
               <thead>
                 <tr>
                   <th>${esc(t('rep.twMetricShort'))}</th>
@@ -8025,7 +8032,7 @@ function reportDocumentHtml(p, m) {
                 <tr><td>${esc(t('rep.twProfit36Short'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.profit36, 0) : '—'}</td></tr>
                 <tr class="total rep-emphasis"><td>${esc(t('rep.twNet3YrShort'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.net3Yr, 0) : '—'}</td></tr>
               </tbody>
-            </table>
+            </table></div>
             <div class="rep-pair-foot${m.hasData ? (m.threeWay.advVsKeep < 0 ? '' : ' adv') : ''}">
               ${m.hasData ? esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) })) : '—'}
             </div>
