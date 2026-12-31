@@ -790,6 +790,8 @@ test('report renders streamlined executive layout for financed and cash modes', 
   assert.match(report, /Variable &amp; Est\. Costs/);
   assert.match(report, /rep-pair-grid/);
   assert.match(report, /rep-pair-grid wide-left/);
+  assert.match(report, /rep-bar-list/);
+  assert.match(report, /rep-bar-fill haha/);
   assert.match(report, /rep-stress-table/);
   assert.match(report, /rep-base-row/);
   assert.match(report, /165\.20%/);

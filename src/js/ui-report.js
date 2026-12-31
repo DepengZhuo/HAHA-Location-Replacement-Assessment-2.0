@@ -369,29 +369,46 @@ function reportDocumentHtml(p, m) {
           <div class="rep-pair-foot">${esc(t('rep.tcoSubRef', { yr: money(Math.max(0, m.tco.annualOpexSavings), 0), hrs: nf(m.tco.laborHoursSavedYr, 0) }))}</div>
         </section>
 
-        <!-- 3.4 Side-by-side: 3-Year Total Value | Growth Realization Scenarios -->
+        <!-- 3.4 Side-by-side: 3-Year Total Value Bars | Growth Realization Scenarios -->
         <div class="rep-pair-grid wide-left">
           <section class="rep-pair-card">
             <div class="rep-pair-head">
               <h4 class="rep-pair-title">${esc(t('rep.threeWayShortTitle'))}</h4>
               <span class="rep-pair-pill">${esc(t('rep.newTradPill', { price: money(m.threeWay.newTradEquip, 0) }))}</span>
             </div>
-            <div class="rep-table-scroll"><table class="table rep-table rep-compact-table rep-card-table">
-              <thead>
-                <tr>
-                  <th>${esc(t('rep.twMetricShort'))}</th>
-                  <th class="r">${esc(t('rep.twKeepShort'))}</th>
-                  <th class="r">${esc(t('rep.twNewTradShort'))}</th>
-                  <th class="r">${esc(t('rep.twHahaShort'))}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>${esc(t('rep.twOutlayShort'))}</td><td class="r">${money(m.threeWay.keep.outlay, 0)}</td><td class="r">${money(m.threeWay.newTrad.outlay, 0)}</td><td class="r">${money(m.threeWay.haha.outlay, 0)}</td></tr>
-                <tr><td>${esc(t('rep.twProfit36Short'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.profit36, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.profit36, 0) : '—'}</td></tr>
-                <tr class="total rep-emphasis"><td>${esc(t('rep.twNet3YrShort'))}</td><td class="r">${m.hasData ? money(m.threeWay.keep.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.newTrad.net3Yr, 0) : '—'}</td><td class="r">${m.hasData ? money(m.threeWay.haha.net3Yr, 0) : '—'}</td></tr>
-              </tbody>
-            </table></div>
-            <div class="rep-pair-foot${m.hasData ? (m.threeWay.advVsKeep < 0 ? '' : ' adv') : ''}">
+            <div class="rep-bars-sub">
+              <span>${esc(t('rep.barColMetric'))}</span>
+              <span>${esc(t('rep.barColNet'))}</span>
+            </div>
+            ${(() => {
+              const tw = m.threeWay;
+              const items = [
+                { key: 'haha',    label: t('s2.twHaha'),    net: tw.haha.net3Yr,    profit: tw.haha.profit36,    outlay: tw.haha.outlay,    tag: m.hasData ? t('rep.barVsOld', { delta: signedMoney(tw.advVsKeep, 0) }) : '' },
+                { key: 'keep',    label: t('s2.twKeep'),    net: tw.keep.net3Yr,    profit: tw.keep.profit36,    outlay: tw.keep.outlay,    tag: t('rep.barBaseTag') },
+                { key: 'newtrad', label: t('s2.twNewTrad'), net: tw.newTrad.net3Yr, profit: tw.newTrad.profit36, outlay: tw.newTrad.outlay, tag: m.hasData ? t('rep.barVsOld', { delta: signedMoney(tw.newTrad.net3Yr - tw.keep.net3Yr, 0) }) : '' }
+              ];
+              const maxPos = Math.max(0, ...items.map(it => it.net));
+              const hahaLeads = m.hasData && tw.haha.net3Yr > tw.keep.net3Yr && tw.haha.net3Yr > tw.newTrad.net3Yr;
+              return `<div class="rep-bar-list">${items.map(it => {
+                const pctW = !m.hasData ? 0 : (it.net > 0 && maxPos > 0 ? Math.max(6, Math.round((it.net / maxPos) * 100)) : 0);
+                const valCls = !m.hasData ? '' : (it.net < 0 ? ' rep-neg' : (it.key === 'haha' && hahaLeads ? ' rep-pos' : ''));
+                const fillCls = it.key === 'haha' ? (hahaLeads ? 'haha' : 'keep') : it.key;
+                return `
+                  <div class="rep-bar-item ${it.key === 'haha' ? 'is-haha' : ''}">
+                    <div class="rep-bar-top">
+                      <span class="rep-bar-name">${esc(it.label)}</span>
+                      <span class="rep-bar-right">
+                        ${it.tag ? `<span class="rep-bar-tag">${esc(it.tag)}</span>` : ''}
+                        <strong class="rep-bar-val${valCls}">${m.hasData ? money(it.net, 0) : '—'}</strong>
+                      </span>
+                    </div>
+                    <div class="rep-bar-track"><div class="rep-bar-fill ${fillCls}" style="width:${pctW}%"></div></div>
+                    <div class="rep-bar-meta">${esc(t('rep.barMeta', { profit: m.hasData ? money(it.profit, 0) : '—', outlay: money(it.outlay, 0) }))}</div>
+                  </div>
+                `;
+              }).join('')}</div>`;
+            })()}
+            <div class="rep-pair-foot${m.hasData && m.threeWay.advVsKeep > 0 ? ' adv' : ''}">
               ${m.hasData ? esc(t('s2.threeWaySummary', { vsKeep: signedMoney(m.threeWay.advVsKeep, 0), vsNew: signedMoney(m.threeWay.advVsNewTrad, 0) })) : '—'}
             </div>
           </section>

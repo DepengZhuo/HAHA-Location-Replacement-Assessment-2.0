@@ -52,6 +52,13 @@
   .rep-pair-foot { padding: 5px 8px !important; font-size: 7.4pt !important; }
   .rep-pair-foot.strong { font-size: 8pt !important; }
   .rep-pair-foot.strong strong { font-size: 8.6pt !important; }
+  .rep-bars-sub { padding: 4px 8px !important; font-size: 7.2pt !important; }
+  .rep-bar-list { padding: 7px 9px !important; gap: 7px !important; }
+  .rep-bar-name { font-size: 8pt !important; }
+  .rep-bar-tag { font-size: 7pt !important; }
+  .rep-bar-val { font-size: 8.6pt !important; }
+  .rep-bar-track { height: 6px !important; }
+  .rep-bar-meta { font-size: 7pt !important; }
 
   /* Repeat table headers when a full-width table crosses a page. */
   .rep-table thead { display: table-header-group; }
